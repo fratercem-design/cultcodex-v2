@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { useSessionLite } from "@/lib/session-lite";
 import { ReactionBar } from "@/components/episodes/reaction-bar";
 import { FavoriteButton } from "@/components/ui/favorite-button";
@@ -11,6 +11,7 @@ import { TranscriptViewer } from "@/components/media/transcript-viewer";
 import { YouTubeEmbed } from "@/components/media/youtube-embed";
 import { rumbleEmbedUrl } from "@/lib/format/moment";
 import { EpisodeTabLayout } from "@/components/episodes/episode-tab-layout";
+import { CxTranscript } from "@/components/redesign/cx-transcript";
 
 /**
  * The per-viewer layer of the episode page.
@@ -42,14 +43,20 @@ interface ViewerState {
   /** True as soon as the session says so, before /viewer returns. */
   isAuthenticated: boolean;
   viewer: ViewerData | null;
-  /** ?t= from the URL, read after mount. */
+  /** ?t= from the URL, read after mount, or the last transcript timestamp chosen. */
   timestamp: number | undefined;
+  /** Counts "play from here" requests, so the same timestamp can be chosen twice. */
+  playRequest: number;
+  /** Plays the embedded video from `seconds` (the redesign's transcript). */
+  seek: (seconds: number) => void;
 }
 
 const ViewerContext = createContext<ViewerState>({
   isAuthenticated: false,
   viewer: null,
   timestamp: undefined,
+  playRequest: 0,
+  seek: () => {},
 });
 
 export function EpisodeViewerProvider({ slug, children }: { slug: string; children: ReactNode }) {
@@ -59,6 +66,11 @@ export function EpisodeViewerProvider({ slug, children }: { slug: string; childr
   const isAuthenticated = !!user;
   const [viewer, setViewer] = useState<ViewerData | null>(null);
   const [timestamp, setTimestamp] = useState<number | undefined>(undefined);
+  const [playRequest, setPlayRequest] = useState(0);
+  const seek = useCallback((seconds: number) => {
+    setTimestamp(Number.isFinite(seconds) && seconds >= 0 ? Math.floor(seconds) : 0);
+    setPlayRequest((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("t");
@@ -82,7 +94,7 @@ export function EpisodeViewerProvider({ slug, children }: { slug: string; childr
   }, [isAuthenticated, slug]);
 
   return (
-    <ViewerContext.Provider value={{ isAuthenticated, viewer, timestamp }}>
+    <ViewerContext.Provider value={{ isAuthenticated, viewer, timestamp, playRequest, seek }}>
       {children}
     </ViewerContext.Provider>
   );
@@ -164,6 +176,23 @@ export function ViewerTranscript(
   );
 }
 
+/** The 2026-12 redesign's transcript column, fed the same viewer state. */
+export function ViewerCxTranscript(
+  props: Omit<ComponentProps<typeof CxTranscript>, "signalMap" | "initialTimestamp" | "onSeek">
+) {
+  const { viewer, timestamp, playRequest, seek } = useViewer();
+  return (
+    <CxTranscript
+      {...props}
+      signalMap={viewer?.signalMap ?? undefined}
+      // Only a ?t= arriving with the page scrolls the transcript; a timestamp
+      // chosen in the transcript itself is already in view.
+      initialTimestamp={playRequest === 0 ? timestamp : undefined}
+      onSeek={seek}
+    />
+  );
+}
+
 export function ViewerComments(
   props: Omit<ComponentProps<typeof CommentSection>, "isAuthenticated" | "currentUserId">
 ) {
@@ -178,9 +207,9 @@ export function ViewerComments(
   );
 }
 
-export function ViewerYouTubeEmbed(props: Omit<ComponentProps<typeof YouTubeEmbed>, "startSeconds">) {
-  const { timestamp } = useViewer();
-  return <YouTubeEmbed {...props} startSeconds={timestamp} />;
+export function ViewerYouTubeEmbed(props: Omit<ComponentProps<typeof YouTubeEmbed>, "startSeconds" | "playRequest">) {
+  const { timestamp, playRequest } = useViewer();
+  return <YouTubeEmbed {...props} startSeconds={timestamp} playRequest={playRequest} />;
 }
 
 export function ViewerRumbleEmbed({ embedId, title }: { embedId: string; title: string }) {
