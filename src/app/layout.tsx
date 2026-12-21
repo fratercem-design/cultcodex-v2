@@ -83,7 +83,7 @@ export default function RootLayout({
   ].join(" ");
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={`dark ${fontVariables}`}>
       <head>
         {/* Apply persisted appearance prefs (ambient visuals / high contrast)
             before first paint to avoid a flash. Mirrors @/lib/appearance. */}
@@ -119,7 +119,7 @@ export default function RootLayout({
         />
               </head>
       <body
-        className={`${fontVariables} font-mono antialiased bg-void text-text-primary`}
+        className={`font-mono antialiased bg-void text-text-primary`}
         style={{ backgroundColor: "var(--term-bg)" }}
       >
         <SkipLink />
