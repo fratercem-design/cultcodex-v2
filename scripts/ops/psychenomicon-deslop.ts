@@ -108,15 +108,78 @@ async function pickOpenRouterModel(client: OpenAI): Promise<string> {
   throw new Error(`no OpenRouter Claude model answered:\n  ${failures.join("\n  ")}`);
 }
 
+// Gemini's free tier, used when GEMINI_API_KEY is present (OpenRouter's balance
+// ran out). Model names change often, so try newest first and keep the first
+// that answers; GEMINI_MODEL overrides.
+const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3-flash", "gemini-2.5-flash"];
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+
+async function geminiCall(model: string, body: object, key: string): Promise<string> {
+  // The free tier allows a few requests a minute: wait out a 429 a few times,
+  // then report it as exhausted so the run stops (it is usually the daily cap).
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(180_000),
+    });
+    if (res.status === 429 && attempt < 3) {
+      await new Promise((r) => setTimeout(r, 30_000 * (attempt + 1)));
+      continue;
+    }
+    if (!res.ok) {
+      const err = (await res.text()).replaceAll(key, "[REDACTED]").slice(0, 160);
+      throw new Error(`gemini ${res.status}${res.status === 429 ? " quota exhausted" : ""}: ${err}`);
+    }
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+    };
+    return (data.candidates?.[0]?.content?.parts ?? [])
+      .filter((p) => !p.thought)
+      .map((p) => p.text ?? "")
+      .join("");
+  }
+}
+
+async function pickGeminiModel(key: string): Promise<string> {
+  const failures: string[] = [];
+  for (const model of GEMINI_MODELS) {
+    try {
+      await geminiCall(model, { contents: [{ role: "user", parts: [{ text: "ok" }] }] }, key);
+      return model;
+    } catch (e) {
+      failures.push(`${model}: ${e instanceof Error ? e.message.slice(0, 120) : String(e)}`);
+    }
+  }
+  throw new Error(`no Gemini model answered:\n  ${failures.join("\n  ")}`);
+}
+
 type Complete = (system: string, user: string) => Promise<string>;
 let complete: Complete = (system, user) => enrichComplete({ system, user, maxTokens: 8000 });
 
 /**
- * OpenRouter when its key is present (the Anthropic balance ran out), else
- * Anthropic. OpenRouter is called directly: enrichComplete's ladder has no
- * OpenRouter-only mode and would try the empty Anthropic account first.
+ * Gemini when its key is present (free tier), then OpenRouter (the Anthropic
+ * balance ran out), else Anthropic. Both are called directly: enrichComplete's
+ * ladder would try the empty Anthropic account first.
  */
 async function chooseProvider(): Promise<string> {
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  if (geminiKey) {
+    const model = process.env.GEMINI_MODEL ?? (await pickGeminiModel(geminiKey));
+    complete = (system, user) =>
+      geminiCall(
+        model,
+        {
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: "user", parts: [{ text: user }] }],
+          // Thinking tokens count against this cap, so leave room past the ~8k reply.
+          generationConfig: { maxOutputTokens: 24000, responseMimeType: "application/json" },
+        },
+        geminiKey,
+      );
+    return `gemini · ${model}`;
+  }
   if (process.env.OPENROUTER_API_KEY) {
     const client = openRouterClient();
     const model = process.env.OPENROUTER_MODEL ?? (await pickOpenRouterModel(client));
@@ -137,9 +200,9 @@ async function chooseProvider(): Promise<string> {
   return process.env.ENRICHMENT_PROVIDER;
 }
 
-/** Anthropic's and OpenRouter's out-of-credit errors; either means every later call fails too. */
+/** Anthropic's, OpenRouter's and Gemini's out-of-credit errors; each means every later call fails too. */
 export function isOutOfCredit(message: string): boolean {
-  return /credit balance is too low|insufficient credits|\b402\b/i.test(message);
+  return /credit balance is too low|insufficient credits|\b402\b|quota exhausted/i.test(message);
 }
 
 const label = (c: { chapterNumber: number; title: string }) =>
