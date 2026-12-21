@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { spaceGrotesk, jetbrainsMono, familjenGrotesk, grenzeGotisch } from "@/fonts";
-import { ScrollReset } from "@/components/layout/scroll-reset";
 import { ConsoleSigil } from "@/components/layout/console-sigil";
 import { SiteHeader } from "@/components/redesign/site-header";
 import { SiteFooter } from "@/components/redesign/site-footer";
@@ -125,9 +123,6 @@ export default function RootLayout({
         style={{ backgroundColor: "var(--term-bg)" }}
       >
         <SkipLink />
-        <Suspense fallback={null}>
-          <ScrollReset />
-        </Suspense>
         <SiteHeader />
         {/* The one <main> landmark on every route. Redesigned pages paint
             their own light `cx` surface; routes not yet redesigned keep the
