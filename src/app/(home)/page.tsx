@@ -1,70 +1,33 @@
-import Image from "next/image";
 import Link from "next/link";
-import localFont from "next/font/local";
-import "./fonts/fallbacks.css";
-import { ThresholdHero } from "@/components/home/threshold-hero";
-import { OracleCathedral } from "@/components/home/oracle-cathedral";
-import { EpisodeCard } from "@/components/archive/episode-card";
-import { GuestGrid } from "@/components/episodes/guest-grid";
-import { SearchInput } from "@/components/search/search-input";
-import { getEpisodeCards } from "@/lib/queries/episodes";
-import { getCounts, getCountsOrNull, fmtEpisodeCount } from "@/lib/queries/stats";
-import { getTopTopicsByEpisodes } from "@/lib/queries/analytics";
-import { getDailyTransmission } from "@/lib/queries/daily";
-import { DailyTransmission } from "@/components/home/daily-transmission";
-import { OnThisDayStrip } from "@/components/on-this-day/on-this-day-strip";
-import { getOnThisDay, todayMonthDay } from "@/lib/queries/on-this-day";
-import { getQuoteReactionCounts } from "@/lib/queries/quote-reactions";
 import { OnboardingGate } from "@/components/auth/onboarding-gate";
-import { prisma } from "@/lib/db";
-import { formatDate } from "@/lib/format/date";
-import { fixThumbnailUrl } from "@/lib/format/thumbnail";
-import { ArchiveDisclaimer } from "@/components/ui/archive-disclaimer";
-import { GiftSignup } from "@/components/marketing/gift-signup";
-import { ArchiveStatsLine, WhyCultCodex } from "@/components/home/value-proposition";
+import { getCounts, getCountsOrNull, fmt, fmtEpisodeCount } from "@/lib/queries/stats";
+import { getOnThisDay, todayMonthDay } from "@/lib/queries/on-this-day";
+import { countEpisodesAddedSince, getLatestTranscribedEpisodes } from "@/lib/queries/redesign";
+import { THEMED_COLLECTIONS } from "@/lib/collections/themed-collections";
+import { shortDate, durationWords } from "@/lib/format/short-date";
+import { formatSeconds } from "@/lib/format/duration";
+import { cleanTitle } from "@/lib/format/clean-title";
 import { organizationJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { getTier, INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
+import { FREE_ORACLE_MONTHLY_LIMIT, getTier, INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
+import { SearchBox } from "@/components/redesign/search-box";
+import { GospelSignup } from "@/components/redesign/gospel-signup";
+import { AskOracleArt, FindMomentArt, PsycheCardArt, TracePatternArt } from "@/components/redesign/art";
 
 const initiateTier = getTier("access");
 
-// ISR, not force-dynamic. The homepage has no per-visitor content left: the
-// session is read client-side (<OnboardingGate>, the user menu, the reaction
-// bar) and live status refreshes through /api/live/status. Rendering on demand
-// made the HTML `private, no-store`, so every visitor and every crawler paid
-// full TTFB for a page that is identical for all of them.
-//
-// 60s matches the root layout and bounds how stale the daily transmission,
-// episode counts and recent-episode strip can get.
+// ISR, not force-dynamic. The homepage has no per-visitor content: the session
+// is read client-side (<OnboardingGate>, the user menu) and live status loads
+// in the header. 60s bounds how stale the counts and lists can get.
 export const revalidate = 60;
 
-// Threshold typography — Bodoni Moda italic is the ritual display face and is
-// used for exactly one moment: "the Codex." (Cinzel was dropped in the
-// 2026-09 redesign: a fifth typeface with no job.)
-//
-// Self-hosted rather than next/font/google: fetching Google Fonts at build time
-// made CI fail intermittently. The files are Google's latin-subset variable
-// woff2s. The upright face is kept too: the ◣ sigil is set in it, and although
-// that glyph comes from the fallback, this face's metrics size its line box.
-// Provenance and licenses
-// (SIL OFL 1.1) are in ./fonts; fallbacks.css explains the fallback face.
-const thresholdDisplay = localFont({
-  src: [
-    { path: "./fonts/BodoniModa-Italic-latin.woff2", weight: "400 500", style: "italic" },
-    { path: "./fonts/BodoniModa-latin.woff2", weight: "400 500", style: "normal" },
-  ],
-  variable: "--threshold-font-display",
-  display: "swap",
-  declarations: [
-    {
-      prop: "unicode-range",
-      value:
-        "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
-    },
-  ],
-  adjustFontFallback: false,
-  fallback: ["Bodoni Moda Fallback"],
-});
+// "Six doorways" (redesign canvas): the five themed collections, then the lore.
+const DOORS = [
+  ...THEMED_COLLECTIONS.map((c) => ({ q: c.subtitle, name: c.title, href: `/collections/${c.slug}` })),
+  { q: "What keeps getting referenced?", name: "Lore Archive", href: "/lore" },
+];
+
+const SUGGESTED = ["tarot", "tarot readings", "personal growth"];
 
 export async function generateMetadata() {
   const counts = await getCounts().catch(() => null);
@@ -110,271 +73,213 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const today = todayMonthDay();
-  const [stats, recentEpisodes, liveStatus, popularTopics, dailyTransmission, onThisDay] = await Promise.all([
+  const [stats, latest, addedThisWeek, onThisDay] = await Promise.all([
     // null when the archive can't be read; the page says so instead of 0.
     getCountsOrNull(),
-    // Decoded episodes only. The newest stream is usually still in the
-    // transcription queue for a day or so, and a "No Transcript" card in the
-    // most prominent slot on the site undercuts the whole archive pitch. It
-    // surfaces here as soon as its segments land; until then /episodes has it.
-    getEpisodeCards({ take: 4, orderBy: "airDate", order: "desc", hasTranscript: true }).catch(() => []),
-    prisma.liveStatus.findUnique({ where: { id: "singleton" } }).catch(() => null),
-    // Real, most-discussed topics become the hero's suggested searches.
-    getTopTopicsByEpisodes(3).catch(() => []),
-    getDailyTransmission().catch(() => ({
-      date: new Date().toISOString().slice(0, 10),
-      quote: null,
-      spotlightEpisode: null,
-      pulse: { newEpisodes: 0, newLoreEntries: 0, newQuotes: 0, activeThreads: 0 },
-    })),
+    // Transcribed episodes only: the newest stream is usually still in the
+    // transcription queue for a day, and /episodes lists it meanwhile.
+    getLatestTranscribedEpisodes(4).catch(() => []),
+    countEpisodesAddedSince(7).catch(() => null),
     getOnThisDay(today).catch(() => ({ episodes: [], events: [] })),
   ]);
 
-  // Reaction TOTALS are public and identical for every visitor, so they are
-  // fetched without a user id. The viewer's own reactions are resolved in the
-  // client bar. Passing a user id here would personalise the HTML and make it
-  // uncacheable - the same trap that <OnboardingGate> exists to avoid.
-  const dailyQuoteReactions = dailyTransmission.quote
-    ? await getQuoteReactionCounts(dailyTransmission.quote.id).catch(() => undefined)
-    : undefined;
-
-  const featured = recentEpisodes[0];
-  const isLive = liveStatus?.isLive ?? false;
-
-  // "As of" stamp for every count on the page (threshold + stats line).
   const now = new Date();
-  const y = now.getUTCFullYear();
-  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(now.getUTCDate()).padStart(2, "0");
-  const dateLabel = `${y}.${m}.${d}`;
   const asOf = now.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const dayName = now.toLocaleDateString("en-US", { day: "numeric", month: "long", timeZone: "UTC" });
+  const quotes = onThisDay.episodes.filter((e) => e.quote).slice(0, 3);
 
-  // Homepage structure — Ritual Research Instrument (2026-09 audit, §06).
-  // Nine sections, one job each, one brand-filled action (Search). What was
-  // cut is still one click away: quick-link tiles (sidebar/footer), the
-  // Signal Stream player (/cult-live), leaderboard (/leaderboard), chapter of
-  // the day + the $5 book (/psychenomicon), topics (/topics), quotes (/quotes),
-  // this week (/this-week), the second newsletter form.
   return (
-    <>
+    <div className="cx">
       {/* Renders nothing; sends half-onboarded members to /onboarding. */}
       <OnboardingGate />
 
-      {/* ── 1 · THRESHOLD — the one ritual moment ─────────────────────── */}
-      <ThresholdHero
-        dateLabel={dateLabel}
-        episodeCount={stats?.episodes ?? null}
-        transcribedPct={stats?.transcribedPct ?? null}
-        fontClass={thresholdDisplay.variable}
-      />
-
-      {/* ── 2 · HERO — say what this is, start a search ───────────────── */}
-      <section id="codex-enter" className="relative overflow-hidden scroll-mt-0">
-        {/* Art stays behind nothing readable: dimmed to a texture. */}
-        <Image src="/images/site/hero.webp" alt="" fill priority sizes="100vw" className="object-cover opacity-[0.12]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-void/40 via-void/70 to-void" />
-
-        {isLive && (
-          <Link
-            href="/live"
-            className="absolute top-4 right-4 z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-evidence px-4 font-mono text-[12px] font-bold uppercase tracking-[0.08em] text-evidence"
-          >
-            <span className="h-2 w-2 rounded-full bg-evidence" aria-hidden="true" />
-            Live now
-          </Link>
-        )}
-
-        <div className="relative z-10 mx-auto max-w-3xl px-4 py-20 sm:py-24">
-          <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink-3">
-            {"///"} CultCodex · the Cult of Psyche archive
-          </p>
-          <h1 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
-            Search every Cult of Psyche episode — every word, every guest, every recurring pattern.
-          </h1>
-          <p className="mt-5 max-w-[68ch] font-display text-[17px] leading-relaxed text-ink-2">
-            <span className="font-semibold text-ink">Cult of Psyche</span> is a live, unscripted
-            internet show — tarot, consciousness, spirituality, open-panel debates and the strange
-            edges of human behavior, broadcast since October 2024. CultCodex is its archive:
-            full transcripts, guest profiles, lore, and an AI Oracle that cites its sources.
-          </p>
-
-          <div className="mt-8">
-            <SearchInput />
-          </div>
-
-          {popularTopics.length > 0 && (
-            <p className="mt-4 flex flex-wrap items-center gap-2 font-display text-[15px] text-ink-3">
-              <span>Try:</span>
-              {popularTopics.map((t) => (
-                <Link
-                  key={t.slug}
-                  href={`/search?q=${encodeURIComponent(t.title)}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-ink-2 transition-colors hover:border-ink hover:text-ink"
-                >
-                  {t.title}
-                </Link>
-              ))}
+      {/* ── Hero: say what this is, start a search ──────────────────── */}
+      <section className="cx-band-yellow">
+        <div className="cx-wrap" style={{ paddingTop: 56, display: "flex", flexWrap: "wrap", gap: "40px 64px", alignItems: "center" }}>
+          <div style={{ flex: "1 1 520px", minWidth: 0, display: "flex", flexDirection: "column", gap: 28, paddingBottom: 56 }}>
+            <h1 className="cx-display cx-h1-hero">Every episode, searchable to the second.</h1>
+            <p style={{ margin: 0, maxWidth: "50ch", fontSize: 20, lineHeight: 1.5 }}>
+              Cult of Psyche is a live, unscripted show: tarot, consciousness, open panels and the strange edges
+              of human behavior. This is its archive.
             </p>
-          )}
-
-          {/* Second only to search (2026-11 audit): a real, full-size target
-              rather than a trailing text link, so a first-time visitor who
-              doesn't know what to search for has an obvious way in. */}
-          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link
-              href="/start-here"
-              className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-ink px-5 font-display text-[15px] font-semibold text-ink transition-colors hover:bg-ink hover:text-void"
-            >
-              New here? Start here <span aria-hidden="true">→</span>
-            </Link>
-            <span className="font-display text-[14px] text-ink-3">
-              Six doorways in, each a theme with the episodes that define it.
-            </span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <SearchBox />
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0 20px", fontSize: 17 }}>
+                <span>Try</span>
+                {SUGGESTED.map((t) => (
+                  <Link
+                    key={t}
+                    href={`/search?q=${encodeURIComponent(t)}`}
+                    style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontWeight: 600, textUnderlineOffset: 4 }}
+                  >
+                    {t}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div style={{ flex: "0 1 480px", margin: "0 auto -72px", position: "relative" }}>
+            <PsycheCardArt />
           </div>
         </div>
       </section>
 
-      {/* ── 3 · PROOF — one consistent line of scale ──────────────────── */}
-      <ArchiveStatsLine
-        asOf={asOf}
-        stats={stats && [
-          { value: stats.episodes, label: "episodes" },
-          { value: stats.people, label: "people" },
-          { value: stats.segments, label: "transcript moments" },
-          { value: stats.transcribedPct, suffix: "%", label: "transcribed" },
-        ]}
-      />
-
-      <div className="mx-auto max-w-[1120px] space-y-24 px-4 py-16">
-
-        {/* ── 4 · LATEST — prove the archive is alive ─────────────────── */}
-        {featured && (
-          <section aria-labelledby="latest-heading" className="space-y-4">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 id="latest-heading" className="font-display text-2xl font-bold text-ink">
-                <span className="block font-mono text-[12px] font-normal uppercase tracking-[0.08em] text-ink-3">
-                  {"///"} Latest transmissions
-                </span>
-                Latest episodes
-              </h2>
-              <Link href="/episodes" className="text-[15px] text-ink underline underline-offset-4 hover:text-brand-ink">
-                All {fmtEpisodeCount(stats?.episodes ?? 0)} →
-              </Link>
-            </div>
-
-            <Link
-              href={`/episodes/${featured.slug}`}
-              className="group flex flex-col items-start gap-5 border-y border-line py-5 sm:flex-row"
-            >
-              {featured.thumbnailUrl ? (
-                <div className="relative h-36 w-full flex-shrink-0 overflow-hidden border border-line sm:w-60">
-                  <Image
-                    src={fixThumbnailUrl(featured.thumbnailUrl)!}
-                    alt=""
-                    fill
-                    sizes="(max-width: 640px) 100vw, 240px"
-                    className="object-cover"
-                  />
-                </div>
-              ) : null}
-              <div className="min-w-0 flex-1">
-                <p className="font-mono text-[13px] text-ink-3">
-                  {featured.episodeNumber && (
-                    <span className="font-bold text-brand-ink">EP.{String(featured.episodeNumber).padStart(3, "0")} · </span>
-                  )}
-                  {featured.airDate && formatDate(featured.airDate)}
-                </p>
-                <h3 className="mt-1 font-display text-xl font-semibold text-ink group-hover:underline group-hover:underline-offset-4">
-                  {featured.title}
-                </h3>
-                <GuestGrid
-                  bare
-                  guests={featured.guests.filter((g) => g.personType !== "host")}
-                />
-              </div>
+      {/* ── Latest: prove the archive is alive ─────────────────────── */}
+      <section aria-labelledby="latest-heading" className="cx-wrap" style={{ paddingTop: 112, paddingBottom: 88, display: "flex", flexDirection: "column", gap: 28 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "8px 32px" }}>
+          <h2 id="latest-heading" className="cx-display cx-h2">Latest episodes</h2>
+          <p style={{ margin: 0, fontSize: 18 }}>
+            {addedThisWeek !== null && addedThisWeek > 0 ? `${fmt(addedThisWeek)} added in the past 7 days. ` : ""}
+            <Link href="/episodes" className="cx-strong-u">
+              {stats ? `See all ${fmt(stats.episodes)}` : "See every episode"}
             </Link>
-
-            {recentEpisodes.length > 1 && (
-              <div className="grid gap-3">
-                {recentEpisodes.slice(1).map((ep) => (
-                  <EpisodeCard key={ep.id} episode={ep} hideDescription />
-                ))}
-              </div>
-            )}
-          </section>
+          </p>
+        </div>
+        {latest.length > 0 ? (
+          <div className="cx-rows">
+            {latest.map((e) => {
+              const d = shortDate(e.airDate, now);
+              const mins = durationWords(e.duration);
+              return (
+                <Link key={e.slug} href={`/episodes/${e.slug}`} className="cx-row">
+                  <span className="cx-row-date">{d?.day ?? "Undated"}</span>
+                  <span className="cx-row-title">{e.title}</span>
+                  <span className="cx-row-meta">{mins ? `${mins}, full transcript` : "Full transcript"}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="cx-muted" style={{ margin: 0 }}>The episode list can&rsquo;t be read right now. <Link href="/episodes">Open the episode archive</Link></p>
         )}
+        <p className="cx-small cx-muted" style={{ margin: 0, lineHeight: 1.6 }}>
+          {stats
+            ? `${fmt(stats.people)} people, ${fmt(stats.segments)} transcript moments, ${stats.transcribedPct}% of episodes transcribed. As of ${asOf}. `
+            : "Archive counts are unavailable right now. "}
+          <Link href="/about/methodology" className="cx-u">How we count</Link>
+        </p>
+      </section>
 
-        {/* ── 5 · THREE WAYS IN — guided discovery ────────────────────── */}
-        <WhyCultCodex />
-
-        {/* ── 6 · ORACLE — demonstrate a cited answer ─────────────────── */}
-        <section aria-labelledby="oracle-heading" className="space-y-5 border-t border-line pt-10">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl space-y-2">
-              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-oracle">
-                {"///"} The Oracle · AI
-              </p>
-              <h2 id="oracle-heading" className="font-display text-2xl font-bold text-ink">
-                Ask the archive anything.
-              </h2>
-              <p className="font-display text-[15px] leading-relaxed text-ink-2">
-                It reads transcripts, lore and profiles in this archive — nothing outside it — and
-                cites the episodes and timestamps it used. It can be wrong; the citations are there so
-                you can check.
-              </p>
-            </div>
-            <Link
-              href="/oracle"
-              className="inline-flex min-h-11 shrink-0 items-center self-start rounded-sm border border-oracle px-5 text-[15px] font-semibold text-oracle transition-colors hover:bg-oracle/10 sm:self-auto"
-            >
-              Open the Oracle →
+      {/* ── Three ways in ───────────────────────────────────────────── */}
+      <section className="cx-band-sky" aria-labelledby="ways-heading">
+        <div className="cx-wrap" style={{ paddingTop: 88, paddingBottom: 88, display: "flex", flexDirection: "column", gap: 44 }}>
+          <h2 id="ways-heading" className="cx-display cx-h2" style={{ maxWidth: "18ch" }}>
+            Watch the show. Then see what the show reveals.
+          </h2>
+          <div className="cx-grid-auto">
+            <Link href="/search" style={{ display: "flex", flexDirection: "column", gap: 18, textDecoration: "none" }}>
+              <FindMomentArt />
+              <span style={{ fontSize: 18, lineHeight: 1.5 }}>
+                <strong className="cx-display" style={{ display: "block", fontSize: 40, marginBottom: 6 }}>Find a moment</strong>
+                Search by person, subject, symbol or exact phrase, then jump to the timestamp.{" "}
+                <strong className="cx-u">Search the archive</strong>
+              </span>
+            </Link>
+            <Link href="/people" style={{ display: "flex", flexDirection: "column", gap: 18, textDecoration: "none" }}>
+              <TracePatternArt />
+              <span style={{ fontSize: 18, lineHeight: 1.5 }}>
+                <strong className="cx-display" style={{ display: "block", fontSize: 40, marginBottom: 6 }}>Trace a pattern</strong>
+                Follow recurring guests, shifting alliances and the themes the show keeps returning to.{" "}
+                <strong className="cx-u">Browse people</strong>
+              </span>
+            </Link>
+            <Link href="/oracle" style={{ display: "flex", flexDirection: "column", gap: 18, textDecoration: "none" }}>
+              <AskOracleArt />
+              <span style={{ fontSize: 18, lineHeight: 1.5 }}>
+                <strong className="cx-display" style={{ display: "block", fontSize: 40, marginBottom: 6 }}>Ask the Oracle</strong>
+                The Oracle answers from transcripts, lore and profiles, and cites the episode and timestamp.{" "}
+                <strong className="cx-u">Ask {FREE_ORACLE_MONTHLY_LIMIT} questions free</strong>
+              </span>
             </Link>
           </div>
-          <OracleCathedral />
-        </section>
+        </div>
+      </section>
 
-        {/* ── 7 · TODAY'S SIGNAL — a reason to return ─────────────────── */}
-        <DailyTransmission
-          data={dailyTransmission}
-          quoteReactions={dailyQuoteReactions}
-        />
-
-        {/* ── 7b · ON THIS DAY — the archive's anniversaries ──────────── */}
-        <OnThisDayStrip day={today} episodes={onThisDay.episodes} />
-
-        {/* ── 8 · HOW THIS ARCHIVE IS MADE — trust ────────────────────── */}
-        <ArchiveDisclaimer variant="full" />
-
-        {/* ── 9 · MEMBERSHIP + CAPTURE — one offer, one form ──────────── */}
-        <section aria-labelledby="membership-heading" className="grid gap-10 border-t border-line pt-10 md:grid-cols-2">
-          <div className="space-y-4">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-member">
-              {"///"} Go deeper
+      {/* ── New here? Six doorways ──────────────────────────────────── */}
+      <section className="cx-band-red" aria-labelledby="doors-heading">
+        <div className="cx-wrap" style={{ paddingTop: 88, paddingBottom: 88, display: "flex", flexWrap: "wrap", gap: "36px 72px" }}>
+          <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: 16 }}>
+            <h2 id="doors-heading" className="cx-display cx-h2">New here? Pick a question.</h2>
+            <p style={{ margin: 0, maxWidth: "36ch", fontSize: 19, lineHeight: 1.5 }}>
+              Six doorways into the archive. Each opens on the episodes that define it.
             </p>
-            <h2 id="membership-heading" className="font-display text-2xl font-bold text-ink">
-              Initiate+ — ${initiateTier.priceMonthly}/mo
-            </h2>
-            <ul className="space-y-2 font-display text-[15px] text-ink-2">
-              <li>◆ {INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions a month</li>
-              <li>◆ Decode Mode on every episode</li>
-              <li>◆ The full Psychenomicon</li>
-            </ul>
-            <p className="text-[13px] text-ink-3">Cancel any time. No contracts.</p>
-            <Link
-              href="/premium"
-              className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-member px-5 text-[15px] font-semibold text-member transition-colors hover:bg-member/10"
-            >
-              Compare Initiate+ tiers →
+            <Link href="/start-here" style={{ fontWeight: 700, textUnderlineOffset: 4, minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+              Or let the archive pick for you
             </Link>
           </div>
-          {/* GiftSignup carries its own heading and copy. */}
-          <GiftSignup source="gift:gospel" />
-        </section>
-      </div>
+          <div className="cx-rows" style={{ flex: "2 1 520px", minWidth: 0 }}>
+            {DOORS.map((d) => (
+              <Link
+                key={d.href}
+                href={d.href}
+                style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "2px 24px", padding: "16px 0 18px", borderBottom: "1px solid #ffffff", textDecoration: "none" }}
+              >
+                <span className="cx-display" style={{ fontWeight: 500, fontSize: "clamp(30px, 3.2vw, 42px)", lineHeight: 1.05 }}>{d.q}</span>
+                <span style={{ fontSize: 18, fontWeight: 600 }}>{d.name}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      {/* WebSite + SearchAction JSON-LD is emitted once in the root layout —
-          avoid a second, conflicting WebSite block here. */}
+      {/* ── Said on this day ────────────────────────────────────────── */}
+      {quotes.length > 0 && (
+        <section aria-labelledby="otd-heading" className="cx-wrap" style={{ paddingTop: 88, paddingBottom: 88, display: "flex", flexDirection: "column", gap: 36 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "8px 32px" }}>
+            <h2 id="otd-heading" className="cx-display cx-h2">Said on {dayName}</h2>
+            <Link href="/on-this-day" style={{ fontSize: 18, fontWeight: 700, textUnderlineOffset: 4 }}>
+              {onThisDay.episodes.length > 1 ? `All ${onThisDay.episodes.length} from this day` : "More from this day"}
+            </Link>
+          </div>
+          <div className="cx-grid-auto" style={{ gap: 40 }}>
+            {quotes.map((e) => {
+              const q = e.quote!;
+              const at = q.timestampSeconds != null ? formatSeconds(q.timestampSeconds) : null;
+              const href = `/episodes/${e.slug}${q.timestampSeconds != null ? `?t=${q.timestampSeconds}` : ""}`;
+              return (
+                <figure key={q.id} style={{ margin: 0, display: "flex", flexDirection: "column", gap: 18 }}>
+                  <blockquote className="cx-display" style={{ margin: 0, fontWeight: 500, fontSize: 36, lineHeight: 1.08 }}>
+                    &ldquo;{q.text}&rdquo;
+                  </blockquote>
+                  <figcaption style={{ fontSize: 17, lineHeight: 1.5 }}>
+                    {q.speaker ?? "Unattributed"}, {e.airDate.getUTCFullYear()}.{" "}
+                    <Link href={href} style={{ fontWeight: 600, textUnderlineOffset: 4 }}>
+                      {cleanTitle(e.title)}
+                      {at ? `, at ${at}` : ""}
+                    </Link>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ── Membership + the free Gospel ────────────────────────────── */}
+      <section
+        className="cx-wrap"
+        style={{ paddingTop: quotes.length > 0 ? 0 : 88, paddingBottom: 96, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: 24 }}
+      >
+        <div className="cx-panel cx-panel-pad cx-on-dark" style={{ background: "#2545c4", color: "#ffffff", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18 }}>
+          <h2 className="cx-display" style={{ fontSize: 52 }}>Go deeper for ${initiateTier.priceMonthly} a month</h2>
+          <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
+            {initiateTier.name} gives you {INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions a month, Decode Mode on
+            every episode and the full Psychenomicon. Cancel any time.
+          </p>
+          <Link href="/premium" className="cx-btn cx-btn-yellow" style={{ marginTop: "auto" }}>Compare memberships</Link>
+        </div>
+        <div className="cx-card-outline" style={{ padding: "41px 33px", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18 }}>
+          <h2 className="cx-display" style={{ fontSize: 52 }}>The Gospel of Psyche&rsquo;s Nightmares</h2>
+          <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
+            A dark scripture from the edge of the archive, free by email. No card needed, and you can
+            unsubscribe any time.
+          </p>
+          <GospelSignup />
+        </div>
+      </section>
+
+      {/* WebSite + SearchAction JSON-LD is emitted once in the root layout. */}
       <JsonLd data={organizationJsonLd(stats?.episodes)} />
-    </>
+    </div>
   );
 }

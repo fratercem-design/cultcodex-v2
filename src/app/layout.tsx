@@ -1,27 +1,21 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { spaceGrotesk, jetbrainsMono } from "@/fonts";
-import { LiveBanner } from "@/components/layout/live-banner";
+import { spaceGrotesk, jetbrainsMono, familjenGrotesk, grenzeGotisch } from "@/fonts";
 import { ScrollReset } from "@/components/layout/scroll-reset";
-import { EntryBanner } from "@/components/layout/entry-banner";
-import { TerminalTopBar } from "@/components/layout/terminal-topbar";
-import { TerminalSidebar } from "@/components/layout/terminal-sidebar";
-import { TerminalStatusBar } from "@/components/layout/terminal-statusbar";
-import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
-import { RadialDialNav } from "@/components/layout/radial-dial-nav";
-import { SiteFooter } from "@/components/layout/site-footer";
 import { ConsoleSigil } from "@/components/layout/console-sigil";
-import { getCountsOrNull, fmtEpisodeCount } from "@/lib/queries/stats";
-import { getLiveChannels } from "@/lib/queries/live-status";
+import { SiteHeader } from "@/components/redesign/site-header";
+import { SiteFooter } from "@/components/redesign/site-footer";
 import { ClientOverlays } from "@/components/layout/client-overlays";
 import { SkipLink } from "@/components/ui/skip-link";
 import { SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { CookieConsent } from "@/components/layout/cookie-consent";
 import "./globals.css";
+import "../styles/redesign.css";
 
-// Layout data fetches never throw: getCountsOrNull() returns null (shown as
-// "unavailable", never as 0) and getLiveChannels is wrapped in .catch() and the user menu loads client-side — no server-side session reads.
+// The 2026-12 redesign shell (header, main, footer) reads nothing from the
+// database: live status and the user menu load client-side, so the layout
+// adds no queries to any route. Pages that quote counts compute them.
 // revalidate=60 enables Next.js server-side ISR caching for the layout shell.
 
 // No episode count here: this is static and shared by every route without its
@@ -78,19 +72,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [counts, liveChannels] = await Promise.all([
-    getCountsOrNull(),
-    getLiveChannels().catch(() => ({ cultOfPsyche: false, psychesNightmares: false, nightmareFrequencies: false })),
-  ]);
-
   const fontVariables = [
     spaceGrotesk.variable,
     jetbrainsMono.variable,
+    familjenGrotesk.variable,
+    grenzeGotisch.variable,
   ].join(" ");
 
   return (
@@ -137,30 +128,14 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <ScrollReset />
         </Suspense>
-        <LiveBanner />
-        <EntryBanner episodeCount={fmtEpisodeCount(counts?.episodes ?? 0)} />
-        <div className="terminal-grid">
-          <TerminalTopBar />
-          <TerminalSidebar counts={counts} liveChannels={liveChannels} />
-          <div
-            id="terminal-scroll"
-            tabIndex={-1}
-            className="terminal-main outline-none"
-            style={{ backgroundColor: "var(--term-bg)" }}
-          >
-            {/* The one <main> landmark on every route. Pages and loading.tsx
-                skeletons used to render their own; about half the routes had
-                none, and every streamed route shipped two (fallback + page)
-                in its initial HTML. Pages render plain wrappers now. */}
-            <main id="main-content" tabIndex={-1} className="outline-none">
-              {children}
-            </main>
-            <SiteFooter />
-          </div>
-          <TerminalStatusBar feedCount={counts?.episodes ?? null} />
-        </div>
-        <MobileBottomNav />
-        <RadialDialNav />
+        <SiteHeader />
+        {/* The one <main> landmark on every route. Redesigned pages paint
+            their own light `cx` surface; routes not yet redesigned keep the
+            dark terminal ground from <body>. */}
+        <main id="main-content" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <SiteFooter />
         <ConsoleSigil />
         <ClientOverlays />
         {/* WebSite + SearchAction JSON-LD — enables sitelinks search box in Google */}

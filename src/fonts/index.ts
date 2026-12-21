@@ -58,3 +58,37 @@ export const jetbrainsMono = localFont({
   adjustFontFallback: false,
   fallback: ["JetBrains Mono Fallback"],
 });
+
+// ── 2026-12 redesign ("Cult Codex redesign" canvas) ─────────────────────
+// Familjen Grotesk sets body text and controls; Grenze Gotisch sets the
+// display headings. Both are the latin-subset variable woff2s Google Fonts
+// serves for the families the canvas loads (wght 400–700 and 400–800).
+// Here next/font/local generates the metric-matched fallbacks itself, since
+// there is no earlier next/font/google rendering to stay identical to.
+export const familjenGrotesk = localFont({
+  src: [{ path: "./FamiljenGrotesk-latin.woff2", weight: "400 700", style: "normal" }],
+  variable: "--font-cx-body",
+  display: "swap",
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+    },
+  ],
+  adjustFontFallback: "Arial",
+});
+
+export const grenzeGotisch = localFont({
+  src: [{ path: "./GrenzeGotisch-latin.woff2", weight: "400 800", style: "normal" }],
+  variable: "--font-cx-display",
+  display: "swap",
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+    },
+  ],
+  adjustFontFallback: "Times New Roman",
+});
