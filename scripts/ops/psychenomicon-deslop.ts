@@ -111,12 +111,13 @@ async function pickOpenRouterModel(client: OpenAI): Promise<string> {
 // Gemini's free tier, used when GEMINI_API_KEY is present (OpenRouter's balance
 // ran out). Model names change often, so try newest first and keep the first
 // that answers; GEMINI_MODEL overrides.
-const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3-flash", "gemini-2.5-flash"];
+const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
 async function geminiCall(model: string, body: object, key: string): Promise<string> {
-  // The free tier allows a few requests a minute: wait out a 429 a few times,
-  // then report it as exhausted so the run stops (it is usually the daily cap).
+  // The free tier allows a few requests a minute and is often overloaded: wait
+  // out a 429 or 5xx a few times. A 429 that persists is reported as exhausted
+  // so the run stops (it is usually the daily cap).
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
       method: "POST",
@@ -124,7 +125,7 @@ async function geminiCall(model: string, body: object, key: string): Promise<str
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(180_000),
     });
-    if (res.status === 429 && attempt < 3) {
+    if ((res.status === 429 || res.status >= 500) && attempt < 3) {
       await new Promise((r) => setTimeout(r, 30_000 * (attempt + 1)));
       continue;
     }
