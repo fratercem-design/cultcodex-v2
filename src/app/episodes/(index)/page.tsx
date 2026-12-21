@@ -1,32 +1,14 @@
 import Link from "next/link";
-import { getCounts, fmtEpisodeCount } from "@/lib/queries/stats";
+import { getCounts, fmt, fmtEpisodeCount } from "@/lib/queries/stats";
 import { socialMetadata } from "@/lib/seo";
-import { PageHero } from "@/components/ui/page-hero";
-import { EntityGlanceBar } from "@/components/ui/entity-glance-bar";
-import { EpisodeCard } from "@/components/archive/episode-card";
-import { EpisodeListItem } from "@/components/archive/episode-list-item";
-import { EmptyState } from "@/components/ui/empty-state";
-import { SortFilterBar } from "@/components/archive/sort-filter-bar";
-import { ViewToggle } from "@/components/archive/view-toggle";
-import { RandomEpisodeButton } from "@/components/archive/random-episode-button";
-import { TimelineView } from "@/components/archive/timeline-view";
-import { PaginationControls } from "@/components/ui/pagination-controls";
-import { EraTag } from "@/components/ui/era-tag";
-import {
-  getEpisodeCards,
-  getEpisodeCount,
-  parseContentTypeFilter,
-} from "@/lib/queries/episodes";
-import { getEpisodeAggregates, getArchiveLastUpdated } from "@/lib/queries/stats";
+import { prisma } from "@/lib/db";
+import { getEpisodeCards, getEpisodeCount, parseContentTypeFilter } from "@/lib/queries/episodes";
+import { getEpisodeAggregates } from "@/lib/queries/stats";
+import { getEpisodesInMonth } from "@/lib/queries/redesign";
 import { getEraById } from "@/lib/eras";
-import {
-  DEFAULT_PAGE_SIZE,
-  parsePage,
-  paginationArgs,
-  buildPaginationMeta,
-} from "@/lib/pagination";
-import { formatDate, formatRelativeDate } from "@/lib/format/date";
-import { SECTION_HEADERS } from "@/lib/section-headers";
+import { DEFAULT_PAGE_SIZE, parsePage, paginationArgs } from "@/lib/pagination";
+import { DateCell } from "@/components/redesign/date-cell";
+import { Pager } from "@/components/redesign/pager";
 
 export const revalidate = 3600;
 
@@ -47,233 +29,281 @@ export async function generateMetadata() {
   };
 }
 
-const SORT_OPTIONS = [
-  { label: "Newest", value: "newest" },
-  { label: "Oldest", value: "oldest" },
-  { label: "A → Z", value: "az" },
-];
-
-const FILTER_OPTIONS = [
-  { label: "Livestream", value: "livestream" },
-  { label: "Original", value: "original" },
-  { label: "Short", value: "short" },
-];
-
 interface EpisodesPageProps {
-  searchParams: Promise<{ sort?: string; page?: string; filter?: string; view?: string; era?: string; person?: string; topic?: string; transcript?: string }>;
+  searchParams: Promise<{
+    month?: string;
+    day?: string;
+    sort?: string;
+    page?: string;
+    filter?: string;
+    view?: string;
+    era?: string;
+    person?: string;
+    topic?: string;
+    transcript?: string;
+  }>;
 }
 
-function resolveSort(sort?: string): {
-  orderBy: "episodeNumber" | "airDate" | "title";
-  order: "asc" | "desc";
-} {
-  switch (sort) {
-    case "oldest":
-      return { orderBy: "airDate", order: "asc" };
-    case "az":
-      return { orderBy: "title", order: "asc" };
-    default:
-      // Default "newest" — sort by airDate desc for proper chronological order
-      return { orderBy: "airDate", order: "desc" };
-  }
+const WEEK = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const longDate = (d: Date) =>
+  new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(d);
+const monthName = (year: number, month: number) =>
+  new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month, 1)));
+const monthKey = (year: number, month: number) => `${year}-${String(month + 1).padStart(2, "0")}`;
+
+function parseMonth(raw: string | undefined): { year: number; month: number } | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(raw ?? "");
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  return month >= 0 && month <= 11 && year >= 2000 && year <= 2100 ? { year, month } : null;
 }
 
-export default async function EpisodesPage({
-  searchParams,
-}: EpisodesPageProps) {
+function resolveSort(sort?: string): { orderBy: "airDate" | "title"; order: "asc" | "desc" } {
+  if (sort === "oldest") return { orderBy: "airDate", order: "asc" };
+  if (sort === "az") return { orderBy: "title", order: "asc" };
+  return { orderBy: "airDate", order: "desc" };
+}
+
+export default async function EpisodesPage({ searchParams }: EpisodesPageProps) {
   const params = await searchParams;
-  const currentSort = params.sort ?? "newest";
-  const currentView = params.view ?? "card";
-  const { orderBy, order } = resolveSort(currentSort);
-  const activeEraId = params.era && getEraById(params.era) ? params.era : undefined;
-  const activeEra = activeEraId ? getEraById(activeEraId) : null;
-  // /people/[slug] caps its appearance list; this is the full paginated view.
+  const transcribedOnly = params.transcript === "yes";
+  const aggregates = await getEpisodeAggregates();
+  // Zero means the archive couldn't be read; never present that as its size.
+  const archiveUnavailable = aggregates.total === 0;
+
+  // Links from people, topics and eras still arrive with ?person=, ?topic=,
+  // ?era=, ?filter= or ?sort=. Those keep the paginated list; everything else
+  // gets the canvas's calendar.
+  const listMode = Boolean(params.person || params.topic || params.era || params.filter || params.sort || params.page);
+
+  return (
+    <div className="cx">
+      <div className="cx-wrap" style={{ paddingTop: 48, paddingBottom: 96, display: "flex", flexDirection: "column", gap: 44 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <h1 className="cx-display cx-h1">
+            {archiveUnavailable ? "Episodes" : `${fmt(aggregates.total)} episodes`}
+          </h1>
+          <p className="cx-lede" style={{ maxWidth: "60ch" }}>
+            {archiveUnavailable
+              ? "The archive can\u2019t be read right now. Try again in a minute."
+              : aggregates.earliestDate && aggregates.latestDate
+                ? `${longDate(aggregates.earliestDate)} to ${longDate(aggregates.latestDate)}. Pick a night, or read down the list.`
+                : "Pick a night, or read down the list."}
+          </p>
+        </div>
+        {listMode ? (
+          <FilteredList params={params} transcribedOnly={transcribedOnly} />
+        ) : (
+          <MonthView params={params} transcribedOnly={transcribedOnly} latest={aggregates.latestDate} earliest={aggregates.earliestDate} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+async function MonthView({
+  params,
+  transcribedOnly,
+  latest,
+  earliest,
+}: {
+  params: Awaited<EpisodesPageProps["searchParams"]>;
+  transcribedOnly: boolean;
+  latest: Date | null;
+  earliest: Date | null;
+}) {
+  const fallback = latest ?? new Date();
+  const picked = parseMonth(params.month) ?? { year: fallback.getUTCFullYear(), month: fallback.getUTCMonth() };
+  const { year, month } = picked;
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const dayParam = Number(params.day);
+  const day = Number.isInteger(dayParam) && dayParam >= 1 && dayParam <= daysInMonth ? dayParam : 0;
+
+  const episodes = await getEpisodesInMonth(year, month).catch(() => []);
+  const perDay = new Map<number, number>();
+  for (const e of episodes) perDay.set(e.day, (perDay.get(e.day) ?? 0) + 1);
+  const rows = episodes.filter((e) => (!day || e.day === day) && (!transcribedOnly || e.hasTranscript));
+
+  const prev = month === 0 ? { year: year - 1, month: 11 } : { year, month: month - 1 };
+  const next = month === 11 ? { year: year + 1, month: 0 } : { year, month: month + 1 };
+  const hasPrev = !earliest || Date.UTC(prev.year, prev.month + 1, 1) > earliest.getTime();
+  const hasNext = !!latest && Date.UTC(next.year, next.month, 1) <= latest.getTime();
+
+  const q = (over: Record<string, string | undefined>) => {
+    const sp = new URLSearchParams();
+    const merged = { month: monthKey(year, month), day: day ? String(day) : undefined, transcript: transcribedOnly ? "yes" : undefined, ...over };
+    for (const [k, v] of Object.entries(merged)) if (v) sp.set(k, v);
+    const s = sp.toString();
+    return s ? `/episodes?${s}` : "/episodes";
+  };
+
+  const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
+  const name = monthName(year, month);
+  const monthOnly = name.split(" ")[0];
+  const heading = day ? `${monthOnly} ${day}` : `All of ${monthOnly}`;
+
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "44px 64px", alignItems: "flex-start" }}>
+      <section
+        aria-labelledby="cal-heading"
+        className="cx-panel cx-on-dark"
+        style={{ flex: "1 1 340px", minWidth: 0, background: "#2545c4", color: "#ffffff", padding: "clamp(16px, 2.4vw, 32px)", display: "flex", flexDirection: "column", gap: 18 }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, flexWrap: "wrap" }}>
+          <h2 id="cal-heading" className="cx-display" style={{ fontSize: 40 }}>{name}</h2>
+          <nav aria-label="Months" style={{ display: "flex", gap: 16, fontSize: 17, fontWeight: 600 }}>
+            {hasPrev ? <Link href={q({ month: monthKey(prev.year, prev.month), day: undefined })} style={{ textUnderlineOffset: 4 }}>Earlier</Link> : null}
+            {hasNext ? <Link href={q({ month: monthKey(next.year, next.month), day: undefined })} style={{ textUnderlineOffset: 4 }}>Later</Link> : null}
+          </nav>
+        </div>
+        <div className="cx-cal">
+          {WEEK.map((w) => (
+            <span key={w} style={{ fontSize: 16, fontWeight: 600 }} aria-hidden="true">{w}</span>
+          ))}
+          {Array.from({ length: firstWeekday }).map((_, i) => (
+            <span key={`pad-${i}`} className="cx-cal-pad" aria-hidden="true" />
+          ))}
+          {Array.from({ length: daysInMonth }).map((_, i) => {
+            const n = i + 1;
+            const c = perDay.get(n) ?? 0;
+            const on = n === day;
+            const label = `${monthOnly} ${n}, ${c === 0 ? "no streams" : c === 1 ? "1 stream" : `${c} streams`}`;
+            const dots = (
+              <span className="cx-cal-dots" aria-hidden="true">
+                {Array.from({ length: Math.min(c, 4) }).map((_, k) => <span key={k} className="cx-cal-dot" />)}
+              </span>
+            );
+            if (c === 0) {
+              return (
+                <span key={n} className="cx-cal-day cx-cal-day-empty" aria-label={label} role="img">
+                  <span aria-hidden="true">{n}</span>
+                  {dots}
+                </span>
+              );
+            }
+            return (
+              <Link
+                key={n}
+                href={q({ day: on ? undefined : String(n) })}
+                aria-label={label}
+                aria-current={on ? "date" : undefined}
+                className={`cx-cal-day ${on ? "cx-cal-day-on" : "cx-cal-day-has"}`}
+              >
+                <span aria-hidden="true">{n}</span>
+                {dots}
+              </Link>
+            );
+          })}
+        </div>
+        <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>One dot is one stream that night.</p>
+      </section>
+
+      <section aria-labelledby="list-heading" style={{ flex: "2 1 520px", minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 24px" }}>
+          <h2 id="list-heading" className="cx-display cx-h2-44">{heading}</h2>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0 24px" }}>
+            {day ? <Link href={q({ day: undefined })} className="cx-link-btn" style={{ textDecorationLine: "underline", textDecorationThickness: 1, textUnderlineOffset: 4 }}>Show every night</Link> : null}
+            <Link href={q({ transcript: transcribedOnly ? undefined : "yes" })} className="cx-check" style={{ textDecoration: "none", fontWeight: 600 }}>
+              <span aria-hidden="true" style={{ width: 22, height: 22, flex: "0 0 22px", border: "2px solid #14143a", borderRadius: 4, boxSizing: "border-box", background: transcribedOnly ? "#2545c4" : "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#ffffff", fontSize: 15, lineHeight: 1 }}>
+                {transcribedOnly ? "\u2713" : ""}
+              </span>
+              Transcribed only
+              <span className="sr-only">{transcribedOnly ? " (on, select to show all)" : " (off)"}</span>
+            </Link>
+          </div>
+        </div>
+        <div className="cx-rows">
+          {rows.map((r) => (
+            <Link key={r.slug} href={`/episodes/${r.slug}`} className="cx-row cx-row-sm">
+              <DateCell date={r.airDate} />
+              <span className="cx-row-title">{r.title}</span>
+              <span className="cx-row-meta">{r.hasTranscript ? "Full transcript" : "Transcript pending"}</span>
+            </Link>
+          ))}
+          {rows.length === 0 && (
+            <p style={{ margin: 0, padding: "22px 0", fontSize: 18, lineHeight: 1.5 }}>
+              {episodes.length === 0 ? `No streams are archived for ${name}.` : "Nothing to show for this night with these settings."}
+            </p>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+async function FilteredList({
+  params,
+  transcribedOnly,
+}: {
+  params: Awaited<EpisodesPageProps["searchParams"]>;
+  transcribedOnly: boolean;
+}) {
+  const { orderBy, order } = resolveSort(params.sort);
+  const eraId = params.era && getEraById(params.era) ? params.era : undefined;
+  const era = eraId ? getEraById(eraId) : null;
   const personSlug = params.person?.trim() || undefined;
   const topicSlug = params.topic?.trim() || undefined;
   const contentType = parseContentTypeFilter(params.filter);
-  const transcribedOnly = params.transcript === "yes";
-  // Same list with the "Transcribed" toggle flipped, back on its first page.
-  const transcriptToggleQuery = new URLSearchParams(
-    Object.entries(params).filter(
-      (entry): entry is [string, string] =>
-        typeof entry[1] === "string" && entry[0] !== "page" && entry[0] !== "transcript",
-    ),
-  );
-  if (!transcribedOnly) transcriptToggleQuery.set("transcript", "yes");
-  const transcriptToggleHref = transcriptToggleQuery.size > 0 ? `/episodes?${transcriptToggleQuery}` : "/episodes";
 
-  const [aggregates, totalCount, lastUpdated] = await Promise.all([
-    getEpisodeAggregates(),
-    getEpisodeCount(undefined, activeEraId, personSlug, topicSlug, contentType, transcribedOnly),
-    getArchiveLastUpdated(),
+  const [totalCount, person, topic] = await Promise.all([
+    getEpisodeCount(undefined, eraId, personSlug, topicSlug, contentType, transcribedOnly),
+    personSlug ? prisma.person.findUnique({ where: { slug: personSlug }, select: { displayName: true } }).catch(() => null) : null,
+    topicSlug ? prisma.topic.findUnique({ where: { slug: topicSlug }, select: { title: true } }).catch(() => null) : null,
   ]);
-
-  const page = parsePage(params.page, Math.ceil(totalCount / DEFAULT_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalCount / DEFAULT_PAGE_SIZE));
+  const page = parsePage(params.page, totalPages);
   const { skip, take } = paginationArgs(page);
+  const cards = await getEpisodeCards({ take, skip, orderBy, order, eraId, personSlug, topicSlug, contentType, hasTranscript: transcribedOnly });
 
-  const cards = await getEpisodeCards({ take, skip, orderBy, order, eraId: activeEraId, personSlug, topicSlug, contentType, hasTranscript: transcribedOnly });
+  const what = [
+    person ? `with ${person.displayName}` : personSlug ? "with this person" : null,
+    topic ? `about ${topic.title}` : topicSlug ? "on this topic" : null,
+    era ? `from ${era.label}` : null,
+    contentType ? `(${contentType}s)` : null,
+  ].filter(Boolean).join(" ");
 
-  const paginationMeta = buildPaginationMeta(page, take, totalCount);
-
-  // The archive always has episodes. Zero means it couldn't be read (wrong or
-  // unreachable database) — never present that as the archive's size.
-  const archiveUnavailable = aggregates.total === 0;
-
-  const glanceItems = [
-    ...(archiveUnavailable ? [] : [{ icon: "\uD83C\uDFAC", label: `${aggregates.total} episode${aggregates.total !== 1 ? "s" : ""}` }]),
-    ...(aggregates.earliestDate && aggregates.latestDate
-      ? [{ icon: "\uD83D\uDCC5", label: `${formatDate(aggregates.earliestDate)} — ${formatDate(aggregates.latestDate)}` }]
-      : []),
-    ...(aggregates.totalGuests > 0
-      ? [{ icon: "\uD83C\uDFA4", label: `${aggregates.totalGuests} guest appearance${aggregates.totalGuests !== 1 ? "s" : ""}` }]
-      : []),
-    ...(lastUpdated
-      ? [{ icon: "\uD83D\uDD04", label: `Updated ${formatRelativeDate(lastUpdated)}` }]
-      : []),
-  ];
+  const href = (over: Record<string, string | undefined>) => {
+    const sp = new URLSearchParams();
+    for (const [k, v] of Object.entries({ ...params, ...over })) if (typeof v === "string" && v) sp.set(k, v);
+    const s = sp.toString();
+    return s ? `/episodes?${s}` : "/episodes";
+  };
 
   return (
-    <>
-    <PageHero
-      title="EPISODES"
-      subtitle={archiveUnavailable ? "The archive can't be read right now" : `${totalCount} transmissions in the archive`}
-      backgroundImage={SECTION_HEADERS.transmissions}
-    
-      label="archive"
-    />
-    <EntityGlanceBar items={glanceItems} />
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      {topicSlug && (
-        <div className="mb-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-elevated px-4 py-3">
-          <p className="font-mono text-xs text-text-muted">
-            Filtered to the topic{" "}
-            <Link href={`/topics/${topicSlug}`} className="text-text-primary underline">
-              {topicSlug.replace(/-/g, " ")}
-            </Link>{" "}
-            · {totalCount} episode{totalCount !== 1 ? "s" : ""}
-          </p>
-          <Link
-            href="/episodes"
-            className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors"
-          >
-            Clear ×
+    <section aria-labelledby="list-heading" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 24px" }}>
+        <h2 id="list-heading" className="cx-display cx-h2-44">
+          {totalCount === 0 ? "No episodes" : `${fmt(totalCount)} ${totalCount === 1 ? "episode" : "episodes"}`} {what}
+        </h2>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0 24px", fontSize: 18 }}>
+          <span role="group" aria-label="Sort" style={{ display: "flex", gap: 20 }}>
+            {[["newest", "Newest"], ["oldest", "Oldest"], ["az", "A to Z"]].map(([v, label]) => {
+              const on = (params.sort ?? "newest") === v;
+              return (
+                <Link key={v} href={href({ sort: v, page: undefined })} aria-current={on ? "true" : undefined} className="cx-link-btn">
+                  {label}
+                </Link>
+              );
+            })}
+          </span>
+          <Link href={href({ transcript: transcribedOnly ? undefined : "yes", page: undefined })} style={{ fontWeight: 600, textUnderlineOffset: 4 }}>
+            {transcribedOnly ? "Include untranscribed" : "Transcribed only"}
           </Link>
-        </div>
-      )}
-      {personSlug && (
-        <div className="mb-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-elevated px-4 py-3">
-          <p className="font-mono text-xs text-text-muted">
-            Filtered to appearances by{" "}
-            <Link href={`/people/${personSlug}`} className="text-text-primary underline">
-              {personSlug.replace(/-/g, " ")}
-            </Link>{" "}
-            · {totalCount} episode{totalCount !== 1 ? "s" : ""}
-          </p>
-          <Link
-            href="/episodes"
-            className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors"
-          >
-            Clear ×
-          </Link>
-        </div>
-      )}
-      {activeEra && (
-        <div className="mb-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-elevated px-4 py-3">
-          <div className="flex items-center gap-3">
-            <EraTag era={activeEra} size="sm" />
-            <p className="font-mono text-xs text-text-muted">{activeEra.subtitle} · {totalCount} episode{totalCount !== 1 ? "s" : ""}</p>
-          </div>
-          <Link
-            href="/episodes"
-            className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors"
-          >
-            Clear ×
-          </Link>
-        </div>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <SortFilterBar
-          basePath="/episodes"
-          sortOptions={SORT_OPTIONS}
-          currentSort={currentSort}
-          filterLabel="Type"
-          filterOptions={FILTER_OPTIONS}
-          currentFilter={contentType}
-        />
-        <div className="flex items-center gap-2">
-          <Link
-            href={transcriptToggleHref}
-            aria-current={transcribedOnly ? "true" : undefined}
-            className={`font-mono text-[12px] border rounded px-2.5 py-1.5 transition-colors ${
-              transcribedOnly
-                ? "border-accent-gold/40 bg-accent-gold/15 text-accent-gold-text"
-                : "border-border text-text-muted hover:border-accent-gold/40 hover:text-accent-gold-text"
-            }`}
-          >
-            Transcribed only
-          </Link>
-          {!activeEra && (
-            <Link
-              href="/eras"
-              className="font-mono text-[12px] text-text-muted border border-border rounded px-2.5 py-1.5 hover:border-accent-gold/40 hover:text-accent-gold-text transition-colors"
-            >
-              Browse by Era
-            </Link>
-          )}
-          <RandomEpisodeButton />
-          <ViewToggle basePath="/episodes" currentView={currentView} />
+          <Link href="/episodes" style={{ fontWeight: 600, textUnderlineOffset: 4 }}>Back to the calendar</Link>
         </div>
       </div>
-
-      {cards.length === 0 ? (
-        archiveUnavailable ? (
-          <EmptyState
-            message="The archive can't be read right now"
-            suggestion="Episodes will be back shortly. Try again in a few minutes."
-          />
-        ) : (
-          <EmptyState message="No episodes match the current filters" />
-        )
-      ) : (
-        <>
-          {currentView === "list" ? (
-            <div className="grid gap-3">
-              {cards.map((ep) => (
-                <EpisodeListItem
-                  key={ep.id}
-                  slug={ep.slug}
-                  title={ep.title}
-                  episodeNumber={ep.episodeNumber}
-                  airDate={ep.airDate}
-                  summaryShort={ep.summaryShort}
-                  thumbnailUrl={ep.thumbnailUrl}
-                  segmentCount={ep.segmentCount}
-                />
-              ))}
-            </div>
-          ) : currentView === "timeline" ? (
-            <TimelineView
-              episodes={cards.map((c) => ({
-                id: c.id,
-                slug: c.slug,
-                title: c.title,
-                episodeNumber: c.episodeNumber,
-                airDate: c.airDate,
-                summaryShort: c.summaryShort,
-                thumbnailUrl: c.thumbnailUrl,
-              }))}
-            />
-          ) : (
-            <div className="grid gap-3">
-              {cards.map((ep) => (
-                <EpisodeCard key={ep.id} episode={ep} />
-              ))}
-            </div>
-          )}
-          <PaginationControls meta={paginationMeta} basePath="/episodes" />
-        </>
-      )}
-    </div>
-    </>
+      <div className="cx-rows">
+        {cards.map((c) => (
+          <Link key={c.id} href={`/episodes/${c.slug}`} className="cx-row cx-row-sm">
+            <DateCell date={c.airDate} />
+            <span className="cx-row-title">{c.title}</span>
+            <span className="cx-row-meta">{c.segmentCount > 0 ? "Full transcript" : "Transcript pending"}</span>
+          </Link>
+        ))}
+        {cards.length === 0 && <p style={{ margin: 0, padding: "22px 0", fontSize: 18 }}>No episodes match these filters.</p>}
+      </div>
+      <Pager page={page} totalPages={totalPages} href={(p) => href({ page: p > 1 ? String(p) : undefined })} />
+    </section>
   );
 }

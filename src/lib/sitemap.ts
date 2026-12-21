@@ -120,6 +120,7 @@ async function pagesSegment(): Promise<SitemapEntry[]> {
     { url: `${b}/timeline`, lastModified: episodesUpdated, changeFrequency: "weekly", priority: 0.6 },
     { url: `${b}/timeline/explore`, lastModified: episodesUpdated, changeFrequency: "weekly", priority: 0.6 },
     { url: `${b}/start-here`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${b}/themes`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${b}/explore`, lastModified: archiveUpdated, changeFrequency: "weekly", priority: 0.8 },
     { url: `${b}/join`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${b}/youtube-members`, changeFrequency: "monthly", priority: 0.6 },

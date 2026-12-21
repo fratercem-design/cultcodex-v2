@@ -78,7 +78,8 @@ jobs:
         env:
           # Keep the Gemini key scoped to the dedicated smoke test rather than
           # exposing it to every script this generic workflow can execute.
-          GEMINI_API_KEY: ${{ github.event.inputs.script == 'ops/test-gemini.mjs' && secrets.GEMINI_API_KEY || '' }}
+          # The de-slop pair also gets it, to edit chapters on Gemini's free tier.
+          GEMINI_API_KEY: ${{ (github.event.inputs.script == 'ops/test-gemini.mjs' || github.event.inputs.script == 'ops/psychenomicon-deslop.ts' || github.event.inputs.script == 'ops/psychenomicon-deslop-apply.ts') && secrets.GEMINI_API_KEY || '' }}
           # Same scoping: only the admin-role check sees the admin list.
           ADMIN_EMAILS: ${{ github.event.inputs.script == 'ops/admin-roles.ts' && secrets.ADMIN_EMAILS || '' }}
           # Only the transcript repair and re-fetch scripts fetch captions;

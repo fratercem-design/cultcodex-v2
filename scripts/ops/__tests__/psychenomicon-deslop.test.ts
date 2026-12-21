@@ -30,6 +30,7 @@ describe("isOutOfCredit", () => {
   it("recognises Anthropic's and OpenRouter's out-of-credit errors", () => {
     expect(isOutOfCredit("anthropic: 400 Your credit balance is too low to access the Anthropic API")).toBe(true);
     expect(isOutOfCredit("402 Insufficient credits. Add more using https://openrouter.ai/settings/credits")).toBe(true);
+    expect(isOutOfCredit("gemini 429 quota exhausted: RESOURCE_EXHAUSTED")).toBe(true);
   });
 
   it("does not stop the run for a single chapter's error", () => {
