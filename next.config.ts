@@ -127,6 +127,9 @@ const nextConfig: NextConfig = {
     { source: "/pricing", destination: "/premium", permanent: true },
     { source: "/subscribe", destination: "/premium", permanent: true },
     { source: "/methodology", destination: "/about/methodology", permanent: true },
+    // The "transcripts" topic was removed, but Google still ranks its page for
+    // "cult of psyche transcripts"; send it to the transcript archive.
+    { source: "/topics/transcripts", destination: "/episodes", permanent: true },
     // Legacy season-0 card art moved from /cards/art/*.png to the restyled /cards/art-v2/*.webp.
     { source: "/cards/art/:slug([a-z0-9-]+).png", destination: "/cards/art-v2/:slug.webp", permanent: true },
   ],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clipMetaDescription, episodeMetaDescription, personMetaDescription, personMetaTitle, socialMetadata } from "@/lib/seo";
+import { clipMetaDescription, episodeMetaDescription, episodesListCanonical, personMetaDescription, personMetaTitle, socialMetadata } from "@/lib/seo";
 
 describe("episodeMetaDescription", () => {
   it("keeps a short summary and adds the transcript note when it fits", () => {
@@ -95,5 +95,31 @@ describe("clipMetaDescription", () => {
     const out = clipMetaDescription(`The serpent   that devours its own tail. ${"word ".repeat(60)}`);
     expect(out.length).toBeLessThanOrEqual(155);
     expect(out).not.toMatch(/\s{2}/);
+  });
+});
+
+describe("episodesListCanonical", () => {
+  it("points page 1 and the bare list at /episodes", () => {
+    expect(episodesListCanonical({})).toBe("/episodes");
+    expect(episodesListCanonical({ page: "1" })).toBe("/episodes");
+  });
+
+  it("points a later page at itself", () => {
+    expect(episodesListCanonical({ page: "116" })).toBe("/episodes?page=116");
+  });
+
+  it("ignores parameters the page does not read", () => {
+    expect(episodesListCanonical({ series: "trollopedia", page: "4" })).toBe("/episodes?page=4");
+  });
+
+  it("collapses filtered, sorted and calendar views to /episodes", () => {
+    expect(episodesListCanonical({ topic: "tarot", page: "3" })).toBe("/episodes");
+    expect(episodesListCanonical({ sort: "oldest" })).toBe("/episodes");
+    expect(episodesListCanonical({ month: "2026-10" })).toBe("/episodes");
+  });
+
+  it("falls back to /episodes for a malformed page", () => {
+    expect(episodesListCanonical({ page: "2px" })).toBe("/episodes");
+    expect(episodesListCanonical({ page: ["2", "3"] })).toBe("/episodes");
   });
 });

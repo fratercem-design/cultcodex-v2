@@ -1,4 +1,5 @@
 import { fmtEpisodeCount } from "@/lib/queries/stats";
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 
 const SITE_NAME = "CultCodex";
@@ -397,6 +398,24 @@ export function personMetaDescription({
   const lead = /[.!?]$/.test(text) ? text : `${text}.`;
   const withCount = `${lead} ${count}.`;
   return withCount.length <= META_DESCRIPTION_MAX ? withCount : clipMetaDescription(lead);
+}
+
+// Query parameters that change what /episodes shows other than the page number.
+const EPISODE_VIEW_PARAMS = ["month", "day", "sort", "filter", "view", "era", "person", "topic", "transcript"];
+
+/**
+ * Canonical path for the /episodes list. A plain page of the list points at
+ * itself (page 1 at /episodes), as Google asks of paginated series; pointing
+ * every page at page 1 told Google to drop the rest, and it indexed them
+ * anyway. Filtered, sorted and calendar views collapse to /episodes.
+ * Parameters the page ignores, such as the ?series= old links still carry,
+ * leave the canonical alone.
+ */
+export function episodesListCanonical(params: Record<string, string | string[] | undefined>): string {
+  if (EPISODE_VIEW_PARAMS.some((k) => params[k] !== undefined && params[k] !== "")) return "/episodes";
+  const raw = params.page;
+  const page = parsePage(typeof raw === "string" ? raw : undefined);
+  return page > 1 ? `/episodes?page=${page}` : "/episodes";
 }
 
 export function buildMetadata({
