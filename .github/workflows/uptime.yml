@@ -62,7 +62,7 @@ jobs:
         run: |
           gh label create uptime --repo "$GITHUB_REPOSITORY" --color B60205 \
             --description "Production health check failures" --force >/dev/null
-          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label uptime --state open --json number --jq '.[0].number')
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label uptime --state open --json number --jq '.[0].number // empty')
           msg="$HEALTH_URL failed 3 checks 30s apart ($LAST) at $(date -u +'%Y-%m-%d %H:%M UTC'). Run: $RUN_URL"
           if [ -n "$open" ]; then
             gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Still down. $msg"
