@@ -1,0 +1,87 @@
+name: uptime
+
+# Alerts when production stops answering. /api/health runs a database query,
+# so a 200 with {"ok":true} means the app and its database are both up.
+#
+# keep-alive.yml can't do this: it always exits 0 by design, so it stayed green
+# through the Dec 3-21, 2026 outage (Fly suspended the app; every request got
+# a 502) and nothing flagged it for 18 days.
+#
+# On failure this run fails, so GitHub emails whoever last changed this file's
+# schedule, and it opens an "uptime" issue (or comments on the open one). The
+# first healthy run after that closes the issue.
+#
+# GitHub runs schedules on a best-effort basis and can delay them, so expect
+# about an hour to detection, not minutes. For faster alerts, point an external
+# monitor at the same URL.
+
+on:
+  schedule:
+    - cron: "47 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  HEALTH_URL: https://cultcodex.me/api/health
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check /api/health
+        id: health
+        run: |
+          for i in 1 2 3; do
+            body=$(curl -s --max-time 30 -o - -w '\n%{http_code}' "$HEALTH_URL" || true)
+            code=$(printf '%s' "$body" | tail -n1)
+            json=$(printf '%s' "$body" | sed '$d')
+            echo "attempt $i -> HTTP ${code:-none} ${json:0:80}"
+            if [ "$code" = "200" ] && printf '%s' "$json" | grep -q '"ok":true'; then
+              echo "status=up" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            [ "$i" -lt 3 ] && sleep 30
+          done
+          echo "status=down" >> "$GITHUB_OUTPUT"
+          echo "last=HTTP ${code:-no response}" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the outage issue
+        if: steps.health.outputs.status == 'down'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAST: ${{ steps.health.outputs.last }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create uptime --repo "$GITHUB_REPOSITORY" --color B60205 \
+            --description "Production health check failures" --force >/dev/null
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label uptime --state open --json number --jq '.[0].number')
+          msg="$HEALTH_URL failed 3 checks 30s apart ($LAST) at $(date -u +'%Y-%m-%d %H:%M UTC'). Run: $RUN_URL"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Still down. $msg"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --label uptime \
+              --title "Production is down: /api/health failing" \
+              --body "$msg
+
+          Check the latest **Deploy to Fly** run and the Fly dashboard (billing suspensions show up there). This issue closes itself on the first healthy check."
+          fi
+          echo "::error::$HEALTH_URL is down ($LAST)"
+          exit 1
+
+      - name: Close the outage issue on recovery
+        if: steps.health.outputs.status == 'up'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label uptime --state open --json number --jq '.[].number' 2>/dev/null || true)
+          for n in $open; do
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Recovered: $HEALTH_URL returned 200 at $(date -u +'%Y-%m-%d %H:%M UTC')."
+          done
