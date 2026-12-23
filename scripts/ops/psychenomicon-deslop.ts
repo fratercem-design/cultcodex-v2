@@ -175,19 +175,34 @@ let complete: Complete = (system, user) => enrichComplete({ system, user, maxTok
 async function chooseProvider(): Promise<string> {
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey) {
-    const model = process.env.GEMINI_MODEL ?? (await pickGeminiModel(geminiKey));
-    complete = (system, user) =>
-      geminiCall(
-        model,
-        {
-          systemInstruction: { parts: [{ text: system }] },
-          contents: [{ role: "user", parts: [{ text: user }] }],
-          // Thinking tokens count against this cap, so leave room past the ~8k reply.
-          generationConfig: { maxOutputTokens: 24000, responseMimeType: "application/json" },
-        },
-        geminiKey,
-      );
-    return `gemini · ${model}`;
+    let model = process.env.GEMINI_MODEL ?? (await pickGeminiModel(geminiKey));
+    // Flash's free daily cap is small: once it is used up, carry on with the
+    // next model in the list (Flash-Lite) instead of stopping the run.
+    const fallbacks = process.env.GEMINI_MODEL ? [] : GEMINI_MODELS.slice(GEMINI_MODELS.indexOf(model) + 1);
+    complete = async (system, user) => {
+      const body = {
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        // Thinking tokens count against this cap, so leave room past the ~8k reply.
+        generationConfig: { maxOutputTokens: 24000, responseMimeType: "application/json" },
+      };
+      for (;;) {
+        const tried = model;
+        try {
+          return await geminiCall(tried, body, geminiKey);
+        } catch (e) {
+          if (!(e instanceof Error && isOutOfCredit(e.message))) throw e;
+          // Another worker may have switched already; otherwise switch now.
+          if (model === tried) {
+            const next = fallbacks.shift();
+            if (!next) throw e;
+            console.log(`  … ${tried} daily quota used up, switching to ${next}`);
+            model = next;
+          }
+        }
+      }
+    };
+    return `gemini · ${model}${fallbacks.length ? ` (then ${fallbacks.join(", ")})` : ""}`;
   }
   if (process.env.OPENROUTER_API_KEY) {
     const client = openRouterClient();
