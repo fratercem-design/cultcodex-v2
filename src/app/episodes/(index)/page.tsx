@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getCounts, fmt, fmtEpisodeCount } from "@/lib/queries/stats";
-import { socialMetadata } from "@/lib/seo";
+import { episodesListCanonical, socialMetadata } from "@/lib/seo";
 import { prisma } from "@/lib/db";
 import { getEpisodeCards, getEpisodeCount, parseContentTypeFilter } from "@/lib/queries/episodes";
 import { getEpisodeAggregates } from "@/lib/queries/stats";
@@ -12,18 +12,22 @@ import { Pager } from "@/components/redesign/pager";
 
 export const revalidate = 3600;
 
-export async function generateMetadata() {
+export async function generateMetadata({ searchParams }: EpisodesPageProps) {
+  const params = await searchParams;
+  // FilteredList clamps an unfiltered page to the last one; count only when a page is asked for.
+  const total = params.page ? await getEpisodeCount().catch(() => 0) : 0;
+  const canonical = episodesListCanonical(params, total > 0 ? Math.ceil(total / DEFAULT_PAGE_SIZE) : undefined);
   const counts = await getCounts().catch(() => null);
   const title = "Cult of Psyche Episodes & Transcripts — CultCodex";
   const description = `Browse ${fmtEpisodeCount(counts?.episodes ?? 0)} searchable Cult of Psyche episodes with transcripts, topics, guests, and timestamps.`;
   return {
-    alternates: { canonical: "/episodes" },
+    alternates: { canonical },
     title,
     description,
     ...socialMetadata({
       title,
       description,
-      path: "/episodes",
+      path: canonical,
       image: { route: "/episodes", alt: "Episode Archive — CultCodex" },
     }),
   };
