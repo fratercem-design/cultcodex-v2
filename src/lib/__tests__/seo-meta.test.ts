@@ -108,6 +108,11 @@ describe("episodesListCanonical", () => {
     expect(episodesListCanonical({ page: "116" })).toBe("/episodes?page=116");
   });
 
+  it("names the last page for a page past the end", () => {
+    expect(episodesListCanonical({ page: "9999" }, 140)).toBe("/episodes?page=140");
+    expect(episodesListCanonical({ page: "9999" }, 1)).toBe("/episodes");
+  });
+
   it("ignores parameters the page does not read", () => {
     expect(episodesListCanonical({ series: "trollopedia", page: "4" })).toBe("/episodes?page=4");
   });

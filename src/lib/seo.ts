@@ -411,10 +411,14 @@ const EPISODE_VIEW_PARAMS = ["month", "day", "sort", "filter", "view", "era", "p
  * Parameters the page ignores, such as the ?series= old links still carry,
  * leave the canonical alone.
  */
-export function episodesListCanonical(params: Record<string, string | string[] | undefined>): string {
+export function episodesListCanonical(
+  params: Record<string, string | string[] | undefined>,
+  totalPages?: number,
+): string {
   if (EPISODE_VIEW_PARAMS.some((k) => params[k] !== undefined && params[k] !== "")) return "/episodes";
   const raw = params.page;
-  const page = parsePage(typeof raw === "string" ? raw : undefined);
+  // Clamp as the page does, so a page past the end names the last page it renders.
+  const page = parsePage(typeof raw === "string" ? raw : undefined, totalPages);
   return page > 1 ? `/episodes?page=${page}` : "/episodes";
 }
 
