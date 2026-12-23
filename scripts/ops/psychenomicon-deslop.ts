@@ -9,8 +9,9 @@
  * before/after, so the edit can be judged before anything is saved. The -apply
  * wrapper rewrites every chapter in scope and saves the ones that pass the
  * guards. Saved text is a fresh rewrite, not the one the dry run printed.
- * The Run DB Script job times out at 30 minutes, so apply stops starting new
- * chapters after TIME_BUDGET_MS; a rerun picks up the rest. Chapters updated
+ * The Run DB Script job times out at 30 minutes, about 4 of them spent on
+ * setup, so apply stops starting new chapters after TIME_BUDGET_MS and cuts
+ * off Gemini calls still running at HARD_STOP_MS; a rerun picks up the rest. Chapters updated
  * after PASS_STARTED are left out, so a chapter still at MIN_HITS after its
  * edit is not edited again on the next run. Pages revalidate within 5 minutes.
  */
@@ -29,7 +30,10 @@ import {
 const MIN_HITS = 6;
 const SAMPLE = 10;
 const CONCURRENCY = 5;
-const TIME_BUDGET_MS = 24 * 60_000;
+const TIME_BUDGET_MS = 18 * 60_000;
+const HARD_STOP_MS = 22 * 60_000;
+// Set by an apply run: no Gemini request or retry wait runs past it.
+let hardStop = Infinity;
 // Set before the first apply run. Anything updated after it has already been
 // through this pass (or was written under the new style rules).
 const PASS_STARTED = new Date("2026-09-28T02:20:00Z");
@@ -118,15 +122,19 @@ async function geminiCall(model: string, body: object, key: string): Promise<str
   // The free tier allows a few requests a minute and is often overloaded: wait
   // out a 429 or 5xx a few times. A 429 that persists is reported as exhausted
   // so the run stops (it is usually the daily cap).
+  // None of it runs past hardStop, so an apply run ends inside the job limit.
   for (let attempt = 0; ; attempt++) {
+    const left = hardStop - Date.now();
+    if (left <= 0) throw new Error("gemini: time budget reached");
     const res = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(180_000),
+      signal: AbortSignal.timeout(Math.min(180_000, left)),
     });
-    if ((res.status === 429 || res.status >= 500) && attempt < 3) {
-      await new Promise((r) => setTimeout(r, 30_000 * (attempt + 1)));
+    const wait = 15_000 * (attempt + 1);
+    if ((res.status === 429 || res.status >= 500) && attempt < 3 && Date.now() + wait < hardStop - 60_000) {
+      await new Promise((r) => setTimeout(r, wait));
       continue;
     }
     if (!res.ok) {
@@ -167,19 +175,34 @@ let complete: Complete = (system, user) => enrichComplete({ system, user, maxTok
 async function chooseProvider(): Promise<string> {
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey) {
-    const model = process.env.GEMINI_MODEL ?? (await pickGeminiModel(geminiKey));
-    complete = (system, user) =>
-      geminiCall(
-        model,
-        {
-          systemInstruction: { parts: [{ text: system }] },
-          contents: [{ role: "user", parts: [{ text: user }] }],
-          // Thinking tokens count against this cap, so leave room past the ~8k reply.
-          generationConfig: { maxOutputTokens: 24000, responseMimeType: "application/json" },
-        },
-        geminiKey,
-      );
-    return `gemini · ${model}`;
+    let model = process.env.GEMINI_MODEL ?? (await pickGeminiModel(geminiKey));
+    // Flash's free daily cap is small: once it is used up, carry on with the
+    // next model in the list (Flash-Lite) instead of stopping the run.
+    const fallbacks = process.env.GEMINI_MODEL ? [] : GEMINI_MODELS.slice(GEMINI_MODELS.indexOf(model) + 1);
+    complete = async (system, user) => {
+      const body = {
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        // Thinking tokens count against this cap, so leave room past the ~8k reply.
+        generationConfig: { maxOutputTokens: 24000, responseMimeType: "application/json" },
+      };
+      for (;;) {
+        const tried = model;
+        try {
+          return await geminiCall(tried, body, geminiKey);
+        } catch (e) {
+          if (!(e instanceof Error && isOutOfCredit(e.message))) throw e;
+          // Another worker may have switched already; otherwise switch now.
+          if (model === tried) {
+            const next = fallbacks.shift();
+            if (!next) throw e;
+            console.log(`  … ${tried} daily quota used up, switching to ${next}`);
+            model = next;
+          }
+        }
+      }
+    };
+    return `gemini · ${model}${fallbacks.length ? ` (then ${fallbacks.join(", ")})` : ""}`;
   }
   if (process.env.OPENROUTER_API_KEY) {
     const client = openRouterClient();
@@ -228,6 +251,7 @@ export async function run(apply: boolean) {
   );
 
   const started = Date.now();
+  if (apply) hardStop = started + HARD_STOP_MS;
   const tally = { saved: 0, rejected: 0, stale: 0, failed: 0, hitsBefore: 0, hitsAfter: 0 };
   let next = 0;
   let outOfCredit = false;
