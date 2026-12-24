@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CardFan } from "@/components/ui/card-fan";
 import { prisma } from "@/lib/db";
 import { NOT_REMOVED_LORE } from "@/lib/lore/removed-lore";
 
@@ -34,6 +35,7 @@ export default async function PropheciesPage() {
     <div className="min-h-screen bg-void">
       <section className="border-b border-accent-gold/20 bg-gradient-to-b from-accent-gold/5 to-void py-12 px-4">
         <div className="mx-auto max-w-3xl text-center space-y-3">
+          <CardFan slugs={["stream-kittens", "stream-unicycle", "stream-threeam"]} eager className="justify-center pb-2" />
           <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
             {"/// future_tense · accuracy_not_guaranteed"}
           </p>

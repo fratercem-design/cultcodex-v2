@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { VoidSigil } from "@/components/graphics/void-sigil";
 import { OrnamentalBreak } from "@/components/graphics/mystical-divider";
 import { SecretSigil } from "@/components/cards/codex/secret-sigil";
+import { cardArtUrl } from "@/lib/card-art";
 
 const lostTransmissions = [
   "The Oracle saw this coming... but said nothing.",
@@ -24,7 +25,7 @@ export default function NotFound() {
   }, []);
 
   return (
-    <div className="relative mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center px-4 text-center overflow-hidden">
+    <div className="relative mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center px-4 py-10 text-center overflow-hidden">
       {/* Floating particles - CSS only */}
       <style>{`
         @keyframes float-up {
@@ -73,9 +74,9 @@ export default function NotFound() {
       <div className="particle particle-cyan" style={{ left: "5%", animation: "float-up 9s linear infinite", animationDelay: "6s" }} />
       <div className="particle particle-purple" style={{ left: "75%", animation: "float-up 11s linear infinite", animationDelay: "1.2s" }} />
 
-      {/* Sigil with float animation */}
+      {/* The Lost Wrench, floating */}
       <div style={{ animation: "sigil-float 4s ease-in-out infinite" }}>
-        <VoidSigil size={140} />
+        <Image src={cardArtUrl("stream-wrench")} alt="" width={256} height={256} sizes="160px" priority className="h-40 w-40 rounded-xl border border-accent-gold/40" />
       </div>
 
       <h1

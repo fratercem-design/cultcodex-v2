@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CardFan } from "@/components/ui/card-fan";
 import { getLoreEntries, getLoreCount } from "@/lib/queries/lore";
 
 export const revalidate = 600;
@@ -24,6 +25,7 @@ export default async function ArticlesPage() {
       {/* Hero */}
       <section className="border-b border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void py-12 px-4">
         <div className="mx-auto max-w-3xl text-center space-y-3">
+          <CardFan slugs={["stream-cookies", "panel-rando", "panel-dr-orion"]} eager className="justify-center pb-2" />
           <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
             {"/// field_reports"}
           </p>

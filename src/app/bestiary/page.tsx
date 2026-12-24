@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CardFan } from "@/components/ui/card-fan";
 import { prisma } from "@/lib/db";
 import { NOT_REMOVED_LORE } from "@/lib/lore/removed-lore";
 
@@ -39,6 +40,7 @@ export default async function BestiaryPage() {
     <div className="min-h-screen bg-void">
       <section className="border-b border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void py-12 px-4">
         <div className="mx-auto max-w-4xl text-center space-y-3">
+          <CardFan slugs={["stream-pierana", "stream-thing", "stream-vampire"]} eager className="justify-center pb-2" />
           <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
             {"/// field_guide · handle_with_ritual_gloves"}
           </p>
