@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
+import { cardArtUrl } from "@/lib/card-art";
 
 export default function GlobalError({
   error,
@@ -19,7 +21,8 @@ export default function GlobalError({
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
-      <span className="text-5xl">⚠️</span>
+      {/* Captain It's Fine */}
+      <Image src={cardArtUrl("stream-itsfine")} alt="" width={256} height={256} sizes="192px" className="h-48 w-48 rounded-xl border border-accent-gold/40" />
       <h1 className="mt-4 font-display text-2xl font-bold text-accent-gold">
         Something Went Wrong
       </h1>

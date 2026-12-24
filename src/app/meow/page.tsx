@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CardFan } from "@/components/ui/card-fan";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -68,6 +69,8 @@ export default function MeowPage() {
       <p className="mb-10 font-mono text-xs tracking-widest text-text-muted">
         You found the cats.
       </p>
+
+      <CardFan slugs={["stream-kittygang", "stream-catchurch", "stream-lenore"]} className="mb-10" />
 
       {/* Cat profiles */}
       <div className="flex w-full flex-col gap-8">
