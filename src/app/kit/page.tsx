@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
-import { SECTION_HEADERS } from "@/lib/section-headers";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SampleKitTabs } from "@/components/kit/sample-kit-tabs";
 import { KitPricing } from "@/components/kit/kit-pricing";
 import { PilotForm } from "@/components/kit/pilot-form";
@@ -47,13 +47,12 @@ export default async function KitPage() {
   return (
     <>
       <PageHero
-        title="TRANSMISSION KIT"
+        cards={SECTION_CARDS.broadcast}
+        title="Transmission kit"
         subtitle="Your live ends. Your clips don't."
-        backgroundImage={SECTION_HEADERS.broadcast}
-        label="for tarot + astrology streamers"
       />
 
-      <div className="mx-auto max-w-3xl space-y-14 px-4 py-10">
+      <div className="mx-auto max-w-7xl space-y-14 px-5 py-10 *:max-w-3xl">
         {/* Hero pitch */}
         <section className="space-y-5">
           <p className="text-lg leading-relaxed text-text-primary">
@@ -65,13 +64,13 @@ export default async function KitPage() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
               href="#pricing"
-              className="rounded-md bg-accent-gold px-5 py-3 text-center font-display font-bold text-white transition-opacity hover:opacity-90"
+              className="press-btn bg-press-red text-white hover:bg-press-ink"
             >
               Get a kit for $29
             </a>
             <a
               href="#pilot"
-              className="rounded-md border border-border px-5 py-3 text-center font-display font-bold text-text-primary transition-colors hover:border-accent-gold"
+              className="press-btn border-2 border-ink text-ink hover:bg-press-pale"
             >
               Request a free pilot
             </a>
@@ -80,12 +79,10 @@ export default async function KitPage() {
 
         {/* Problem */}
         <section className="space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// the_problem"}
-          </p>
+          <p className="text-xl font-bold text-ink">The problem</p>
           <div className="grid gap-3 sm:grid-cols-3">
             {PAINS.map((p) => (
-              <div key={p.title} className="rounded-lg border border-border bg-surface/50 p-4">
+              <div key={p.title} className="border-t-2 border-ink pt-4 pb-5">
                 <p className="font-display font-bold text-text-primary">{p.title}</p>
                 <p className="mt-1 text-sm text-text-muted">{p.body}</p>
               </div>
@@ -95,10 +92,7 @@ export default async function KitPage() {
 
         {/* Sample */}
         <section className="space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// what_you_get"}
-          </p>
-          <h2 className="font-serif text-2xl font-black text-text-primary">A sample kit</h2>
+          <h2 className="font-serif text-[34px] font-black">A sample kit</h2>
           <p className="text-sm text-text-muted">
             This is what lands in your inbox for one Sunday collective reading. Tap through the tabs.
           </p>
@@ -107,12 +101,10 @@ export default async function KitPage() {
 
         {/* How it works */}
         <section className="space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// how_it_works"}
-          </p>
-          <ol className="grid gap-3 sm:grid-cols-3">
+          <p className="text-xl font-bold text-ink">How it works</p>
+<ol className="grid gap-3 sm:grid-cols-3">
             {STEPS.map((s) => (
-              <li key={s.n} className="rounded-lg border border-border bg-surface/50 p-4">
+              <li key={s.n} className="border-t-2 border-ink pt-4 pb-5">
                 <span className="font-mono text-sm text-accent-cyan">{s.n}</span>
                 <p className="mt-1 font-display font-bold text-text-primary">{s.title}</p>
                 <p className="mt-1 text-sm text-text-muted">{s.body}</p>
@@ -123,10 +115,7 @@ export default async function KitPage() {
 
         {/* Pricing */}
         <section id="pricing" className="scroll-mt-20 space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// pricing"}
-          </p>
-          <h2 className="font-serif text-2xl font-black text-text-primary">Pick a plan</h2>
+          <h2 className="font-serif text-[34px] font-black">Pick a plan</h2>
           <p className="text-sm text-accent-cyan">
             Founding price: the first 10 Single Kits are $19 with code{" "}
             <span className="font-mono font-bold">{KIT_FOUNDER_CODE}</span> at checkout.
@@ -135,10 +124,8 @@ export default async function KitPage() {
         </section>
 
         {/* Who's behind it */}
-        <section className="space-y-3 rounded-lg border border-border bg-surface/50 p-5">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// who_makes_it"}
-          </p>
+        <section className="border-t-2 border-ink pt-4 pb-5 space-y-3">
+          <p className="text-xl font-bold text-ink">Who makes it</p>
           <p className="text-text-primary">
             Built by the host of <strong>Cult of Psyche</strong>, a live tarot and occult panel show.
             {episodes > 0 && (
@@ -156,10 +143,8 @@ export default async function KitPage() {
 
         {/* FAQ */}
         <section className="space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// faq"}
-          </p>
-          <div className="divide-y divide-border rounded-lg border border-border bg-surface/50">
+          <p className="text-xl font-bold text-ink">Faq</p>
+          <div className="border-t-2 border-ink divide-y divide-border">
             {KIT_FAQ.map((item) => (
               <details key={item.q} className="group px-4 py-3">
                 <summary className="cursor-pointer list-none font-display font-bold text-text-primary">
@@ -173,11 +158,8 @@ export default async function KitPage() {
         </section>
 
         {/* Pilot */}
-        <section id="pilot" className="scroll-mt-20 space-y-3 rounded-lg border border-accent-gold/60 p-5">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">
-            {"/// free_pilot"}
-          </p>
-          <h2 className="font-serif text-2xl font-black text-text-primary">Try one free</h2>
+        <section id="pilot" className="rounded-[20px] bg-press-pale p-6 sm:p-8 scroll-mt-20 space-y-3">
+          <h2 className="font-serif text-[34px] font-black">Try one free</h2>
           <p className="text-text-primary">
             We&rsquo;re doing 5 free kits for streamers who&rsquo;ll tell us honestly what they think. Tell us about
             your channel and we&rsquo;ll reply by email.

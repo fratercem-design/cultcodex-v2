@@ -31,7 +31,7 @@ export async function PersonCrossRef({ personName, shortBio }: PersonCrossRefPro
   if (results.length === 0) return null;
 
   return (
-    <SectionCard title="Archive Moments" accent="violet">
+    <SectionCard title="Archive Moments">
       <p className="mb-3 font-mono text-[12px] text-text-muted">
         Transcript moments across the archive about {personName}
       </p>
@@ -68,7 +68,7 @@ export async function PersonCrossRef({ personName, shortBio }: PersonCrossRefPro
         href={`/search/deep?concept=${encodeURIComponent(personName)}`}
         className="mt-3 block font-mono text-[12px] text-violet-400/60 transition-colors hover:text-violet-400"
       >
-        Search all mentions →
+        Search all mentions
       </Link>
     </SectionCard>
   );

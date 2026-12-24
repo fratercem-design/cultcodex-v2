@@ -47,14 +47,11 @@ export default async function ConnectionPathPage({ searchParams }: PageProps) {
   const toName = endpointNames[toSlug] || toSlug;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 space-y-10">
+    <div className="mx-auto max-w-7xl px-5 py-10 space-y-10">
 
       {/* ── Header ─────────────────────────────────────────────── */}
       <div className="space-y-3 max-w-2xl">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-          {"/// connection_paths"}
-        </p>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-text-primary">
+        <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">
           How does one figure reach another?
         </h1>
         <p className="font-mono text-sm text-text-muted leading-relaxed">
@@ -64,7 +61,7 @@ export default async function ConnectionPathPage({ searchParams }: PageProps) {
         </p>
         <Link
           href="/graph"
-          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors"
+          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase text-text-muted hover:text-accent-gold-text transition-colors"
         >
           ← Open the full network map
         </Link>
@@ -73,7 +70,7 @@ export default async function ConnectionPathPage({ searchParams }: PageProps) {
       {/* ── Form ────────────────────────────────────────────────── */}
       <form
         method="get"
-        className="rounded-xl border border-border bg-surface p-5 space-y-4"
+        className="border-t-2 border-ink pt-4 pb-5 space-y-4"
       >
         <datalist id="picker-people">
           {picker.map((p) => (
@@ -110,9 +107,9 @@ export default async function ConnectionPathPage({ searchParams }: PageProps) {
           </p>
           <button
             type="submit"
-            className="rounded-lg border border-accent-violet bg-accent-violet/15 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/25 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
           >
-            Trace the path →
+            Trace the path
           </button>
         </div>
       </form>
@@ -146,7 +143,7 @@ function PathInput({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="block font-mono text-[12px] uppercase tracking-widest text-text-muted">
+      <span className="block font-mono text-[12px] uppercase text-text-muted">
         {label}
       </span>
       <input
@@ -157,7 +154,7 @@ function PathInput({
         list="picker-people"
         autoComplete="off"
         spellCheck={false}
-        className="w-full rounded-lg border border-border bg-void px-3 py-2 font-mono text-sm text-text-primary placeholder-text-muted/60 focus:border-accent-violet focus:outline-none"
+        className="press-input w-full"
       />
     </label>
   );
@@ -171,11 +168,11 @@ function EmptyHint({
   const samples = picker.slice(0, 6);
   if (samples.length < 2) return null;
   return (
-    <div className="rounded-xl border border-dashed border-border bg-surface/30 p-8 text-center space-y-4">
+    <div className="border-t-2 border-ink pt-4 pb-5 space-y-4">
       <p className="font-mono text-sm text-text-muted">
         Pick a starting figure and a destination above.
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {samples.map((s, i) => (
           <Link
             key={s.slug}
@@ -192,7 +189,7 @@ function EmptyHint({
           </Link>
         ))}
       </div>
-      <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest">
+      <p className="font-mono text-[12px] text-text-muted uppercase">
         try: {samples[0].displayName} → {samples[1].displayName}
       </p>
     </div>
@@ -224,11 +221,11 @@ function NotFound({
   };
   const msg = messages[reason];
   return (
-    <div className="rounded-xl border border-accent-crimson/20 bg-accent-crimson/5 p-8 text-center space-y-3">
-      <p className="font-display text-lg font-bold text-accent-crimson-text">
+    <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+      <p className="font-display text-xl font-bold text-accent-crimson-text">
         {msg.title}
       </p>
-      <p className="font-mono text-sm text-text-muted leading-relaxed max-w-md mx-auto">
+      <p className="font-mono text-sm text-text-muted leading-relaxed max-w-md">
         {msg.body}
       </p>
     </div>
@@ -248,10 +245,7 @@ function PathResult({
     <section className="space-y-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div className="space-y-1">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// chain_resolved"}
-          </p>
-          <h2 className="font-display text-lg font-bold text-text-primary">
+          <h2 className="font-display text-[34px] font-bold text-ink">
             {fromName} → {toName}
           </h2>
         </div>
@@ -260,7 +254,7 @@ function PathResult({
         </div>
       </div>
 
-      <div className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+      <div className="border-t-2 border-ink pt-4 pb-5">
         <ol className="space-y-5">
           {result.steps.map((step, i) => (
             <PathRow key={`${step.person.id}-${i}`} step={step} index={i} />
@@ -268,7 +262,7 @@ function PathResult({
         </ol>
       </div>
 
-      <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest text-center">
+      <p className="font-mono text-[12px] text-text-muted uppercase">
         the chain connects through shared episodes — each link is real
       </p>
     </section>
@@ -292,7 +286,7 @@ function PathRow({ step, index }: { step: PathStep; index: number }) {
             href={`/episodes/${step.via.slug}`}
             className="min-w-0 flex-1 group"
           >
-            <p className="font-mono text-[12px] uppercase tracking-widest text-accent-violet-text/70">
+            <p className="font-mono text-[12px] uppercase text-accent-violet-text">
               via{" "}
               {step.via.episodeNumber != null
                 ? `EP.${String(step.via.episodeNumber).padStart(3, "0")}`

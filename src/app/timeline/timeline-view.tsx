@@ -1,9 +1,9 @@
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { cleanTitle } from "@/lib/format/text";
 import { formatDate } from "@/lib/format/date";
 import Link from "next/link";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 interface TimelineEpisode {
   id: string;
@@ -105,21 +105,18 @@ export async function TimelineView({ requestedYear }: { requestedYear?: number }
 
   return (
     <>
-      <PageHero
-        title="TIMELINE"
+      <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
+        title="Timeline"
         subtitle={`${episodes.length} episodes in ${activeYear} · ${years.length} years archived`}
-        backgroundImage={SECTION_HEADERS.transmissions}
-
-      label="timeline"
     />
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-5 py-8">
         {/* Interactive explorer link */}
-        <div className="mb-6 flex justify-center">
+        <div className="mb-6">
           <Link
             href="/timeline/explore"
-            className="inline-flex items-center gap-2 rounded-full border border-accent-cyan/30 bg-accent-cyan/5 px-5 py-2 font-mono text-[12px] uppercase tracking-widest text-accent-cyan transition-colors hover:bg-accent-cyan/10"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            ◆ Try the interactive Timeline Explorer →
+            Open the interactive timeline
           </Link>
         </div>
 
@@ -134,8 +131,8 @@ export async function TimelineView({ requestedYear }: { requestedYear?: number }
                 aria-current={isActive ? "page" : undefined}
                 className={
                   isActive
-                    ? "rounded border border-accent-gold/50 bg-accent-gold/10 px-3 py-1.5 font-mono text-xs text-accent-gold-text"
-                    : "rounded border border-border bg-surface px-3 py-1.5 font-mono text-xs text-text-muted transition-colors hover:border-accent-gold/30 hover:text-accent-gold-text"
+                    ? "press-btn press-btn-sm bg-press-ink text-white"
+                    : "press-btn press-btn-sm border-2 border-ink hover:bg-press-pale"
                 }
               >
                 {year}
@@ -145,10 +142,7 @@ export async function TimelineView({ requestedYear }: { requestedYear?: number }
         </nav>
 
         {/* Timeline */}
-        <div className="relative">
-          {/* Central line */}
-          <div className="absolute left-4 top-0 bottom-0 w-px bg-gradient-to-b from-accent-gold/50 via-accent-cyan/30 to-accent-violet/50" />
-
+        <div>
           {renderedYears.map((year) => {
             const monthMap = yearGroups.get(year)!;
             const months = [...monthMap.keys()].sort((a, b) => b - a);
@@ -160,9 +154,8 @@ export async function TimelineView({ requestedYear }: { requestedYear?: number }
             return (
               <section key={year} id={`year-${year}`} className="mb-10 scroll-mt-20">
                 {/* Year marker */}
-                <div className="relative mb-4 flex items-center gap-3 pl-10">
-                  <div className="absolute left-[10px] h-3 w-3 rounded-full border-2 border-accent-gold bg-void" />
-                  <h2 className="font-display text-2xl font-bold text-accent-gold">{year}</h2>
+                <div className="mb-4 flex items-baseline gap-4">
+                  <h2 className="text-[52px]">{year}</h2>
                   <span className="font-mono text-xs text-text-muted">
                     {yearTotal} episode{yearTotal !== 1 ? "s" : ""}
                   </span>
@@ -174,76 +167,39 @@ export async function TimelineView({ requestedYear }: { requestedYear?: number }
                   const monthTotal = days.reduce((sum, d) => sum + dayMap.get(d)!.length, 0);
 
                   return (
-                    <div key={month} className="relative mb-4 pl-10">
-                      {/* Month dot */}
-                      <div className="absolute left-[13px] top-1 h-1.5 w-1.5 rounded-full bg-accent-cyan" />
-
-                      <h3 className="mb-2 font-display text-sm font-semibold text-accent-cyan">
+                    <div key={month} className="mb-10">
+                      <h3 className="border-t-3 border-ink pb-2 pt-3 text-2xl font-bold">
                         {MONTH_NAMES[month]}
                         <span className="ml-2 font-mono text-[12px] font-normal text-text-muted">
-                          ({monthTotal})
+                          {monthTotal}
                         </span>
                       </h3>
 
-                      {days.map((day) => {
-                        const eps = dayMap.get(day)!;
-                        const showDayHeader = days.length > 1 || eps.length > 1;
-
-                        return (
-                          <div key={day} className="mb-2">
-                            {showDayHeader && (
-                              <div className="mb-1 ml-1 font-mono text-[12px] text-text-muted">
-                                {MONTH_NAMES[month].slice(0, 3)} {day}
-                              </div>
-                            )}
-                            <div className="grid gap-1.5">
-                              {eps.map((ep) => {
-                                const epNum = ep.episodeNumber
-                                  ? `EP.${String(ep.episodeNumber).padStart(3, "0")}`
-                                  : null;
-
-                                return (
-                                  <Link
-                                    key={ep.id}
-                                    href={`/episodes/${ep.slug}`}
-                                    className="group flex items-baseline gap-2 rounded border border-transparent px-2 py-1 transition-colors hover:border-border hover:bg-surface"
-                                  >
-                                    {epNum && (
-                                      <span className="flex-shrink-0 font-mono text-[12px] font-bold text-accent-gold-text">
-                                        {epNum}
-                                      </span>
-                                    )}
-                                    <span className="flex-shrink-0 font-mono text-[12px] text-text-muted">
-                                      {formatDate(ep.airDate)}
-                                    </span>
-                                    <span className="text-sm text-text-primary group-hover:text-accent-gold-text transition-colors truncate">
-                                      {cleanTitle(ep.title)}
-                                    </span>
-                                    {/* Indicators */}
-                                    <span className="ml-auto flex flex-shrink-0 items-center gap-1.5">
-                                      {ep._count.segments > 0 && (
-                                        <span className="font-mono text-[12px] text-accent-cyan/60" title="Has transcript">
-                                          TXT
-                                        </span>
-                                      )}
-                                      {ep._count.quotes > 0 && (
-                                        <span className="font-mono text-[12px] text-accent-gold-text/80" title={`${ep._count.quotes} quotes`}>
-                                          Q{ep._count.quotes}
-                                        </span>
-                                      )}
-                                      {ep._count.guests > 0 && (
-                                        <span className="font-mono text-[12px] text-accent-violet-text/70" title={`${ep._count.guests} guests`}>
-                                          G{ep._count.guests}
-                                        </span>
-                                      )}
-                                    </span>
-                                  </Link>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
+                      <ul>
+                        {days.flatMap((day) => dayMap.get(day)!).map((ep) => (
+                          <li key={ep.id}>
+                            <Link
+                              href={`/episodes/${ep.slug}`}
+                              className="group flex min-h-12 flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-line-strong py-3 text-[17px]"
+                            >
+                              <span className="w-28 shrink-0 text-ink-2">{formatDate(ep.airDate)}</span>
+                              <span className="min-w-0 flex-1 basis-64 text-lg font-semibold group-hover:text-evidence">
+                                {cleanTitle(ep.title)}
+                              </span>
+                              <span className="text-ink-2">
+                                {[
+                                  ep.episodeNumber && `Episode ${ep.episodeNumber}`,
+                                  ep._count.segments > 0 && "transcript",
+                                  ep._count.quotes > 0 && `${ep._count.quotes} quotes`,
+                                  ep._count.guests > 0 && `${ep._count.guests} guests`,
+                                ]
+                                  .filter(Boolean)
+                                  .join(", ")}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   );
                 })}

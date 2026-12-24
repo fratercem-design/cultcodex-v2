@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { NOT_REMOVED_LORE } from "@/lib/lore/removed-lore";
+import { PageHero } from "@/components/ui/page-hero";
 
 // Recompute at most twice an hour so a new day's card appears shortly after
 // local midnight; within a day the pick is a pure function of the date, so
@@ -95,37 +96,33 @@ export default async function TodaysDrawPage() {
 
   return (
     <div className="min-h-screen bg-void">
-      <section className="border-b border-accent-gold/20 bg-gradient-to-b from-accent-gold/5 to-void py-12 px-4">
-        <div className="mx-auto max-w-2xl text-center space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// today's_draw · the_same_for_everyone"}
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-text-primary">
-            Today&rsquo;s Draw
-          </h1>
-          <p className="font-mono text-[12px] text-accent-gold-text/80">{prettyDate}</p>
-          <p className="text-sm text-text-muted max-w-md mx-auto leading-relaxed">
-            Once a day the Codex draws for the whole cult at once. These three
+      <PageHero
+        tone="myth"
+        title="Today&rsquo;s Draw"
+        subtitle={
+          <>
+            {prettyDate}{" "}
+            <span className="mt-2 block text-lg">Once a day the Codex draws for the whole cult at once. These three
             cards are the same for everyone who looks, until midnight. Share
-            them; argue about them; return tomorrow for new ones.
-          </p>
-        </div>
-      </section>
+            them; argue about them; return tomorrow for new ones.</span>
+          </>
+        }
+      />
 
-      <div className="mx-auto max-w-2xl px-4 py-10 space-y-5">
+      <div className="mx-auto max-w-7xl px-5 py-10 space-y-5 *:max-w-2xl">
         {/* Card I — Lore */}
-        <article className="rounded-lg border border-accent-violet/20 bg-surface p-5 space-y-2">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
+        <article className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-2">
+          <p className="font-mono text-[12px] uppercase text-accent-violet-text">
             I · The Lore {lore?.category ? `· ${lore.category}` : ""}
           </p>
           {lore ? (
             <Link href={`/lore/${lore.slug}`} className="group block space-y-1.5">
-              <h2 className="font-display text-xl font-bold text-text-primary group-hover:text-accent-violet-text transition-colors">
+              <h2 className="font-display text-[34px] font-bold transition-colors text-ink group-hover:text-evidence">
                 {lore.title}
               </h2>
               {lore.summary && <p className="text-sm text-text-muted leading-relaxed">{lore.summary}</p>}
-              <span className="inline-block font-mono text-[12px] uppercase tracking-widest text-accent-violet-text/70 group-hover:text-accent-violet-text transition-colors pt-1">
-                Follow this thread →
+              <span className="inline-block font-mono text-[12px] uppercase text-accent-violet-text group-hover:text-accent-violet-text transition-colors pt-1">
+                Follow this thread
               </span>
             </Link>
           ) : (
@@ -134,13 +131,13 @@ export default async function TodaysDrawPage() {
         </article>
 
         {/* Card II — Quote */}
-        <article className="rounded-lg border border-accent-cyan/20 bg-surface p-5 space-y-2">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/60">
+        <article className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-2">
+          <p className="font-mono text-[12px] uppercase text-accent-cyan">
             II · The Word {quote?.speaker?.displayName ? `· ${quote.speaker.displayName}` : ""}
           </p>
           {quote ? (
             <div className="space-y-2">
-              <blockquote className="font-display text-lg text-text-primary leading-snug">
+              <blockquote className="font-display text-xl text-text-primary leading-snug">
                 &ldquo;{quote.text}&rdquo;
               </blockquote>
               {quote.context && (
@@ -149,9 +146,9 @@ export default async function TodaysDrawPage() {
               {quote.episode?.slug && (
                 <Link
                   href={`/episodes/${quote.episode.slug}`}
-                  className="inline-block font-mono text-[12px] uppercase tracking-widest text-accent-cyan/50 hover:text-accent-cyan transition-colors pt-1"
+                  className="inline-block font-mono text-[12px] text-accent-cyan hover:text-accent-cyan transition-colors pt-1 underline underline-offset-4"
                 >
-                  From: {quote.episode.title} →
+                  From: {quote.episode.title}
                 </Link>
               )}
             </div>
@@ -161,18 +158,18 @@ export default async function TodaysDrawPage() {
         </article>
 
         {/* Card III — Prophecy */}
-        <article className="rounded-lg border border-accent-gold/20 bg-accent-gold/5 p-5 space-y-2">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
+        <article className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-2">
+          <p className="font-mono text-[12px] uppercase text-accent-gold-text">
             III · The Prophecy
           </p>
           {prophecy ? (
             <Link href={`/lore/${prophecy.slug}`} className="group block space-y-1.5">
-              <h2 className="font-display text-xl font-bold text-text-primary group-hover:text-accent-gold-text transition-colors">
+              <h2 className="font-display text-[34px] font-bold transition-colors text-ink group-hover:text-evidence">
                 {prophecy.title}
               </h2>
               {prophecy.summary && <p className="text-sm text-text-muted leading-relaxed">{prophecy.summary}</p>}
-              <span className="inline-block font-mono text-[12px] uppercase tracking-widest text-accent-gold-text/80 group-hover:text-accent-gold-text transition-colors pt-1">
-                Read the whole omen →
+              <span className="inline-block font-mono text-[12px] uppercase text-accent-gold-text group-hover:text-accent-gold-text transition-colors pt-1">
+                Read the whole omen
               </span>
             </Link>
           ) : (
@@ -185,11 +182,11 @@ export default async function TodaysDrawPage() {
           <Link
             href="/draw"
             prefetch={false}
-            className="inline-flex items-center gap-2 rounded border border-accent-violet/50 bg-accent-violet/10 px-5 py-2.5 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/20 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
             ↻ Draw your own three
           </Link>
-          <Link href="/fun" className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors">
+          <Link href="/fun" className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4">
             ← The Fun Wing
           </Link>
         </div>

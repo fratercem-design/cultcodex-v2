@@ -6,7 +6,6 @@
 
 import dynamic from "next/dynamic";
 
-
 const KonamiEasterEgg = dynamic(
   () => import("@/components/ui/konami-easter-egg").then((m) => m.KonamiEasterEgg),
   { ssr: false }
@@ -27,9 +26,6 @@ const UnlockWatcher = dynamic(
   { ssr: false }
 );
 
-// The ambient particle layer and its floating appearance toggle were drawn
-// for the dark terminal frame; the 2026-12 redesign's light pages have no
-// place for them, so they are no longer mounted (their modules are kept).
 export function ClientOverlays() {
   return (
     <>

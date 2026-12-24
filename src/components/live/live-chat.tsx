@@ -86,7 +86,7 @@ export function LiveChat({ isLive, isAuthenticated, initialMessages }: LiveChatP
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-border px-4 py-2 bg-elevated">
         <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-        <span className="font-mono text-xs text-accent-gold-text uppercase tracking-wider">
+        <span className="font-mono text-xs text-accent-gold-text uppercase">
           Live Chat
           <ConnectionDot status={status} />
         </span>
@@ -136,7 +136,7 @@ export function LiveChat({ isLive, isAuthenticated, initialMessages }: LiveChatP
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type a message..."
             maxLength={500}
-            className="flex-1 rounded border border-border bg-elevated px-3 py-1.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-gold focus:outline-none"
+            className="press-input flex-1"
             disabled={sending}
           />
           <button
@@ -148,10 +148,10 @@ export function LiveChat({ isLive, isAuthenticated, initialMessages }: LiveChatP
           </button>
         </form>
       ) : (
-        <div className="border-t border-border p-3 text-center">
+        <div className="border-t border-border p-3">
           <a
             href="/auth/signin"
-            className="font-mono text-xs text-accent-gold-text hover:underline"
+            className="font-mono text-xs text-accent-gold-text underline underline-offset-4"
           >
             Sign in to chat
           </a>

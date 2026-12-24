@@ -1,33 +1,34 @@
+import Image from "next/image";
 import Link from "next/link";
-import { OnboardingGate } from "@/components/auth/onboarding-gate";
-import { getCounts, getCountsOrNull, fmt, fmtEpisodeCount } from "@/lib/queries/stats";
+import { PsycheCard } from "@/components/graphics/press-cards";
+import { WaysIn } from "@/components/home/ways-in";
+import { EpisodeRow } from "@/components/archive/episode-row";
+import { SearchInput } from "@/components/search/search-input";
+import { getEpisodeCards } from "@/lib/queries/episodes";
+import { getCounts, getCountsOrNull, fmtEpisodeCount } from "@/lib/queries/stats";
+import { getTopTopicsByEpisodes } from "@/lib/queries/analytics";
+import { getDailyTransmission } from "@/lib/queries/daily";
+import { OnThisDayStrip } from "@/components/on-this-day/on-this-day-strip";
 import { getOnThisDay, todayMonthDay } from "@/lib/queries/on-this-day";
-import { countEpisodesAddedSince, getLatestTranscribedEpisodes } from "@/lib/queries/redesign";
-import { THEMED_COLLECTIONS } from "@/lib/collections/themed-collections";
-import { shortDate, durationWords } from "@/lib/format/short-date";
-import { formatSeconds } from "@/lib/format/duration";
-import { cleanTitle } from "@/lib/format/clean-title";
+import { OnboardingGate } from "@/components/auth/onboarding-gate";
+import { ArchiveDisclaimer } from "@/components/ui/archive-disclaimer";
+import { GiftSignup } from "@/components/marketing/gift-signup";
+import { DOORWAYS } from "@/lib/doorways";
+import { formatDate } from "@/lib/format/date";
 import { organizationJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { FREE_ORACLE_MONTHLY_LIMIT, getTier, INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
-import { SearchBox } from "@/components/redesign/search-box";
-import { GospelSignup } from "@/components/redesign/gospel-signup";
-import { AskOracleArt, FindMomentArt, PsycheCardArt, TracePatternArt } from "@/components/redesign/art";
+import { getTier, INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
 
 const initiateTier = getTier("access");
 
-// ISR, not force-dynamic. The homepage has no per-visitor content: the session
-// is read client-side (<OnboardingGate>, the user menu) and live status loads
-// in the header. 60s bounds how stale the counts and lists can get.
+// ISR, not force-dynamic. The homepage has no per-visitor content left: the
+// session is read client-side (<OnboardingGate>, the user menu) and live status refreshes through /api/live/status. Rendering on demand
+// made the HTML `private, no-store`, so every visitor and every crawler paid
+// full TTFB for a page that is identical for all of them.
+//
+// 60s matches the root layout and bounds how stale the daily quote,
+// episode counts and recent-episode strip can get.
 export const revalidate = 60;
-
-// "Six doorways" (redesign canvas): the five themed collections, then the lore.
-const DOORS = [
-  ...THEMED_COLLECTIONS.map((c) => ({ q: c.subtitle, name: c.title, href: `/collections/${c.slug}` })),
-  { q: "What keeps getting referenced?", name: "Lore Archive", href: "/lore" },
-];
-
-const SUGGESTED = ["tarot", "tarot readings", "personal growth"];
 
 export async function generateMetadata() {
   const counts = await getCounts().catch(() => null);
@@ -73,213 +74,158 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const today = todayMonthDay();
-  const [stats, latest, addedThisWeek, onThisDay] = await Promise.all([
+  const [stats, latest, popularTopics, daily, onThisDay] = await Promise.all([
     // null when the archive can't be read; the page says so instead of 0.
     getCountsOrNull(),
-    // Transcribed episodes only: the newest stream is usually still in the
-    // transcription queue for a day, and /episodes lists it meanwhile.
-    getLatestTranscribedEpisodes(4).catch(() => []),
-    countEpisodesAddedSince(7).catch(() => null),
+    // Decoded episodes only. The newest stream is usually still in the
+    // transcription queue for a day or so, and an episode without a transcript
+    // in the most prominent list on the site undercuts the whole archive
+    // pitch. It surfaces here as soon as its segments land; until then
+    // /episodes has it.
+    getEpisodeCards({ take: 4, orderBy: "airDate", order: "desc", hasTranscript: true }).catch(() => []),
+    // Real, most-discussed topics become the suggested searches.
+    getTopTopicsByEpisodes(3).catch(() => []),
+    getDailyTransmission().catch(() => null),
     getOnThisDay(today).catch(() => ({ episodes: [], events: [] })),
   ]);
-
-  const now = new Date();
-  const asOf = now.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  const dayName = now.toLocaleDateString("en-US", { day: "numeric", month: "long", timeZone: "UTC" });
-  const quotes = onThisDay.episodes.filter((e) => e.quote).slice(0, 3);
+  const addedThisWeek = daily?.pulse.newEpisodes ?? 0;
 
   return (
-    <div className="cx">
+    <>
       {/* Renders nothing; sends half-onboarded members to /onboarding. */}
       <OnboardingGate />
 
-      {/* ── Hero: say what this is, start a search ──────────────────── */}
-      <section className="cx-band-yellow">
-        <div className="cx-wrap" style={{ paddingTop: 56, display: "flex", flexWrap: "wrap", gap: "40px 64px", alignItems: "center" }}>
-          <div style={{ flex: "1 1 520px", minWidth: 0, display: "flex", flexDirection: "column", gap: 28, paddingBottom: 56 }}>
-            <h1 className="cx-display cx-h1-hero">Every episode, searchable to the second.</h1>
-            <p style={{ margin: 0, maxWidth: "50ch", fontSize: 20, lineHeight: 1.5 }}>
-              Cult of Psyche is a live, unscripted show: tarot, consciousness, open panels and the strange edges
-              of human behavior. This is its archive.
+      {/* ── What this is, and a search ─────────────────────────────── */}
+      <section className="bg-press-yellow text-press-ink">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-16 gap-y-10 px-5 pt-14">
+          <div className="min-w-0 flex-1 basis-[520px] max-sm:basis-full sm:pb-14">
+            <h1 className="text-balance text-[clamp(58px,9vw,124px)] leading-[0.88]!">
+              Every episode, searchable to the second.
+            </h1>
+            <p className="mt-7 max-w-[50ch] text-xl leading-normal">
+              Cult of Psyche is a live, unscripted show: tarot, consciousness, open panels and the strange edges of
+              human behavior. This is its archive.
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <SearchBox />
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0 20px", fontSize: 17 }}>
+            <div className="mt-7">
+              <SearchInput />
+            </div>
+            {popularTopics.length > 0 && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-5 text-[17px]">
                 <span>Try</span>
-                {SUGGESTED.map((t) => (
+                {popularTopics.map((t) => (
                   <Link
-                    key={t}
-                    href={`/search?q=${encodeURIComponent(t)}`}
-                    style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontWeight: 600, textUnderlineOffset: 4 }}
+                    key={t.slug}
+                    href={`/search?q=${encodeURIComponent(t.title)}`}
+                    className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
                   >
-                    {t}
+                    {t.title}
                   </Link>
                 ))}
-              </div>
-            </div>
+              </p>
+            )}
           </div>
-          <div style={{ flex: "0 1 480px", margin: "0 auto -72px", position: "relative" }}>
-            <PsycheCardArt />
-          </div>
+          <PsycheCard className="relative mx-auto -mb-18 block h-auto w-full max-w-[480px] max-sm:max-w-[300px]" />
         </div>
       </section>
 
-      {/* ── Latest: prove the archive is alive ─────────────────────── */}
-      <section aria-labelledby="latest-heading" className="cx-wrap" style={{ paddingTop: 112, paddingBottom: 88, display: "flex", flexDirection: "column", gap: 28 }}>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "8px 32px" }}>
-          <h2 id="latest-heading" className="cx-display cx-h2">Latest episodes</h2>
-          <p style={{ margin: 0, fontSize: 18 }}>
-            {addedThisWeek !== null && addedThisWeek > 0 ? `${fmt(addedThisWeek)} added in the past 7 days. ` : ""}
-            <Link href="/episodes" className="cx-strong-u">
-              {stats ? `See all ${fmt(stats.episodes)}` : "See every episode"}
-            </Link>
-          </p>
-        </div>
-        {latest.length > 0 ? (
-          <div className="cx-rows">
-            {latest.map((e) => {
-              const d = shortDate(e.airDate, now);
-              const mins = durationWords(e.duration);
-              return (
-                <Link key={e.slug} href={`/episodes/${e.slug}`} className="cx-row">
-                  <span className="cx-row-date">{d?.day ?? "Undated"}</span>
-                  <span className="cx-row-title">{e.title}</span>
-                  <span className="cx-row-meta">{mins ? `${mins}, full transcript` : "Full transcript"}</span>
-                </Link>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="cx-muted" style={{ margin: 0 }}>The episode list can&rsquo;t be read right now. <Link href="/episodes">Open the episode archive</Link></p>
-        )}
-        <p className="cx-small cx-muted" style={{ margin: 0, lineHeight: 1.6 }}>
-          {stats
-            ? `${fmt(stats.people)} people, ${fmt(stats.segments)} transcript moments, ${stats.transcribedPct}% of episodes transcribed. As of ${asOf}. `
-            : "Archive counts are unavailable right now. "}
-          <Link href="/about/methodology" className="cx-u">How we count</Link>
-        </p>
-      </section>
-
-      {/* ── Three ways in ───────────────────────────────────────────── */}
-      <section className="cx-band-sky" aria-labelledby="ways-heading">
-        <div className="cx-wrap" style={{ paddingTop: 88, paddingBottom: 88, display: "flex", flexDirection: "column", gap: 44 }}>
-          <h2 id="ways-heading" className="cx-display cx-h2" style={{ maxWidth: "18ch" }}>
-            Watch the show. Then see what the show reveals.
+      {/* ── Latest episodes, and the size of the archive ───────────── */}
+      <section aria-labelledby="latest-heading" className="mx-auto max-w-7xl px-5 pb-22 pt-28">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+          <h2 id="latest-heading" className="heading-2">
+            Latest episodes
           </h2>
-          <div className="cx-grid-auto">
-            <Link href="/search" style={{ display: "flex", flexDirection: "column", gap: 18, textDecoration: "none" }}>
-              <FindMomentArt />
-              <span style={{ fontSize: 18, lineHeight: 1.5 }}>
-                <strong className="cx-display" style={{ display: "block", fontSize: 40, marginBottom: 6 }}>Find a moment</strong>
-                Search by person, subject, symbol or exact phrase, then jump to the timestamp.{" "}
-                <strong className="cx-u">Search the archive</strong>
-              </span>
+          <p className="text-lg">
+            {addedThisWeek > 0 && `${addedThisWeek.toLocaleString("en-US")} added in the past 7 days. `}
+            <Link href="/episodes" className="press-link font-bold">
+              See all{stats ? ` ${stats.episodes.toLocaleString("en-US")}` : ""}
             </Link>
-            <Link href="/people" style={{ display: "flex", flexDirection: "column", gap: 18, textDecoration: "none" }}>
-              <TracePatternArt />
-              <span style={{ fontSize: 18, lineHeight: 1.5 }}>
-                <strong className="cx-display" style={{ display: "block", fontSize: 40, marginBottom: 6 }}>Trace a pattern</strong>
-                Follow recurring guests, shifting alliances and the themes the show keeps returning to.{" "}
-                <strong className="cx-u">Browse people</strong>
-              </span>
-            </Link>
-            <Link href="/oracle" style={{ display: "flex", flexDirection: "column", gap: 18, textDecoration: "none" }}>
-              <AskOracleArt />
-              <span style={{ fontSize: 18, lineHeight: 1.5 }}>
-                <strong className="cx-display" style={{ display: "block", fontSize: 40, marginBottom: 6 }}>Ask the Oracle</strong>
-                The Oracle answers from transcripts, lore and profiles, and cites the episode and timestamp.{" "}
-                <strong className="cx-u">Ask {FREE_ORACLE_MONTHLY_LIMIT} questions free</strong>
-              </span>
-            </Link>
-          </div>
+          </p>
         </div>
+        <div className="mt-7 border-t-3 border-ink">
+          {latest.map((ep) => (
+            <EpisodeRow key={ep.id} episode={ep} size="lg" />
+          ))}
+        </div>
+        {stats ? (
+          <p className="mt-7 text-[17px] leading-relaxed text-ink-2">
+            {stats.people.toLocaleString("en-US")} people, {stats.segments.toLocaleString("en-US")} transcript moments,{" "}
+            {stats.transcribedPct}% of episodes transcribed. As of {formatDate(new Date())}.{" "}
+            <Link href="/about/methodology" className="press-link">
+              How we count
+            </Link>
+          </p>
+        ) : (
+          <p role="status" className="mt-7 text-[17px] text-ink-2">
+            Archive counts are unavailable right now. Try again in a few minutes.
+          </p>
+        )}
+        <ArchiveDisclaimer className="mt-2" />
       </section>
 
-      {/* ── New here? Six doorways ──────────────────────────────────── */}
-      <section className="cx-band-red" aria-labelledby="doors-heading">
-        <div className="cx-wrap" style={{ paddingTop: 88, paddingBottom: 88, display: "flex", flexWrap: "wrap", gap: "36px 72px" }}>
-          <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: 16 }}>
-            <h2 id="doors-heading" className="cx-display cx-h2">New here? Pick a question.</h2>
-            <p style={{ margin: 0, maxWidth: "36ch", fontSize: 19, lineHeight: 1.5 }}>
-              Six doorways into the archive. Each opens on the episodes that define it.
-            </p>
-            <Link href="/start-here" style={{ fontWeight: 700, textUnderlineOffset: 4, minHeight: 44, display: "inline-flex", alignItems: "center" }}>
-              Or let the archive pick for you
-            </Link>
-          </div>
-          <div className="cx-rows" style={{ flex: "2 1 520px", minWidth: 0 }}>
-            {DOORS.map((d) => (
-              <Link
-                key={d.href}
-                href={d.href}
-                style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "2px 24px", padding: "16px 0 18px", borderBottom: "1px solid #ffffff", textDecoration: "none" }}
-              >
-                <span className="cx-display" style={{ fontWeight: 500, fontSize: "clamp(30px, 3.2vw, 42px)", lineHeight: 1.05 }}>{d.q}</span>
-                <span style={{ fontSize: 18, fontWeight: 600 }}>{d.name}</span>
+      <Image
+        src="/images/art/moth.webp"
+        alt="Woodcut print: a giant moth with eyes on its wings rises over a night sea while hooded pilgrims carry candles toward it."
+        width={2048}
+        height={1152}
+        sizes="100vw"
+        className="h-[clamp(260px,50vw,760px)] w-full object-cover"
+      />
+
+      <WaysIn />
+
+      {/* ── Six questions for a first visit ────────────────────────── */}
+      <section aria-labelledby="doors-heading" className="on-dark bg-press-red text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-18 gap-y-9 px-5 py-22">
+          <div className="flex-1 basis-72">
+            <h2 id="doors-heading" className="heading-2">
+              New here? Pick a question.
+            </h2>
+            <p className="mt-4 max-w-[36ch] text-[19px] leading-normal">
+              Six doorways into the archive. Each opens on the episodes that define it.{" "}
+              <Link href="/start-here" className="font-semibold underline underline-offset-4">
+                About each one
               </Link>
+            </p>
+          </div>
+          <ul className="min-w-0 flex-[2] basis-[520px] border-t-3 border-white max-sm:basis-full">
+            {DOORWAYS.map((d) => (
+              <li key={d.href}>
+                <Link
+                  href={d.href}
+                  className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 border-b border-white pb-4 pt-4"
+                >
+                  <span className="font-gothic text-[clamp(30px,3.2vw,42px)] font-medium leading-tight group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
+                    {d.question}
+                  </span>
+                  <span className="text-lg font-semibold">{d.title}</span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      {/* ── Said on this day ────────────────────────────────────────── */}
-      {quotes.length > 0 && (
-        <section aria-labelledby="otd-heading" className="cx-wrap" style={{ paddingTop: 88, paddingBottom: 88, display: "flex", flexDirection: "column", gap: 36 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "8px 32px" }}>
-            <h2 id="otd-heading" className="cx-display cx-h2">Said on {dayName}</h2>
-            <Link href="/on-this-day" style={{ fontSize: 18, fontWeight: 700, textUnderlineOffset: 4 }}>
-              {onThisDay.episodes.length > 1 ? `All ${onThisDay.episodes.length} from this day` : "More from this day"}
-            </Link>
-          </div>
-          <div className="cx-grid-auto" style={{ gap: 40 }}>
-            {quotes.map((e) => {
-              const q = e.quote!;
-              const at = q.timestampSeconds != null ? formatSeconds(q.timestampSeconds) : null;
-              const href = `/episodes/${e.slug}${q.timestampSeconds != null ? `?t=${q.timestampSeconds}` : ""}`;
-              return (
-                <figure key={q.id} style={{ margin: 0, display: "flex", flexDirection: "column", gap: 18 }}>
-                  <blockquote className="cx-display" style={{ margin: 0, fontWeight: 500, fontSize: 36, lineHeight: 1.08 }}>
-                    &ldquo;{q.text}&rdquo;
-                  </blockquote>
-                  <figcaption style={{ fontSize: 17, lineHeight: 1.5 }}>
-                    {q.speaker ?? "Unattributed"}, {e.airDate.getUTCFullYear()}.{" "}
-                    <Link href={href} style={{ fontWeight: 600, textUnderlineOffset: 4 }}>
-                      {cleanTitle(e.title)}
-                      {at ? `, at ${at}` : ""}
-                    </Link>
-                  </figcaption>
-                </figure>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      <OnThisDayStrip day={today} episodes={onThisDay.episodes} />
 
-      {/* ── Membership + the free Gospel ────────────────────────────── */}
-      <section
-        className="cx-wrap"
-        style={{ paddingTop: quotes.length > 0 ? 0 : 88, paddingBottom: 96, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: 24 }}
-      >
-        <div className="cx-panel cx-panel-pad cx-on-dark" style={{ background: "#2545c4", color: "#ffffff", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18 }}>
-          <h2 className="cx-display" style={{ fontSize: 52 }}>Go deeper for ${initiateTier.priceMonthly} a month</h2>
-          <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
-            {initiateTier.name} gives you {INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions a month, Decode Mode on
-            every episode and the full Psychenomicon. Cancel any time.
+      {/* ── One offer, one form ────────────────────────────────────── */}
+      <section aria-label="Membership" className="mx-auto grid max-w-7xl gap-6 px-5 py-22 lg:grid-cols-2">
+        <div className="on-dark flex flex-col items-start gap-4 rounded-[20px] bg-press-blue px-7 py-10 text-white sm:px-9">
+          <h2 className="text-[52px] leading-[0.95]">Go deeper for ${initiateTier.priceMonthly} a month</h2>
+          <p className="text-lg leading-relaxed">
+            Initiate+ gives you {INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions a month, Decode Mode on every episode
+            and the full Psychenomicon. Cancel any time.
           </p>
-          <Link href="/premium" className="cx-btn cx-btn-yellow" style={{ marginTop: "auto" }}>Compare memberships</Link>
+          <Link href="/premium" className="press-btn mt-auto bg-press-yellow text-press-ink hover:bg-white">
+            Compare memberships
+          </Link>
         </div>
-        <div className="cx-card-outline" style={{ padding: "41px 33px", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18 }}>
-          <h2 className="cx-display" style={{ fontSize: 52 }}>The Gospel of Psyche&rsquo;s Nightmares</h2>
-          <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
-            A dark scripture from the edge of the archive, free by email. No card needed, and you can
-            unsubscribe any time.
-          </p>
-          <GospelSignup />
-        </div>
+        {/* GiftSignup carries its own heading and copy. */}
+        <GiftSignup source="gift:gospel" />
       </section>
 
-      {/* WebSite + SearchAction JSON-LD is emitted once in the root layout. */}
+      {/* WebSite + SearchAction JSON-LD is emitted once in the root layout —
+          avoid a second, conflicting WebSite block here. */}
       <JsonLd data={organizationJsonLd(stats?.episodes)} />
-    </div>
+    </>
   );
 }

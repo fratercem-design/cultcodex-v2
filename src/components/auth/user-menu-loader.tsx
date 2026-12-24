@@ -35,7 +35,7 @@ export function UserMenuLoader() {
     };
   }, []);
 
-  // Reserve space pre-load to avoid layout shift in the topbar.
-  if (!loaded) return <div style={{ width: 92, height: 30 }} aria-hidden="true" />;
+  // Reserve space pre-load to avoid layout shift in the header.
+  if (!loaded) return <div style={{ width: 92, height: 44 }} aria-hidden="true" />;
   return <UserMenu user={user} />;
 }

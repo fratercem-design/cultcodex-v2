@@ -29,12 +29,12 @@ export function GiftDownloadCta({ autostart = false }: { autostart?: boolean }) 
       <a
         href={GIFT_URL}
         download
-        className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/20 px-9 py-4 font-mono text-sm font-bold text-accent-gold-text transition hover:bg-accent-gold/30"
+        className="press-btn bg-press-ink text-white hover:bg-press-blue gap-2"
       >
         ↓ &nbsp;Download the Gospel (PDF)
       </a>
       {autostart && (
-        <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+        <p className="font-mono text-[12px] uppercase text-text-muted">
           Your download should start automatically
         </p>
       )}

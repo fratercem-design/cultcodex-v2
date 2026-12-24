@@ -3,6 +3,8 @@
    ============================================================ */
 
 .dossier-root {
+  /* Keeps the fixed grain and scanline layers off the site header. */
+  clip-path: inset(0);
   /* ── palette ─────────────────────────────────────────────── */
   --void:        #07060a;
   --ink:         #0c0b11;

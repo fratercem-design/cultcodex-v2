@@ -1,7 +1,7 @@
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   title: "Panelverse Lexicon — CultCodex",
@@ -2652,18 +2652,15 @@ export default function LexiconPage() {
 
   return (
     <>
-      <PageHero
-        title="PANELVERSE LEXICON"
+      <PageHero cards={SECTION_CARDS.codex} tone="archive"
+        title="Panelverse lexicon"
         subtitle={`${LEXICON.length} terms from the Cult of Psyche and the wider Panelverse`}
-        backgroundImage={SECTION_HEADERS.codex}
-      
-      label="lexicon"
     />
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
 
         {/* Color legend */}
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <h2 className="font-mono text-[12px] uppercase tracking-widest text-text-muted mb-3">Color Key</h2>
+        <div className="border-t-2 border-ink pt-4 pb-5">
+          <h2 className="text-[34px] mb-3 text-ink">Color Key</h2>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             {colorGroups.map((g) => (
               <span key={g.label} className="flex items-center gap-2 text-xs">
@@ -2675,24 +2672,24 @@ export default function LexiconPage() {
         </div>
 
         {/* Alphabet jump bar */}
-        <nav className="flex flex-wrap gap-1 font-mono text-xs" aria-label="Jump to letter">
+        <nav className="flex flex-wrap gap-1.5" aria-label="Jump to letter">
           {letters.map((letter) => (
             <a
               key={letter}
               href={`#letter-${letter}`}
-              className="w-7 h-7 flex items-center justify-center rounded border border-white/10 text-text-muted hover:text-accent-gold-text hover:border-accent-gold/40 transition-colors"
+              className="flex size-11 items-center justify-center rounded-md bg-elevated text-lg font-bold hover:bg-press-pale"
             >
               {letter}
             </a>
           ))}
-          <span className="border-l border-border mx-2" />
+          <span className="basis-full" />
           {order.map((cat) => {
             const meta = CATEGORY_META[cat];
             return (
               <a
                 key={cat}
                 href={`#cat-${cat}`}
-                className={`px-2 h-7 flex items-center rounded border border-white/10 hover:border-white/30 transition ${meta.color}`}
+                className="flex min-h-11 items-center rounded-md bg-elevated px-3 text-[17px] font-semibold hover:bg-press-pale"
                 title={meta.label}
               >
                 {meta.label}
@@ -2713,7 +2710,7 @@ export default function LexiconPage() {
               const terms = letterIndex.get(letter)!;
               return (
                 <div key={letter} id={`letter-${letter}`}>
-                  <h3 className="font-display text-lg font-bold text-accent-gold-text border-b border-accent-gold/20 pb-1 mb-3">
+                  <h3 className="font-display text-xl font-bold border-b border-accent-gold/20 pb-1 mb-3 text-ink">
                     {letter}
                   </h3>
                   <dl className="space-y-4">
@@ -2733,7 +2730,7 @@ export default function LexiconPage() {
                                   aka {term.aka.join(", ")}
                                 </span>
                               )}
-                              <span className={`ml-2 text-[12px] font-mono uppercase tracking-wider ${meta.color} opacity-60`}>
+                              <span className={`ml-2 text-[12px] font-mono uppercase ${meta.color} opacity-60`}>
                                 {meta.label}
                               </span>
                             </span>
@@ -2742,7 +2739,7 @@ export default function LexiconPage() {
                             {term.definition}
                           </dd>
                           {term.usage && (
-                            <dd className="text-xs text-text-muted mt-1 ml-4 italic font-serif border-l border-white/10 pl-3">
+                            <dd className="text-xs text-text-muted mt-1 ml-4 italic font-serif border-l border-line-strong pl-3">
                               {term.usage}
                             </dd>
                           )}
@@ -2765,7 +2762,7 @@ export default function LexiconPage() {
         {/*  BY CATEGORY                                               */}
         {/* ═══════════════════════════════════════════════════════════ */}
         <div className="pt-4">
-          <h2 className="font-display text-xl font-bold text-text-primary mb-6 text-center">
+          <h2 className="font-display text-[34px] font-bold mb-6 text-ink">
             Browse by Category
           </h2>
         </div>
@@ -2805,7 +2802,7 @@ export default function LexiconPage() {
                       {term.definition}
                     </dd>
                     {term.usage && (
-                      <dd className="text-xs text-text-muted mt-1 italic font-serif border-l border-white/10 pl-3">
+                      <dd className="text-xs text-text-muted mt-1 italic font-serif border-l border-line-strong pl-3">
                         {term.usage}
                       </dd>
                     )}
@@ -2832,8 +2829,8 @@ export default function LexiconPage() {
               supplemented by community knowledge and Urban Dictionary where
               applicable.
             </p>
-            <div className="rounded border border-border bg-void p-3 space-y-2">
-              <h3 className="font-mono text-[12px] uppercase tracking-widest text-text-muted">Reading the colors</h3>
+            <div className="border-t-2 border-ink pt-4 pb-5 space-y-2">
+              <h3 className="font-mono text-xl text-ink">Reading the colors</h3>
               <div className="grid gap-1.5 text-xs">
                 {colorGroups.map((g) => (
                   <div key={g.label} className="flex items-center gap-2">

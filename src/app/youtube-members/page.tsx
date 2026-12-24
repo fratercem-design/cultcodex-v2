@@ -2,8 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
-import { SECTION_HEADERS } from "@/lib/section-headers";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { buildMetadata } from "@/lib/seo";
 
 // YouTube channel memberships on @cultofpsyche. Separate from Initiate+ / Oracle
@@ -57,20 +56,15 @@ const TIERS = [
 export default function YouTubeMembersPage() {
   return (
     <>
-      <PageHero
-        title="JOIN ON YOUTUBE"
+      <PageHero cards={SECTION_CARDS.initiation} tone="play"
+        title="Join on YouTube"
         subtitle="Cult of Psyche channel memberships: $5 or $10 a month"
-        backgroundImage={SECTION_HEADERS.initiation}
-        label="members"
       />
 
-      <div className="mx-auto max-w-5xl space-y-16 px-4 py-12">
+      <div className="mx-auto max-w-7xl space-y-16 px-5 py-12">
         {/* Emojis first: they are the thing people want to see. */}
-        <section aria-labelledby="emoji-heading" className="space-y-6 text-center">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/60">
-            {"/// member_emojis"}
-          </p>
-          <h2 id="emoji-heading" className="font-display text-2xl font-bold text-text-primary sm:text-3xl">
+        <section aria-labelledby="emoji-heading" className="space-y-6">
+          <h2 id="emoji-heading" className="font-display text-[34px] font-bold text-ink">
             Say it in the chat the way only members can
           </h2>
           <ul className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
@@ -82,19 +76,18 @@ export default function YouTubeMembersPage() {
                     alt={`${e.name} member emoji`}
                     fill
                     sizes="(max-width: 640px) 45vw, 180px"
-                    className="object-contain drop-shadow-[0_6px_18px_rgba(110,75,174,0.35)] transition-transform duration-200 hover:scale-105"
+                    className="object-contain transition-transform duration-200"
                   />
                 </div>
-                <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">{e.name}</p>
+                <p className="font-mono text-[12px] uppercase text-text-muted">{e.name}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <MysticalDivider />
 
         <section aria-labelledby="tiers-heading" className="space-y-6">
-          <h2 id="tiers-heading" className="text-center font-display text-2xl font-bold text-text-primary">
+          <h2 id="tiers-heading" className="font-display text-[34px] font-bold text-ink">
             Monthly membership
           </h2>
           <div className="grid gap-4 md:grid-cols-2">
@@ -130,16 +123,16 @@ export default function YouTubeMembersPage() {
                         : "border-accent-violet bg-accent-violet/15 text-accent-violet-text hover:bg-accent-violet/25"
                     }`}
                   >
-                    Join for ${t.price}/month on YouTube →
+                    Join for ${t.price}/month on YouTube
                   </a>
                 </div>
               );
             })}
           </div>
-          <p className="mx-auto max-w-2xl text-center font-mono text-[12px] leading-relaxed text-text-muted">
+          <p className="max-w-2xl font-mono text-[12px] leading-relaxed text-text-muted">
             Memberships are billed and managed by YouTube, which may show the price in your local
             currency. Cancel any time from your YouTube purchases page. This is separate from{" "}
-            <Link href="/premium" className="text-accent-gold-text hover:underline">Initiate+</Link>, the
+            <Link href="/premium" className="text-accent-gold-text underline underline-offset-4">Initiate+</Link>, the
             CultCodex archive membership.
           </p>
         </section>

@@ -19,10 +19,8 @@ export function SampleKitTabs() {
   return (
     <div className="rounded-lg border border-border bg-surface/60">
       <div className="border-b border-border px-4 py-3">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-          {"/// sample_kit"}
-        </p>
-        <p className="mt-1 font-display text-base font-bold text-text-primary">{stream.title}</p>
+        <p className="text-xl font-bold text-ink">Sample kit</p>
+          <p className="mt-1 font-display text-xl font-bold text-text-primary">{stream.title}</p>
         <p className="font-mono text-xs text-text-muted">
           {stream.length} live · {stream.chatMessages} chat messages
         </p>
@@ -62,7 +60,7 @@ export function SampleKitTabs() {
         {tab === "clips" && (
           <ul className="space-y-3">
             {SAMPLE_KIT.clips.map((c) => (
-              <li key={c.start} className="rounded-md border border-border/70 p-3">
+              <li key={c.start} className="border-t-2 border-ink pt-4 pb-5">
                 <p className="font-mono text-xs text-accent-cyan">
                   {c.start} → {c.end}
                 </p>

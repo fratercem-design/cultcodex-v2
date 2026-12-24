@@ -44,7 +44,7 @@ export default async function DeepSearchPage({ searchParams }: DeepSearchPagePro
           <DeepSearchConsole />
         ) : (
           <div className="rounded-xl border border-violet-900/50 bg-violet-950/30 p-6 space-y-3">
-            <p className="text-violet-200 font-medium">Deep Search is temporarily offline while we rebuild its index.</p>
+            <p className="text-ink font-medium">Deep Search is temporarily offline while we rebuild its index.</p>
             <p className="text-sm text-text-muted">
               Full-text search still covers every word of every transcript, with timestamps.
             </p>

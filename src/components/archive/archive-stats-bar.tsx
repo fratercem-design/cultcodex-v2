@@ -47,13 +47,13 @@ export function ArchiveStatsBar({ stats }: ArchiveStatsBarProps) {
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="rounded-lg border border-border bg-surface p-4 text-center transition-colors hover:border-accent-gold/30"
+          className="border-t-2 border-ink pt-4 pb-5"
         >
           <div className="flex items-center justify-center">{stat.icon}</div>
           <p className="mt-1 font-mono text-2xl font-bold text-accent-gold">
             <AnimatedCounter value={stat.value} />
           </p>
-          <p className="mt-0.5 font-mono text-[12px] uppercase tracking-wider text-text-muted">
+          <p className="mt-0.5 font-mono text-[12px] uppercase text-text-muted">
             {stat.label}
           </p>
         </div>

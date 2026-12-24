@@ -19,9 +19,9 @@ export function UserMenu({ user }: UserMenuProps) {
     return (
       <Link
         href="/auth/signin"
-        className="rounded-lg border border-accent-gold/30 bg-accent-gold/10 px-3 py-1.5 font-mono text-xs text-accent-gold-text transition-colors hover:bg-accent-gold/20"
+        className="inline-flex min-h-11 items-center rounded-[10px] border-2 border-press-ink px-4 text-base font-semibold hover:bg-press-pale"
       >
-        Sign In
+        Sign in
       </Link>
     );
   }
@@ -30,12 +30,13 @@ export function UserMenu({ user }: UserMenuProps) {
     <div className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 font-mono text-xs text-text-primary transition-colors hover:border-accent-gold/30"
+        aria-expanded={open}
+        className="flex min-h-11 items-center gap-2 rounded-[10px] border-2 border-press-ink px-3 text-base font-semibold hover:bg-press-pale"
       >
         {user.avatarUrl ? (
-          <img src={user.avatarUrl} alt="" className="h-5 w-5 rounded-full" />
+          <img src={user.avatarUrl} alt="" className="size-6 rounded-full" />
         ) : (
-          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-gold/20 text-[12px] text-accent-gold-text">
+          <div className="flex size-6 items-center justify-center rounded-full bg-accent-gold/20 text-[12px] text-accent-gold-text">
             {user.displayName[0]?.toUpperCase()}
           </div>
         )}
@@ -43,56 +44,56 @@ export function UserMenu({ user }: UserMenuProps) {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-1 w-48 rounded-lg border border-border bg-surface py-1 shadow-lg">
+        <div className="absolute right-0 z-50 mt-1 w-56 rounded-[10px] border-[3px] border-press-ink bg-white py-1">
           <div className="px-3 py-2 border-b border-border">
-            <p className="text-xs text-text-primary font-medium truncate">{user.displayName}</p>
+            <p className="truncate font-bold">{user.displayName}</p>
             <p className="text-[12px] text-text-muted font-mono">{user.role.toUpperCase()}</p>
           </div>
           <Link
             href={`/user/${user.id}`}
-            className="block w-full px-3 py-2 text-left text-xs text-text-primary hover:bg-elevated transition-colors"
+            className="block w-full px-3 py-2 text-left text-base text-text-primary hover:bg-elevated transition-colors"
             onClick={() => setOpen(false)}
           >
             Profile
           </Link>
           <Link
             href="/codex"
-            className="block w-full px-3 py-2 text-left text-xs font-bold text-accent-gold-text hover:bg-elevated transition-colors"
+            className="block w-full px-3 py-2 text-left text-base font-bold text-accent-gold-text hover:bg-elevated transition-colors"
             onClick={() => setOpen(false)}
           >
             ✦ Your Codex
           </Link>
           <Link
             href="/settings/profile"
-            className="block w-full px-3 py-2 text-left text-xs text-accent-gold-text hover:bg-elevated transition-colors"
+            className="block w-full px-3 py-2 text-left text-base text-accent-gold-text hover:bg-elevated transition-colors"
             onClick={() => setOpen(false)}
           >
             ✦ Member Profile
           </Link>
           <Link
             href="/rank"
-            className="block w-full px-3 py-2 text-left text-xs text-text-primary hover:bg-elevated transition-colors"
+            className="block w-full px-3 py-2 text-left text-base text-text-primary hover:bg-elevated transition-colors"
             onClick={() => setOpen(false)}
           >
             ▲ Your Rank
           </Link>
           <Link
             href="/quests"
-            className="block w-full px-3 py-2 text-left text-xs text-text-primary hover:bg-elevated transition-colors"
+            className="block w-full px-3 py-2 text-left text-base text-text-primary hover:bg-elevated transition-colors"
             onClick={() => setOpen(false)}
           >
             ◈ The Trials
           </Link>
           <Link
             href="/members"
-            className="block w-full px-3 py-2 text-left text-xs text-text-muted hover:bg-elevated transition-colors"
+            className="block w-full px-3 py-2 text-left text-base text-text-muted hover:bg-elevated transition-colors"
             onClick={() => setOpen(false)}
           >
             Member Roll
           </Link>
           <Link
             href="/settings/notifications"
-            className="block w-full px-3 py-2 text-left text-xs text-text-primary hover:bg-elevated transition-colors"
+            className="block w-full px-3 py-2 text-left text-base text-text-primary hover:bg-elevated transition-colors"
             onClick={() => setOpen(false)}
           >
             Notifications
@@ -100,7 +101,7 @@ export function UserMenu({ user }: UserMenuProps) {
           <div className="border-t border-border my-1" />
           <Link
             href="/premium"
-            className="block w-full px-3 py-2 text-left text-xs font-bold text-accent-gold-text hover:bg-elevated transition-colors"
+            className="block w-full px-3 py-2 text-left text-base font-bold text-accent-gold-text hover:bg-elevated transition-colors"
             onClick={() => setOpen(false)}
           >
             ✦ Premium
@@ -108,7 +109,7 @@ export function UserMenu({ user }: UserMenuProps) {
           <form action="/api/auth/signout" method="POST">
             <button
               type="submit"
-              className="w-full px-3 py-2 text-left text-xs text-accent-crimson-text hover:bg-elevated transition-colors"
+              className="w-full px-3 py-2 text-left text-base text-accent-crimson-text hover:bg-elevated transition-colors"
               onClick={() => setOpen(false)}
             >
               Sign Out

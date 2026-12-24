@@ -9,7 +9,7 @@ export function PremiumManagePanel() {
   if (loading || !(activeTier || isAdmin)) return null;
 
   return (
-    <div className="mx-auto max-w-sm">
+    <div className="max-w-sm">
       <ManageSubscription status={isAdmin ? null : status} periodEnd={periodEnd} isAdmin={isAdmin} />
     </div>
   );

@@ -41,18 +41,18 @@ export default async function FeudPage({ params }: PageProps) {
   const side = (slug: string) => (slug === a.slug ? "left" : "right");
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <header className="space-y-4 text-center">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-red-400/70">
-          {"/// feud_file"} · {RELATION_LABELS[feud.state]}
+    <div className="mx-auto max-w-7xl px-5 py-10 *:max-w-3xl">
+      <header className="space-y-4">
+        <p className="font-mono text-[12px] uppercase text-red-400">
+          {"Feud file"} · {RELATION_LABELS[feud.state]}
         </p>
         <div className="flex items-center justify-center gap-4 sm:gap-8">
           {[a, b].map((p, i) => (
             <div key={p.slug} className="contents">
-              {i === 1 && <span className="font-display text-2xl font-bold text-red-400/80">vs</span>}
+              {i === 1 && <span className="font-display text-2xl font-bold text-red-400">vs</span>}
               <Link href={`/people/${p.slug}`} className="group flex flex-col items-center gap-2">
                 <PersonSigil slug={p.slug} name={p.displayName} personType="recurring" size={56} decorative />
-                <span className="font-display text-lg sm:text-xl font-bold text-text-primary group-hover:text-red-300 transition-colors">
+                <span className="font-display text-xl sm:text-xl font-bold text-text-primary group-hover:text-red-300 transition-colors">
                   {p.displayName}
                 </span>
               </Link>
@@ -67,7 +67,7 @@ export default async function FeudPage({ params }: PageProps) {
       </header>
 
       {feud.items.length === 0 ? (
-        <p className="mt-12 rounded border border-border bg-surface px-6 py-12 text-center text-sm text-text-muted">
+        <p className="border-t-2 border-ink pt-4 pb-5 mt-12 text-sm text-text-muted">
           Nothing on file between these two yet.
         </p>
       ) : (
@@ -80,14 +80,14 @@ export default async function FeudPage({ params }: PageProps) {
                   aria-hidden="true"
                 />
                 <div className={`rounded border p-4 ${item.isTurn ? "border-red-400/40 bg-red-500/5" : "border-border bg-surface"}`}>
-                  <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-red-400/70">
+                  <p className="font-mono text-[12px] uppercase text-red-400">
                     {item.at ? formatDate(item.at) : "Undated"} · {item.isTurn ? "Turn" : "Beat"} → {RELATION_LABELS[item.relationType]}
                   </p>
-                  <p className="mt-1 font-display text-base font-bold text-text-primary">{item.headline}</p>
+                  <p className="mt-1 font-display text-xl font-bold text-text-primary">{item.headline}</p>
                   {item.details && <p className="mt-1 text-sm text-text-muted">{item.details}</p>}
                   {item.episode && (
                     <Link href={`/episodes/${item.episode.slug}`} className="mt-2 block font-mono text-[12px] text-text-muted hover:text-accent-gold-text">
-                      {item.episode.title} →
+                      {item.episode.title}
                     </Link>
                   )}
                 </div>
@@ -112,10 +112,10 @@ export default async function FeudPage({ params }: PageProps) {
         </ol>
       )}
 
-      <p className="pt-10 text-center font-mono text-[12px]">
-        <Link href="/drama/feuds" className="text-text-muted hover:text-red-300 transition-colors">← All feuds</Link>
-        <span className="mx-3 text-text-muted/50">·</span>
-        <Link href={`/drama/feuds/${feudSlug(a.slug, b.slug)}`} className="text-text-muted hover:text-red-300 transition-colors">
+      <p className="pt-10 font-mono text-[12px]">
+        <Link href="/drama/feuds" className="text-text-muted hover:text-red-300 transition-colors underline underline-offset-4">← All feuds</Link>
+        <span className="mx-3 text-text-muted">·</span>
+        <Link href={`/drama/feuds/${feudSlug(a.slug, b.slug)}`} className="text-text-muted hover:text-red-300 transition-colors underline underline-offset-4">
           Permalink
         </Link>
       </p>

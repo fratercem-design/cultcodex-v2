@@ -5,11 +5,11 @@
  * and must not pull the card copy into the browser bundle. Every slug is
  * checked against the card sets and public/cards/art/ by the tests.
  */
-import { SECTION_HEADERS, type SectionHeader } from "@/lib/section-headers";
+import type { SectionHeader } from "@/lib/section-headers";
 
 export const cardArtUrl = (slug: string) => `/cards/art/${slug}.webp`;
 
-/** Three paintings fanned over the header art of each section. */
+/** Three paintings fanned beside the title of each section's pages. */
 export const SECTION_CARDS: Record<SectionHeader, readonly [string, string, string]> = {
   codex: ["stream-barry", "panel-dr-orion", "stream-cookies"],
   transmissions: ["stream-tenminutes", "stream-ghosttrain", "stream-signalstrong"],
@@ -26,10 +26,3 @@ export const SECTION_CARDS: Record<SectionHeader, readonly [string, string, stri
   colophon: ["stream-court", "stream-disclaimer", "stream-crashout"],
   sanctum: ["stream-plushies", "stream-chapel", "stream-lenore"],
 };
-
-const CARDS_BY_HEADER = new Map<string, readonly string[]>(
-  (Object.keys(SECTION_HEADERS) as SectionHeader[]).map((k) => [SECTION_HEADERS[k], SECTION_CARDS[k]]),
-);
-
-/** The section's paintings for a header image, or none for one-off headers. */
-export const cardsForHeader = (headerUrl: string): readonly string[] => CARDS_BY_HEADER.get(headerUrl) ?? [];

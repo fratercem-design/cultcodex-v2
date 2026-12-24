@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PANEL } from "@/lib/cards/panel";
 import { cardsForPerson } from "@/lib/cards/person-cards";
 import { STREAMER } from "@/lib/cards/streamer";
-import { cardArtUrl, cardsForHeader, SECTION_CARDS } from "@/lib/card-art";
-import { SECTION_HEADERS } from "@/lib/section-headers";
+import { cardArtUrl, SECTION_CARDS } from "@/lib/card-art";
 
 const known = new Set([...PANEL, ...STREAMER].map((c) => c.slug));
 
@@ -15,11 +14,6 @@ describe("card art across the site", () => {
       expect(known.has(slug), slug).toBe(true);
       expect(fs.existsSync(path.join(process.cwd(), "public", cardArtUrl(slug))), slug).toBe(true);
     }
-  });
-
-  it("gives every section header three cards, and one-off headers none", () => {
-    for (const url of Object.values(SECTION_HEADERS)) expect(cardsForHeader(url)).toHaveLength(3);
-    expect(cardsForHeader("/lore-header.jpg")).toEqual([]);
   });
 
   it("finds every card made about a person", () => {

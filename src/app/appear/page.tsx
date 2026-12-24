@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { buildMetadata } from "@/lib/seo";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 3600;
 
@@ -56,15 +55,14 @@ export default function AppearPage() {
   return (
     <>
       <PageHero
-        title="APPEAR ON THE SHOW"
+        cards={SECTION_CARDS.broadcast}
+        title="Appear on the show"
         subtitle="The panel is open. The door has rules."
-        backgroundImage={SECTION_HEADERS.broadcast}
-        label="guests"
       />
 
-      <div className="mx-auto max-w-3xl px-4 py-12 space-y-14">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-14 *:max-w-3xl">
 
-        <section className="space-y-4 text-center">
+        <section className="space-y-4">
           <p className="text-sm text-text-muted leading-relaxed">
             Cult of Psyche runs an <span className="text-text-primary font-semibold">open panel</span>:
             an unscripted livestream where guests rotate in and out in real time. There&apos;s no
@@ -74,15 +72,13 @@ export default function AppearPage() {
 
         {/* How it works */}
         <section className="space-y-5">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// how_to_get_on"}
-          </p>
+          <p className="text-xl font-bold text-ink">How to get on</p>
           <div className="space-y-4">
             {STEPS.map((s) => (
-              <div key={s.n} className="flex gap-4 rounded-xl border border-border bg-surface p-5">
-                <span className="font-display text-lg font-bold text-accent-gold-text/80 shrink-0 w-8">{s.n}</span>
+              <div key={s.n} className="border-t-2 border-ink pt-4 pb-5 flex gap-4">
+                <span className="font-display text-xl font-bold text-accent-gold-text shrink-0 w-8">{s.n}</span>
                 <div className="space-y-1">
-                  <h2 className="font-display text-base font-bold text-text-primary">{s.title}</h2>
+                  <h2 className="font-display text-[34px] font-bold">{s.title}</h2>
                   <p className="text-sm text-text-muted leading-relaxed">{s.body}</p>
                 </div>
               </div>
@@ -90,15 +86,12 @@ export default function AppearPage() {
           </div>
         </section>
 
-        <MysticalDivider />
 
         {/* Fit */}
         <section className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-accent-cyan/25 bg-accent-cyan/5 p-5 space-y-3">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/70">
-              {"/// great_guests"}
-            </p>
-            <ul className="space-y-2">
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+            <p className="text-xl font-bold text-ink">Great guests</p>
+<ul className="space-y-2">
               {GREAT.map((g) => (
                 <li key={g} className="flex items-start gap-2 font-mono text-[12px] text-text-muted leading-relaxed">
                   <span className="text-accent-cyan mt-0.5 shrink-0">✦</span>{g}
@@ -106,11 +99,9 @@ export default function AppearPage() {
               ))}
             </ul>
           </div>
-          <div className="rounded-xl border border-red-400/25 bg-red-950/10 p-5 space-y-3">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-red-400/70">
-              {"/// gets_you_gonged"}
-            </p>
-            <ul className="space-y-2">
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+            <p className="text-xl font-bold text-ink">Gets you gonged</p>
+<ul className="space-y-2">
               {AVOID.map((a) => (
                 <li key={a} className="flex items-start gap-2 font-mono text-[12px] text-text-muted leading-relaxed">
                   <span className="text-red-400 mt-0.5 shrink-0">✕</span>{a}
@@ -120,20 +111,19 @@ export default function AppearPage() {
           </div>
         </section>
 
-        <MysticalDivider />
 
         {/* CTA */}
-        <section className="rounded-2xl border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-surface p-7 text-center space-y-4">
-          <h2 className="font-display text-xl font-bold text-text-primary">Ready to step into the frame?</h2>
-          <p className="font-mono text-[12px] text-text-muted max-w-md mx-auto leading-relaxed">
+        <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-4">
+          <h2 className="font-display text-[34px] font-bold">Ready to step into the frame?</h2>
+          <p className="font-mono text-[12px] text-text-muted max-w-md leading-relaxed">
             Catch the next live stream, or become a member to get panel access and priority into the
             conversation.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/cult-live" className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-6 py-3 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25">
-              Watch live →
+          <div className="flex flex-wrap gap-3">
+            <Link href="/cult-live" className="press-btn bg-press-ink text-white hover:bg-press-blue gap-2">
+              Watch live
             </Link>
-            <Link href="/premium" className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-3 font-mono text-xs text-text-muted transition-all hover:border-accent-gold/30 hover:text-text-primary">
+            <Link href="/premium" className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2">
               Get panel access
             </Link>
           </div>

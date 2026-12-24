@@ -14,7 +14,6 @@ import { GuestGrid } from "@/components/episodes/guest-grid";
 import { SuggestCorrection } from "@/components/ui/suggest-correction";
 import { SaveSignalButton } from "@/components/codex/save-signal-button";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 // ISR: rendered on first visit, then served from cache (refreshed at most
 // every 10 minutes). Nothing here may read cookies/headers or the route goes
@@ -106,16 +105,16 @@ export default async function TopicDetailPage({ params }: PageProps) {
 
   const glanceItems = [
     ...(topic._count.episodes > 0
-      ? [{ icon: "🎬", label: `${topic._count.episodes} episode${topic._count.episodes !== 1 ? "s" : ""}` }]
+      ? [{ label: `${topic._count.episodes} episode${topic._count.episodes !== 1 ? "s" : ""}` }]
       : []),
     ...(topic._count.people > 0
-      ? [{ icon: "👤", label: `${topic._count.people} ${topic._count.people !== 1 ? "people" : "person"}` }]
+      ? [{ label: `${topic._count.people} ${topic._count.people !== 1 ? "people" : "person"}` }]
       : []),
     ...(topic._count.lore > 0
-      ? [{ icon: "📜", label: `${topic._count.lore} lore entr${topic._count.lore !== 1 ? "ies" : "y"}` }]
+      ? [{ label: `${topic._count.lore} lore entr${topic._count.lore !== 1 ? "ies" : "y"}` }]
       : []),
     ...(relatedTopics.length > 0
-      ? [{ icon: "🔗", label: `${relatedTopics.length} related topics` }]
+      ? [{ label: `${relatedTopics.length} related topics` }]
       : []),
   ];
 
@@ -124,8 +123,6 @@ export default async function TopicDetailPage({ params }: PageProps) {
       <EntityHero
         title={topic.title}
         subtitle={descBase ?? "Topic"}
-        backgroundImage={SECTION_HEADERS.constellation}
-      label="signal"
       />
       <Breadcrumbs items={[
         { label: "Home", href: "/" },
@@ -134,7 +131,7 @@ export default async function TopicDetailPage({ params }: PageProps) {
       ]} />
       <EntityGlanceBar items={glanceItems} />
 
-      <div className="mx-auto max-w-7xl px-4 pt-3 flex justify-end">
+      <div className="mx-auto max-w-7xl px-5 pt-3 flex justify-end">
         <SaveSignalButton
           slug={topic.slug}
           initialCount={savedCount}
@@ -142,13 +139,13 @@ export default async function TopicDetailPage({ params }: PageProps) {
         />
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-5 py-8">
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
 
             {descPsycheverse && (
-              <div className="rounded-lg border border-accent-gold/20 bg-accent-gold/5 px-5 py-4">
-                <p className="font-mono text-[12px] uppercase tracking-widest text-accent-gold-text/80 mb-2">
+              <div className="rounded-[20px] bg-press-pale p-6 sm:p-8">
+                <p className="font-mono text-[12px] uppercase text-accent-gold-text mb-2">
                   In the Psycheverse
                 </p>
                 <p className="text-sm text-text-primary leading-relaxed">
@@ -157,14 +154,14 @@ export default async function TopicDetailPage({ params }: PageProps) {
               </div>
             )}
 
-            <SectionCard headingLevel={2} title={`Episodes (${topic._count.episodes})`} accent="gold">
+            <SectionCard headingLevel={2} title={`Episodes (${topic._count.episodes})`}>
               {sortedEpisodes.length > 0 ? (
                 <div className="grid gap-3">
                   {topic._count.episodes > sortedEpisodes.length && (
                     <p className="font-mono text-[12px] text-text-muted">
                       Showing the {sortedEpisodes.length} most recent of {topic._count.episodes}.{" "}
                       <Link href={`/episodes?topic=${topic.slug}`} className="underline hover:text-accent-gold-text">
-                        Browse all episodes →
+                        Browse all episodes
                       </Link>
                     </p>
                   )}
@@ -186,7 +183,7 @@ export default async function TopicDetailPage({ params }: PageProps) {
             </SectionCard>
 
             {relatedTopics.length > 0 && (
-              <SectionCard headingLevel={2} title="🐇 Rabbit Hole" accent="cyan">
+              <SectionCard headingLevel={2} title="Often discussed together">
                 <p className="text-xs text-text-muted mb-4">
                   Topics that frequently appear alongside{" "}
                   <strong className="text-text-primary">{topic.title}</strong>
@@ -196,7 +193,7 @@ export default async function TopicDetailPage({ params }: PageProps) {
                     <Link
                       key={rt.slug}
                       href={`/topics/${rt.slug}`}
-                      className="group flex flex-col gap-1 rounded-lg border border-border bg-surface p-3 transition-colors hover:border-accent-cyan/30 hover:bg-elevated"
+                      className="border-t-2 border-ink pt-4 pb-5 group flex flex-col gap-1"
                     >
                       <span className="font-mono text-sm font-semibold text-accent-cyan group-hover:underline">
                         {rt.title}
@@ -216,9 +213,9 @@ export default async function TopicDetailPage({ params }: PageProps) {
           <div className="space-y-6">
             <EntityStatsPanel
               stats={[
-                { icon: "🎬", label: "Episodes", value: topic._count.episodes },
-                { icon: "👤", label: "People", value: topic._count.people },
-                { icon: "📜", label: "Lore Entries", value: topic._count.lore },
+                { label: "Episodes", value: topic._count.episodes },
+                { label: "People", value: topic._count.people },
+                { label: "Lore Entries", value: topic._count.lore },
               ]}
             />
 

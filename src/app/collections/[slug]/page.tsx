@@ -29,14 +29,13 @@ import { prisma } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { CollectionHero } from "@/components/collections/collection-hero";
 import { CollectionIcon } from "@/components/collections/collection-icon";
 import { SectionBlock } from "@/components/collections/section-block";
 import { SignalGrid } from "@/components/collections/signal-grid";
 import { CollectionEpisodeCard } from "@/components/collections/collection-episode-card";
 import { accentFor } from "@/components/collections/collection-accents";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 600;
 
@@ -138,20 +137,18 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
 
   return (
     <>
-      <PageHero
-        title={collection.title.toUpperCase()}
+      <PageHero cards={SECTION_CARDS.codex} tone="archive"
+        title={collection.title}
         subtitle={collection.subtitle}
-        backgroundImage={SECTION_HEADERS.codex}
-      label="collection"
       />
 
       <div
-        className="mx-auto max-w-5xl px-4 py-12 space-y-14"
+        className="mx-auto max-w-7xl px-5 py-12 space-y-14"
       >
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted"
+          className="font-mono text-[12px] uppercase text-text-muted"
         >
           <Link href="/start-here" className="hover:text-accent-gold-text transition-colors">
             Enter the Codex
@@ -175,7 +172,7 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
 
         {/* Key ideas */}
         <SectionBlock
-          eyebrow="/// key_signals"
+          eyebrow="Key signals"
           caption="What this pack keeps pointing at."
           accent={collection.accent}
         >
@@ -199,7 +196,7 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
         {/* Pinned transmissions (optional) */}
         {pinnedEpisodes.length > 0 && (
           <SectionBlock
-            eyebrow="/// pinned_transmissions"
+            eyebrow="Pinned transmissions"
             caption="Start with these. Hand-picked points of entry."
             accent={collection.accent}
           >
@@ -218,7 +215,7 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
 
         {/* Signal chips */}
         <SectionBlock
-          eyebrow="/// signals_tracked"
+          eyebrow="Signals tracked"
           caption={`The ${topics.length} topic${
             topics.length === 1 ? "" : "s"
           } this pack cross-references. Follow any signal to see every transmission tagged to it.`}
@@ -237,7 +234,7 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
 
         {/* Transmissions list */}
         <SectionBlock
-          eyebrow="/// transmissions"
+          eyebrow="Transmissions"
           caption={`${relatedEpisodes.length} episode${
             relatedEpisodes.length === 1 ? "" : "s"
           } tagged to the signals above.`}
@@ -247,7 +244,7 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
             <p className="text-sm text-text-muted italic">
               No transmissions tagged yet.{" "}
               <Link href="/episodes" className={`underline ${a.title}`}>
-                Browse the full archive →
+                Browse the full archive
               </Link>
             </p>
           ) : (
@@ -266,15 +263,14 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
         {/* Quote hook */}
         {collection.quoteHook && (
           <>
-            <MysticalDivider />
-            <figure className="text-center max-w-2xl mx-auto space-y-3">
+            <figure className="max-w-2xl space-y-3">
               <blockquote
                 className={`font-display text-xl italic ${a.title} leading-relaxed`}
               >
                 &ldquo;{collection.quoteHook.text}&rdquo;
               </blockquote>
               {collection.quoteHook.attribution && (
-                <figcaption className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+                <figcaption className="font-mono text-[12px] uppercase text-text-muted">
                   — {collection.quoteHook.attribution}
                 </figcaption>
               )}
@@ -285,13 +281,9 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
         {/* Related surfaces */}
         {(related.length > 0 || (collection.relatedSurfaces?.length ?? 0) > 0) && (
           <>
-            <MysticalDivider />
             <section className="space-y-6">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted text-center">
-                {"/// follow the signal further"}
-              </p>
-
-              {related.length > 0 && (
+              <p className="text-xl font-bold text-ink">Follow the signal further</p>
+{related.length > 0 && (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {related.map((rc) => {
                     const ra = accentFor(rc.accent);
@@ -299,15 +291,15 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
                       <Link
                         key={rc.slug}
                         href={`/collections/${rc.slug}`}
-                        className={`group rounded-lg border ${ra.border} bg-surface p-4 transition-colors ${ra.hoverBorder} ${ra.hoverBg}`}
+                        className="border-t-2 border-ink pt-4 pb-5 group"
                       >
                         <p
-                          className={`font-mono text-[12px] uppercase tracking-[0.12em] ${ra.eyebrow}`}
+                          className={`font-mono text-[12px] uppercase ${ra.eyebrow}`}
                         >
                           {rc.eyebrow}
                         </p>
                         <h3
-                          className={`mt-1 font-display text-base font-bold ${ra.title}`}
+                          className="mt-1 font-display text-xl font-bold text-ink"
                         >
                           {rc.title}
                         </h3>
@@ -321,14 +313,14 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
               )}
 
               {(collection.relatedSurfaces?.length ?? 0) > 0 && (
-                <div className="flex flex-wrap justify-center gap-3">
+                <div className="flex flex-wrap gap-3">
                   {collection.relatedSurfaces?.map((rs) => (
                     <Link
                       key={rs.href}
                       href={rs.href}
-                      className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-border text-text-muted hover:text-accent-gold-text hover:border-accent-gold/40 transition-colors"
+                      className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
                     >
-                      {rs.label} →
+                      {rs.label}
                     </Link>
                   ))}
                 </div>
@@ -338,10 +330,10 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
         )}
 
         {/* Escape hatch */}
-        <section className="text-center">
+        <section>
           <Link
             href="/collections"
-            className="font-mono text-xs uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors"
+            className="font-mono text-xs text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4"
           >
             ← All collections
           </Link>

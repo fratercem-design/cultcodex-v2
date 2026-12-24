@@ -1,8 +1,8 @@
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
@@ -16,14 +16,13 @@ export default function TermsPage() {
   return (
     <>
       <PageHero
-        title="TERMS OF SERVICE"
+        cards={SECTION_CARDS.colophon}
+        title="Terms of service"
         subtitle="Rules of the archive"
-        backgroundImage={SECTION_HEADERS.colophon}
-        label="legal"
       />
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
 
-        <div className="rounded-lg border border-accent-gold/20 bg-accent-gold/5 px-4 py-3 font-mono text-[12px] text-text-muted">
+        <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 font-mono text-[12px] text-text-muted">
           Last updated: May 2025. By using cultcodex.me you agree to these terms.
         </div>
 
@@ -140,15 +139,15 @@ export default function TermsPage() {
         </SectionCard>
 
         <div className="flex items-center justify-center gap-4 text-xs">
-          <Link href="/privacy" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/privacy" className="font-mono text-accent-gold-text underline underline-offset-4">
             Privacy Policy
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/content-policy" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/content-policy" className="font-mono text-accent-gold-text underline underline-offset-4">
             Content Policy
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/corrections" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/corrections" className="font-mono text-accent-gold-text underline underline-offset-4">
             Corrections
           </Link>
         </div>

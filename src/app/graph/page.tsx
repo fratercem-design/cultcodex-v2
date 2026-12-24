@@ -4,6 +4,7 @@ import { RelationshipGraph } from "@/components/graph/relationship-graph";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ERAS, getEraById } from "@/lib/eras";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const revalidate = 3600;
 
@@ -12,14 +13,6 @@ export const metadata: Metadata = {
   title: "Relationship Map — CultCodex",
   description:
     "Dynamic map of every recurring Cult of Psyche figure — who appeared with whom, how often, and what orbits formed. Click any node to focus their connections.",
-};
-
-const ERA_ACCENT: Record<string, string> = {
-  gold:    "text-accent-gold-text border-accent-gold/50 bg-accent-gold/10",
-  violet:  "text-accent-violet-text border-accent-violet/50 bg-accent-violet/10",
-  cyan:    "text-accent-cyan border-accent-cyan/50 bg-accent-cyan/10",
-  crimson: "text-accent-crimson-text border-accent-crimson/50 bg-accent-crimson/10",
-  muted:   "text-text-muted border-border bg-surface",
 };
 
 export default async function GraphPage({
@@ -42,54 +35,19 @@ export default async function GraphPage({
   const totalConnections = edges.length;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 space-y-8">
-
-      {/* ── Header ─────────────────────────────────────────────────────── */}
-      <div className="space-y-4 max-w-3xl">
-        <div className="space-y-1">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// relationship_map"}
-          </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-text-primary">
-            The Network
-            {activeEra && (
-              <span className="ml-3 font-mono text-base font-normal text-text-muted">
-                — {activeEra.sigil} {activeEra.label}
-              </span>
-            )}
-          </h1>
-        </div>
-        <p className="font-mono text-sm text-text-muted leading-relaxed">
-          Every recurring figure connected by co-appearance.{" "}
-          <span className="text-text-primary">Node size</span> = total episodes.{" "}
-          <span className="text-text-primary">Edge weight</span> = shared episodes together.{" "}
-          Drag the threshold to isolate tight orbits. Click any node to focus its connections.
-        </p>
-
-        {/* Stats strip */}
-        <div className="flex flex-wrap gap-x-6 gap-y-1">
-          {[
-            { n: totalPeople, label: "recurring figures" },
-            { n: totalConnections, label: "connections mapped" },
-            { n: totalEpisodes, label: activeEra ? "episodes in era" : "episodes analyzed" },
-          ].map((s) => (
-            <span key={s.label} className="font-mono text-[12px] text-text-muted">
-              <span className="text-accent-gold-text font-bold">{s.n.toLocaleString("en-US")}</span>{" "}
-              {s.label}
-            </span>
-          ))}
-        </div>
-      </div>
+    <>
+      <PageHero
+        tone="archive"
+        title={activeEra ? `The network: ${activeEra.label}` : "The network"}
+        subtitle={`${totalPeople.toLocaleString("en-US")} recurring people and ${totalConnections.toLocaleString("en-US")} connections across ${totalEpisodes.toLocaleString("en-US")} episodes. A larger circle means more episodes. A thicker line means more episodes together.`}
+      />
+    <div className="mx-auto max-w-7xl px-5 py-10 space-y-8">
 
       {/* ── Era Filter Tabs ────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href="/graph"
-          className={`rounded-lg border px-3 py-1.5 font-mono text-[12px] uppercase tracking-widest transition-colors ${
-            !activeEra
-              ? "border-border text-text-primary bg-surface"
-              : "border-border/40 text-text-muted hover:text-text-muted hover:border-border"
-          }`}
+          className={`press-btn press-btn-sm ${!activeEra ? "bg-press-ink text-white" : "border-2 border-ink hover:bg-press-pale"}`}
         >
           All time
         </Link>
@@ -99,22 +57,18 @@ export default async function GraphPage({
             <Link
               key={era.id}
               href={`/graph?era=${era.id}`}
-              className={`rounded-lg border px-3 py-1.5 font-mono text-[12px] uppercase tracking-widest transition-colors ${
-                isActive
-                  ? ERA_ACCENT[era.color]
-                  : "border-border/40 text-text-muted hover:text-text-muted hover:border-border"
-              }`}
+              className={`press-btn press-btn-sm ${isActive ? "bg-press-ink text-white" : "border-2 border-ink hover:bg-press-pale"}`}
             >
-              {era.sigil} {era.label}
+              {era.label}
             </Link>
           );
         })}
         {activeEra && (
           <Link
             href={`/eras/${activeEra.id}`}
-            className="ml-auto font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-text-muted transition-colors"
+            className="ml-auto font-mono text-[12px] text-text-muted hover:text-text-muted transition-colors underline underline-offset-4"
           >
-            Era detail →
+            Era detail
           </Link>
         )}
       </div>
@@ -123,40 +77,41 @@ export default async function GraphPage({
       <RelationshipGraph nodes={nodes} edges={edges} />
 
       {/* ── Footer ─────────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-5 py-4">
+      <div className="border-t-2 border-ink pt-4 pb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="font-mono text-[12px] text-text-muted leading-relaxed max-w-lg">
           Connections show people who appeared together in published episodes
           {activeEra ? ` during ${activeEra.label}` : ""}.
           Archetype coloring comes from Psychenomicon analysis where available.
           Isolated figures (one-time guests) are hidden.
         </p>
-        <div className="flex gap-2 shrink-0">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/graph/path"
-            className="inline-flex items-center gap-1 rounded border border-accent-violet/30 px-3 py-1.5 font-mono text-[12px] text-accent-violet-text hover:bg-accent-violet/10 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1"
           >
-            Find a path →
+            Find a path
           </Link>
           <Link
             href="/people"
-            className="inline-flex items-center gap-1 rounded border border-border px-3 py-1.5 font-mono text-[12px] text-text-muted hover:text-accent-gold-text hover:border-accent-gold/30 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1"
           >
-            All people →
+            All people
           </Link>
           <Link
             href="/eras"
-            className="inline-flex items-center gap-1 rounded border border-border px-3 py-1.5 font-mono text-[12px] text-text-muted hover:text-accent-cyan hover:border-accent-cyan/30 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1"
           >
-            Eras →
+            Eras
           </Link>
           <Link
             href="/psychenomicon/entities"
-            className="inline-flex items-center gap-1 rounded border border-accent-violet/30 px-3 py-1.5 font-mono text-[12px] text-accent-violet-text hover:bg-accent-violet/10 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1"
           >
-            Psychenomicon →
+            Psychenomicon
           </Link>
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -51,7 +51,7 @@ export default async function RedRoomPage() {
   const episodes = await getRedRoomEpisodes();
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#0a0000" }}>
+    <div className="night min-h-screen" style={{ backgroundColor: "#0a0000" }}>
       {/* Header */}
       <div
         className="relative overflow-hidden border-b"
@@ -239,7 +239,7 @@ function RedRoomGate({
   samples: Array<{ id: string; title: string }>;
 }) {
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-6">
+    <div className="night min-h-[70vh] flex items-center justify-center bg-[#0a0000] px-6">
       <div className="text-center max-w-md">
         <div
           className="mb-6 text-6xl font-mono"
@@ -265,7 +265,7 @@ function RedRoomGate({
               {samples.map((s) => (
                 <li
                   key={s.id}
-                  className="font-mono text-xs text-text-muted/80 truncate"
+                  className="font-mono text-xs text-text-muted truncate"
                   style={{ filter: "blur(0.4px)" }}
                 >
                   ◦ {s.title}

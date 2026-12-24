@@ -12,6 +12,6 @@ export default function PremiumContent() {
       .catch(() => setLoading(false));
   }, []);
   if (loading) return null;
-  if (!data) return <div className="py-24 text-center"><p className="font-mono text-xs text-text-muted">Failed.</p></div>;
-  return <div className="py-8 text-center"><p className="font-mono text-xs text-text-muted">Status: {data.subscription?.status||"none"}</p></div>;
+  if (!data) return <div className="py-24"><p className="font-mono text-xs text-text-muted">Failed.</p></div>;
+  return <div className="py-8"><p className="font-mono text-xs text-text-muted">Status: {data.subscription?.status||"none"}</p></div>;
 }

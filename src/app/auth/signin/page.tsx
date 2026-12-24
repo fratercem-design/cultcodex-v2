@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 
 export const dynamic = "force-dynamic";
@@ -26,15 +26,14 @@ export default async function SignInPage({ searchParams }: PageProps) {
   return (
     <>
       <PageHero
-        title="SIGN IN"
+        cards={SECTION_CARDS.threshold}
+        title="Sign in"
         subtitle="Join the Codex"
-        backgroundImage={SECTION_HEADERS.threshold}
-        label="access"
       />
-      <div className="mx-auto max-w-md px-4 py-12">
-        <div className="rounded-lg border border-border bg-surface p-8 space-y-6">
-          <div className="text-center">
-            <h2 className="font-display text-lg text-text-primary">
+      <div className="mx-auto max-w-7xl px-5 py-12 *:max-w-2xl">
+        <div className="border-t-2 border-ink pt-4 pb-5 space-y-6">
+          <div>
+            <h2 className="font-display text-[34px] text-ink">
               Welcome to CultCodex
             </h2>
             <p className="mt-1 text-sm text-text-muted">
@@ -53,7 +52,7 @@ export default async function SignInPage({ searchParams }: PageProps) {
             </div>
           </div>
 
-          <p className="text-center text-xs text-text-muted">
+          <p className="text-xs text-text-muted">
             Email sign-in coming soon.
           </p>
         </div>

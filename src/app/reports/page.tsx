@@ -4,14 +4,13 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { CodexSigil } from "@/components/graphics/codex-sigil";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { isSubscribed } from "@/lib/subscription";
 import { buildMetadata } from "@/lib/seo";
 import { curateReportPeople, PINNED_REPORT_PEOPLE } from "@/lib/content-hygiene";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 600;
 
@@ -107,17 +106,15 @@ export default async function ReportsPage() {
 
   return (
     <>
-      <PageHero
-        title="CODEX REPORTS"
+      <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
+        title="Codex reports"
         subtitle="The archive, synthesized into intelligence."
-        backgroundImage={SECTION_HEADERS.transmissions}
-        label="reports"
       />
 
-      <div className="mx-auto max-w-4xl px-4 py-12 space-y-16">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-16">
 
         {/* Intro */}
-        <section className="max-w-2xl mx-auto text-center space-y-4">
+        <section className="max-w-2xl space-y-4">
           <div className="flex justify-center text-accent-gold-text"><CodexSigil size={48} glow /></div>
           <p className="text-sm text-text-muted leading-relaxed">
             The archive holds {topGuests.length > 0 ? "thousands of hours" : "everything"} of raw
@@ -126,7 +123,7 @@ export default async function ReportsPage() {
             by AI from the full corpus and cited back to the source.
           </p>
           {!hasAccess && (
-            <p className="font-mono text-[12px] text-accent-gold-text/80">
+            <p className="font-mono text-[12px] text-accent-gold-text">
               An Initiate+ feature · $10/mo
             </p>
           )}
@@ -134,12 +131,9 @@ export default async function ReportsPage() {
 
         {/* Guest Intelligence Reports */}
         <section className="space-y-5">
-          <div className="text-center space-y-1">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/60">
-              {"/// guest_intelligence_reports"}
-            </p>
-            <h2 className="font-display text-xl font-bold text-text-primary">Every recurring figure has a signature.</h2>
-            <p className="font-mono text-[12px] text-text-muted max-w-xl mx-auto leading-relaxed">
+          <div className="space-y-1">
+            <h2 className="font-display text-[34px] font-bold">Every recurring figure has a signature.</h2>
+            <p className="font-mono text-[12px] text-text-muted max-w-xl leading-relaxed">
               A behavioral dossier, not a bio: tactics, escalation triggers, alliances, and how they
               act under pressure, traced across every appearance.
             </p>
@@ -149,7 +143,7 @@ export default async function ReportsPage() {
             <div className="grid gap-3 sm:grid-cols-3">
               {topGuests.map((g) => {
                 const card = (
-                  <div className="group relative h-full rounded-xl border border-border bg-surface p-4 transition-all hover:border-accent-cyan/40 hover:-translate-y-0.5">
+                  <div className="border-t-2 border-ink pt-4 pb-5 group relative h-full">
                     <div className="flex items-center gap-3">
                       {g.avatarUrl ? (
                         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border">
@@ -162,12 +156,12 @@ export default async function ReportsPage() {
                       )}
                       <div className="min-w-0">
                         <p className="truncate font-mono text-xs font-bold text-text-primary">{g.displayName}</p>
-                        <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                        <p className="font-mono text-[12px] uppercase text-text-muted">
                           {g._count.guestAppearances} appearance{g._count.guestAppearances === 1 ? "" : "s"}
                         </p>
                       </div>
                     </div>
-                    <p className={`mt-3 font-mono text-[12px] uppercase tracking-widest ${hasAccess ? "text-accent-cyan/70" : "text-text-muted"}`}>
+                    <p className={`mt-3 font-mono text-[12px] uppercase tracking-widest ${hasAccess ? "text-accent-cyan" : "text-text-muted"}`}>
                       {hasAccess ? "Open report →" : "🔒 Initiate+"}
                     </p>
                   </div>
@@ -180,41 +174,37 @@ export default async function ReportsPage() {
           )}
 
           {!hasAccess && (
-            <div className="rounded-xl border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-surface p-6 text-center space-y-3">
-              <p className="font-mono text-[12px] text-text-muted max-w-md mx-auto leading-relaxed">
+            <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+              <p className="font-mono text-[12px] text-text-muted max-w-md leading-relaxed">
                 Full Guest Intelligence Reports — behavioral signatures, appearance histories, and
                 pattern analysis — open with Initiate+.
               </p>
-              <Link href="/premium" className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-6 py-2.5 font-mono text-xs font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25">
-                Read the full reports — $10/mo →
+              <Link href="/premium" className="press-btn bg-press-ink text-white hover:bg-press-blue gap-2">
+                Read the full reports — $10/mo
               </Link>
             </div>
           )}
         </section>
 
-        <MysticalDivider />
 
         {/* Codex Reports */}
         <section className="space-y-5">
-          <div className="text-center space-y-1">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-              {"/// codex_reports"}
-            </p>
-            <h2 className="font-display text-xl font-bold text-text-primary">Standing intelligence on the archive.</h2>
-            <p className="font-mono text-[12px] text-text-muted max-w-xl mx-auto leading-relaxed">
+          <div className="space-y-1">
+            <h2 className="font-display text-[34px] font-bold">Standing intelligence on the archive.</h2>
+            <p className="font-mono text-[12px] text-text-muted max-w-xl leading-relaxed">
               Recurring AI syntheses that watch the whole archive so you don&apos;t have to.
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             {CODEX_REPORTS.map((r) => (
-              <div key={r.title} className="rounded-xl border border-border bg-surface p-5 space-y-2">
+              <div key={r.title} className="border-t-2 border-ink pt-4 pb-5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className={`text-lg ${ACCENT[r.accent]}`}>{r.glyph}</span>
-                    <h3 className="font-display text-base font-bold text-text-primary">{r.title}</h3>
+                    <h3 className="font-display text-xl font-bold">{r.title}</h3>
                   </div>
-                  <span className="font-mono text-[12px] uppercase tracking-widest text-text-muted">{r.cadence}</span>
+                  <span className="font-mono text-[12px] uppercase text-text-muted">{r.cadence}</span>
                 </div>
                 <p className="font-mono text-[12px] text-text-muted leading-relaxed">{r.body}</p>
               </div>
@@ -224,26 +214,26 @@ export default async function ReportsPage() {
 
         {/* CTA */}
         {!hasAccess ? (
-          <section className="rounded-2xl border border-accent-gold/40 bg-gradient-to-b from-[#1a0033] via-[#0d001a] to-[#0d001a] p-8 text-center space-y-4">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/70">✦ &nbsp; intelligence on demand &nbsp; ✦</p>
-            <h3 className="font-display text-2xl font-bold text-accent-gold">Read the reports instead of scrubbing the VODs.</h3>
-            <p className="font-mono text-[12px] text-text-muted max-w-sm mx-auto leading-relaxed">
+          <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-4">
+            <p className="font-mono text-[12px] uppercase text-accent-cyan">✦ &nbsp; intelligence on demand &nbsp; ✦</p>
+            <h3 className="font-display text-2xl font-bold">Read the reports instead of scrubbing the VODs.</h3>
+            <p className="font-mono text-[12px] text-text-muted max-w-sm leading-relaxed">
               Initiate+ opens Guest Intelligence Reports, the Oracle, Decode Mode, and the
               Psychenomicon — for $10/month.
             </p>
-            <Link href="/premium" className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-7 py-3 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25">
-              Become Initiate+ →
+            <Link href="/premium" className="press-btn bg-press-ink text-white hover:bg-press-blue gap-2">
+              Become Initiate+
             </Link>
           </section>
         ) : (
-          <section className="rounded-2xl border border-accent-violet/30 bg-gradient-to-b from-accent-violet/5 to-surface p-6 text-center space-y-3">
-            <h3 className="font-display text-lg font-bold text-text-primary">Want a report run on demand?</h3>
-            <p className="font-mono text-[12px] text-text-muted max-w-md mx-auto leading-relaxed">
+          <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+            <h3 className="font-display text-xl font-bold">Want a report run on demand?</h3>
+            <p className="font-mono text-[12px] text-text-muted max-w-md leading-relaxed">
               Ask the Oracle for a behavioral profile, a conflict timeline, or a pattern analysis —
               it answers from the full archive with citations.
             </p>
-            <Link href="/oracle" className="inline-flex items-center gap-2 rounded-lg border border-accent-violet bg-accent-violet/15 px-6 py-3 font-mono text-xs font-bold text-accent-violet-text transition-all hover:bg-accent-violet/25">
-              Ask the Oracle →
+            <Link href="/oracle" className="press-btn border-2 border-ink text-ink hover:bg-press-pale gap-2">
+              Ask the Oracle
             </Link>
           </section>
         )}

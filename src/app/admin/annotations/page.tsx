@@ -30,7 +30,7 @@ async function getAnnotations() {
 const STATUS_COLOR: Record<string, string> = {
   pending: "text-accent-gold-text",
   approved: "text-green-400",
-  hidden: "text-red-400/60",
+  hidden: "text-red-400",
 };
 
 export default async function AdminAnnotationsPage() {
@@ -65,7 +65,7 @@ export default async function AdminAnnotationsPage() {
                       {a.status}
                     </span>
                     <span className="text-text-muted">·</span>
-                    <span className="font-mono text-[12px] text-accent-cyan/60">
+                    <span className="font-mono text-[12px] text-accent-cyan">
                       {a.targetType}/{a.targetId}
                     </span>
                     <span className="text-text-muted">·</span>

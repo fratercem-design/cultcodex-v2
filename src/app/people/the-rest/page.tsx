@@ -11,11 +11,11 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { EpisodeListItem } from "@/components/archive/episode-list-item";
 import { AiNotice } from "@/components/ui/ai-notice";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 3600;
 
@@ -102,11 +102,9 @@ export default async function TheRestPage() {
 
   return (
     <>
-      <PageHero
-        title="THE REST"
+      <PageHero cards={SECTION_CARDS.voices} tone="archive"
+        title="The rest"
         subtitle="Every guest, unknown, and passing voice"
-        backgroundImage={SECTION_HEADERS.voices}
-        label="voices · archive"
       />
 
       {/* Stats strip */}
@@ -348,7 +346,7 @@ export default async function TheRestPage() {
               letterSpacing: "0.08em",
             }}
           >
-            RECURRING FIGURES →
+            RECURRING FIGURES
           </Link>
         </div>
       </div>

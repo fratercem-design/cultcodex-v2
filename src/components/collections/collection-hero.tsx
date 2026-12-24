@@ -35,11 +35,11 @@ export function CollectionHero({
     <header className="space-y-5">
       <div className={`${a.icon}`}>{icon}</div>
       <div className="space-y-3">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+        <p className="font-mono text-[12px] uppercase text-text-muted">
           {eyebrow}
         </p>
         <h1
-          className={`font-display text-3xl sm:text-4xl font-bold tracking-tight ${a.title}`}
+          className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink"
         >
           {title}
         </h1>

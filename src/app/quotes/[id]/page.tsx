@@ -150,7 +150,7 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
   const era = quote.episode ? getEraForEpisode(quote.episode.airDate) : null;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 space-y-10">
+    <div className="mx-auto max-w-7xl px-5 py-10 space-y-10 *:max-w-3xl">
 
       <Breadcrumbs
         items={[
@@ -161,7 +161,7 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
       />
 
       {/* ── Quote poster ─────────────────────────────────────────── */}
-      <article className="relative rounded-2xl border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 via-surface to-surface px-7 py-9 sm:px-10 sm:py-12 space-y-7 overflow-hidden">
+      <article className="rounded-[20px] bg-press-pale p-6 sm:p-8 relative space-y-7 overflow-hidden">
         {/* Gold radial glow */}
         <div
           aria-hidden
@@ -224,7 +224,7 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
                       ? `/episodes/${quote.episode.slug}?t=${quote.timestampSeconds}#quote-${quote.id}`
                       : `/episodes/${quote.episode.slug}`
                   }
-                  className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors"
+                  className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4"
                 >
                   {quote.episode.episodeNumber != null
                     ? `EP.${String(quote.episode.episodeNumber).padStart(3, "0")} · `
@@ -244,7 +244,7 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
                 <span className="font-mono text-[12px] text-text-muted">·</span>
                 <Link
                   href={`/eras/${era.id}`}
-                  className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors"
+                  className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4"
                 >
                   {era.sigil} {era.label}
                 </Link>
@@ -276,11 +276,9 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
       {/* ── Surrounding context ──────────────────────────────────── */}
       {quote.transcriptSegment && (
         <section className="space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// surrounding_context"}
-          </p>
-          {canReadTranscript ? (
-            <div className="rounded-xl border border-border bg-surface p-5 space-y-3 font-mono text-[12px] text-text-muted leading-relaxed">
+          <p className="text-xl font-bold text-ink">Surrounding context</p>
+{canReadTranscript ? (
+            <div className="border-t-2 border-ink pt-4 pb-5 space-y-3 font-mono text-[12px] text-text-muted leading-relaxed">
               {surroundingContext.map((seg) => {
                 const isPivot = seg.id === quote.transcriptSegment?.id;
                 return (
@@ -316,15 +314,15 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
                 <div className="pt-2 border-t border-border">
                   <Link
                     href={`/episodes/${quote.episode.slug}?t=${quote.transcriptSegment.startSeconds}#quote-${quote.id}`}
-                    className="inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-widest text-accent-violet-text hover:text-accent-violet-text/80 transition-colors"
+                    className="inline-flex items-center gap-1.5 font-mono text-[12px] uppercase text-accent-violet-text hover:text-accent-violet-text/80 transition-colors"
                   >
-                    Open in transcript <span aria-hidden>→</span>
+                    Open in transcript
                   </Link>
                 </div>
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-accent-violet/30 bg-accent-violet/5 p-5 text-center space-y-2">
+            <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-2">
               <p className="font-mono text-sm text-accent-violet-text">
                 The surrounding transcript is sealed.
               </p>
@@ -333,9 +331,9 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
               </p>
               <Link
                 href="/premium#access"
-                className="inline-flex items-center gap-2 rounded border border-accent-violet/50 bg-accent-violet/10 px-4 py-2 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/20 transition-colors mt-2"
+                className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2 mt-2"
               >
-                Become Initiate+ →
+                Become Initiate+
               </Link>
             </div>
           )}
@@ -346,16 +344,16 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
       {moreFromEpisode.length > 0 && quote.episode && (
         <section className="space-y-3">
           <div className="flex items-baseline justify-between">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-              {"/// more_from_"}{quote.episode.episodeNumber != null
+            <p className="font-mono text-[12px] uppercase text-text-muted">
+              {"More from"}{quote.episode.episodeNumber != null
                 ? `ep_${String(quote.episode.episodeNumber).padStart(3, "0")}`
                 : "this_episode"}
             </p>
             <Link
               href={`/episodes/${quote.episode.slug}`}
-              className="font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors"
+              className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4"
             >
-              Open episode →
+              Open episode
             </Link>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -363,13 +361,13 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
               <Link
                 key={q.id}
                 href={`/quotes/${q.id}`}
-                className="rounded-lg border border-border bg-surface p-4 hover:border-accent-gold/30 hover:bg-accent-gold/5 transition-colors space-y-2"
+                className="border-t-2 border-ink pt-4 pb-5 space-y-2"
               >
                 <p className="font-sans text-xs text-text-primary italic line-clamp-3 leading-snug">
                   &ldquo;{q.text}&rdquo;
                 </p>
                 {q.speaker && (
-                  <p className="font-mono text-[12px] text-accent-gold-text/80">
+                  <p className="font-mono text-[12px] text-accent-gold-text">
                     — {q.speaker.displayName}
                   </p>
                 )}
@@ -383,14 +381,14 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
       {moreFromSpeaker.length > 0 && quote.speaker && (
         <section className="space-y-3">
           <div className="flex items-baseline justify-between">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-              {"/// more_from_"}{quote.speaker.displayName.toLowerCase().replace(/\s+/g, "_")}
+            <p className="font-mono text-[12px] uppercase text-text-muted">
+              {"More from"}{quote.speaker.displayName.toLowerCase().replace(/\s+/g, "_")}
             </p>
             <Link
               href={`/people/${quote.speaker.slug}`}
-              className="font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors"
+              className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4"
             >
-              Profile →
+              Profile
             </Link>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -398,7 +396,7 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
               <Link
                 key={q.id}
                 href={`/quotes/${q.id}`}
-                className="rounded-lg border border-border bg-surface p-4 hover:border-accent-gold/30 hover:bg-accent-gold/5 transition-colors space-y-2"
+                className="border-t-2 border-ink pt-4 pb-5 space-y-2"
               >
                 <p className="font-sans text-xs text-text-primary italic line-clamp-3 leading-snug">
                   &ldquo;{q.text}&rdquo;
@@ -429,19 +427,19 @@ export default async function QuotePermalinkPage({ params }: PageProps) {
       <div className="pt-6 border-t border-border flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/quotes"
-          className="font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors"
+          className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4"
         >
           ← All quotes
         </Link>
         {quote.episode && (
           <Link
             href={`/episodes/${quote.episode.slug}`}
-            className="font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors"
+            className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4"
           >
             {quote.episode.episodeNumber != null
               ? `EP.${String(quote.episode.episodeNumber).padStart(3, "0")}`
               : "Episode"}{" "}
-            transcript →
+            transcript
           </Link>
         )}
       </div>

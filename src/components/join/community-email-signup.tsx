@@ -37,11 +37,11 @@ export function CommunityEmailSignup() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-xl border border-accent-cyan/25 bg-gradient-to-b from-accent-cyan/5 to-surface p-6 space-y-4">
+    <form onSubmit={submit} className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-4">
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <span className="font-mono text-xl text-accent-cyan" aria-hidden>✉</span>
-          <h2 className="font-display text-lg font-bold text-text-primary">Receive the Signal</h2>
+          <h2 className="font-display text-[34px] font-bold text-ink">Receive the Signal</h2>
         </div>
         <p className="text-sm leading-relaxed text-text-muted">
           Get archive updates and new transmissions by email. No paid membership required.
@@ -58,12 +58,12 @@ export function CommunityEmailSignup() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"
-          className="min-w-0 flex-1 rounded-lg border border-border bg-void px-4 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-cyan focus:outline-none"
+          className="press-input min-w-0 flex-1"
         />
         <button
           type="submit"
           disabled={state === "submitting"}
-          className="rounded-lg border border-accent-cyan/50 bg-accent-cyan/10 px-5 py-2.5 font-mono text-xs font-bold text-accent-cyan transition-colors hover:bg-accent-cyan/20 disabled:opacity-50"
+          className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale disabled:opacity-50"
         >
           {state === "submitting" ? "Joining…" : "Join the email list →"}
         </button>

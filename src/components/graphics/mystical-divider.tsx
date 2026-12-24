@@ -59,14 +59,3 @@ export function SacredBorder({ className }: DividerProps) {
     </div>
   );
 }
-
-/** Section header ornament — small decorative element next to titles */
-export function TitleOrnament({ className }: DividerProps) {
-  return (
-    <svg width="24" height="8" viewBox="0 0 24 8" fill="none" className={cn("text-accent-gold-text/40 inline-block mr-2", className)} aria-hidden="true">
-      <path d="M0 4h8" stroke="currentColor" strokeWidth="0.8" />
-      <path d="M12 0l4 4-4 4-4-4z" fill="currentColor" fillOpacity="0.4" />
-      <path d="M16 4h8" stroke="currentColor" strokeWidth="0.8" />
-    </svg>
-  );
-}

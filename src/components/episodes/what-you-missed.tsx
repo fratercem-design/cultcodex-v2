@@ -44,7 +44,7 @@ export function WhatYouMissed({ decodeData, isUnlocked, isAuthenticated, episode
       : `${totalMissed} hidden signals detected`;
 
   return (
-    <div className="rounded-lg border border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-surface overflow-hidden">
+    <div className="rounded-lg border border-amber-500/30 overflow-hidden">
       {/* Header — always visible */}
       <button
         onClick={() => setExpanded(!expanded)}
@@ -76,16 +76,16 @@ export function WhatYouMissed({ decodeData, isUnlocked, isAuthenticated, episode
                 {!isAuthenticated && (
                   <Link
                     href="/api/auth/signin"
-                    className="inline-flex items-center gap-2 rounded border border-border px-4 py-2 font-mono text-xs text-text-muted hover:text-text-primary transition-colors"
+                    className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
                   >
                     Sign in
                   </Link>
                 )}
                 <Link
                   href="/premium#access"
-                  className="inline-flex items-center gap-2 rounded border border-amber-500/40 bg-amber-500/10 px-4 py-2 font-mono text-xs font-bold text-amber-400 hover:bg-amber-500/20 transition-colors"
+                  className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
                 >
-                  Get Decode Mode — $10/mo →
+                  Get Decode Mode — $10/mo
                 </Link>
               </div>
             </div>
@@ -94,7 +94,7 @@ export function WhatYouMissed({ decodeData, isUnlocked, isAuthenticated, episode
             <div className="space-y-4">
               {signals.length > 0 && (
                 <div className="space-y-2">
-                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+                  <p className="font-mono text-[12px] uppercase text-text-muted">
                     Manipulation Tactics ({signals.length})
                   </p>
                   {signals.map((s, i) => (
@@ -112,7 +112,7 @@ export function WhatYouMissed({ decodeData, isUnlocked, isAuthenticated, episode
 
               {shifts.length > 0 && (
                 <div className="space-y-2">
-                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+                  <p className="font-mono text-[12px] uppercase text-text-muted">
                     Power Shifts ({shifts.length})
                   </p>
                   {shifts.map((sh, i) => (
@@ -125,7 +125,7 @@ export function WhatYouMissed({ decodeData, isUnlocked, isAuthenticated, episode
 
               {patterns.length > 0 && (
                 <div className="space-y-2">
-                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+                  <p className="font-mono text-[12px] uppercase text-text-muted">
                     Patterns Most People Miss ({patterns.length})
                   </p>
                   {patterns.map((p, i) => (
@@ -141,7 +141,7 @@ export function WhatYouMissed({ decodeData, isUnlocked, isAuthenticated, episode
                 Full analysis →{" "}
                 <Link
                   href={`/episodes/${episodeSlug}?tab=decode`}
-                  className="text-accent-violet-text hover:underline"
+                  className="text-accent-violet-text underline underline-offset-4"
                 >
                   Decode tab
                 </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useCallback, useState, useEffect } from "react";
+import { useRef, useCallback, useState, useEffect, useId } from "react";
 import Link from "next/link";
 
 interface Suggestion {
@@ -16,6 +16,7 @@ interface SearchInputProps {
 
 export function SearchInput({ defaultValue = "" }: SearchInputProps) {
   const router = useRouter();
+  const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -64,71 +65,57 @@ export function SearchInput({ defaultValue = "" }: SearchInputProps) {
   }, []);
 
   const TYPE_LABELS: Record<string, string> = {
-    episode: "EP",
-    person: "PERSON",
-    lore: "LORE",
-    topic: "TOPIC",
+    episode: "Episode",
+    person: "Person",
+    lore: "Lore",
+    topic: "Topic",
   };
 
   return (
     <div className="relative">
       <form onSubmit={handleSubmit}>
-        <input
-          ref={inputRef}
-          type="search"
-          aria-label="Search the archive"
-          name="q"
-          defaultValue={defaultValue}
-          placeholder="Search episodes, people, lore…"
-          autoComplete="off"
-          onInput={handleInput}
-          onFocus={() => suggestions.length > 0 && setShowDropdown(true)}
-          onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
-          className="w-full rounded-lg border border-border bg-surface py-3 pl-10 pr-20 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-gold focus:outline-none focus:ring-1 focus:ring-accent-gold transition-colors"
-        />
-        {/* Search icon */}
-        <svg
-          className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+        <label htmlFor={id} className="mb-2.5 block text-[17px] font-bold">
+          Search what anyone said
+        </label>
+        <div className="flex flex-wrap gap-2.5">
+          <input
+            id={id}
+            ref={inputRef}
+            type="search"
+            name="q"
+            defaultValue={defaultValue}
+            placeholder="Search episodes, people, a phrase"
+            autoComplete="off"
+            onInput={handleInput}
+            onFocus={() => suggestions.length > 0 && setShowDropdown(true)}
+            onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
+            className="press-field flex-[999] basis-64"
           />
-        </svg>
-        <button
-          type="submit"
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-accent-gold/10 px-3 py-1.5 font-mono text-xs text-accent-gold-text hover:bg-accent-gold/20 transition-colors"
-        >
-          Search
-        </button>
+          <button
+            type="submit"
+            className="press-btn h-16 flex-auto bg-press-ink px-8 text-xl text-white hover:bg-press-blue"
+          >
+            Search
+          </button>
+        </div>
       </form>
 
       {/* Autocomplete dropdown */}
       {showDropdown && (
-        <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-surface shadow-lg">
-          <ul className="py-1">
-            {suggestions.map((s, i) => (
-              <li key={i}>
-                <Link
-                  href={s.href}
-                  className="flex items-center gap-2 px-4 py-2 text-sm text-text-primary hover:bg-elevated transition-colors"
-                  onClick={() => setShowDropdown(false)}
-                >
-                  <span className="font-mono text-[12px] text-text-muted w-12">
-                    {TYPE_LABELS[s.type] ?? s.type.toUpperCase()}
-                  </span>
-                  <span className="truncate">{s.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="absolute z-50 mt-1 w-full overflow-hidden rounded-[10px] border-3 border-press-ink bg-white text-press-ink">
+          {suggestions.map((s, i) => (
+            <li key={i}>
+              <Link
+                href={s.href}
+                className="flex min-h-12 items-center gap-3 px-5 py-2 text-lg hover:bg-press-pale"
+                onClick={() => setShowDropdown(false)}
+              >
+                <span className="w-20 shrink-0 text-base text-ink-2">{TYPE_LABELS[s.type] ?? s.type}</span>
+                <span className="truncate font-semibold">{s.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

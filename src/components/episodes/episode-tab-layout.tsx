@@ -61,21 +61,19 @@ export function EpisodeTabLayout({ tabs, children, prerender = [] }: EpisodeTabL
 
   return (
     <div>
-      <div className="flex gap-1 overflow-x-auto border-b border-border mb-6 -mx-1 px-1">
+      <div className="mb-7 flex flex-wrap gap-x-7 border-b-3 border-ink">
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            type="button"
             onClick={() => setTab(tab.id)}
-            className={`shrink-0 px-4 py-2.5 font-mono text-xs uppercase tracking-wider transition-colors border-b-2 ${
-              activeTab === tab.id
-                ? "border-accent-gold text-accent-gold-text"
-                : "border-transparent text-text-muted hover:text-text-primary hover:border-border"
-            }`}
+            aria-pressed={activeTab === tab.id}
+            className="-mb-[3px] min-h-12 border-b-[6px] border-transparent text-lg font-semibold hover:text-evidence aria-pressed:border-press-red"
           >
             {tab.label}
-            {tab.locked && <span className="ml-1 text-[12px] opacity-50">🔒</span>}
+            {tab.locked && <span className="ml-1.5 text-base font-normal text-ink-2">members</span>}
             {tab.count != null && tab.count > 0 && (
-              <span className="ml-1.5 text-[12px] opacity-60">({tab.count})</span>
+              <span className="ml-1.5 text-base font-normal text-ink-2">{tab.count.toLocaleString("en-US")}</span>
             )}
           </button>
         ))}

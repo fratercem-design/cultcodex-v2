@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import Link from "next/link";
 import type { OracleCitation, OracleResponse } from "@/app/api/oracle/ask/route";
-import { LilithOracle } from "@/components/oracle/lilith-oracle";
-import { INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
+import { getTier, INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
 import { DivinationReading } from "@/components/oracle/divination-reading";
 import { ShadowOracle } from "@/components/oracle/shadow-oracle";
+
+const initiateTier = getTier("access");
 
 type ConsoleState = "idle" | "loading" | "answered" | "error";
 type OracleMode = "ask" | "divine";
@@ -16,15 +17,6 @@ function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
-// Violet (#4A2D6E) → cyan (#62E4C8) gradient across bars
-function barColor(index: number, total: number): string {
-  const t = index / (total - 1);
-  const r = Math.round(155 + (93 - 155) * t);
-  const g = Math.round(110 + (183 - 110) * t);
-  const b = Math.round(208 + (216 - 208) * t);
-  return `rgb(${r},${g},${b})`;
 }
 
 const BAR_COUNT = 40;
@@ -70,6 +62,7 @@ interface OracleConsoleProps {
 }
 
 export function OracleConsole({ prefillQuestion, prefillNonce }: OracleConsoleProps = {}) {
+  const id = useId();
   const [question, setQuestion] = useState("");
   const [state, setState] = useState<ConsoleState>("idle");
   const [answer, setAnswer] = useState("");
@@ -118,6 +111,7 @@ export function OracleConsole({ prefillQuestion, prefillNonce }: OracleConsolePr
     if (!prefillQuestion) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setQuestion(prefillQuestion);
+    setMode("ask");
     textareaRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefillNonce]);
@@ -244,14 +238,14 @@ export function OracleConsole({ prefillQuestion, prefillNonce }: OracleConsolePr
   }
 
   return (
-    <div className="space-y-6">
-
+    // Drawn for a dark ground: every caller places it on one.
+    <div className="on-dark space-y-7 text-white">
       {/* ── Question form ── */}
-      <form ref={formRef} onSubmit={handleSubmit} className="space-y-3">
-        <div role="radiogroup" aria-label="Oracle mode" className="flex justify-center gap-2">
+      <form ref={formRef} onSubmit={handleSubmit}>
+        <div role="radiogroup" aria-label="Oracle mode" className="flex flex-wrap gap-x-7">
           {([
-            { id: "ask", label: "◈ Ask the archive" },
-            { id: "divine", label: "✶ Draw a card" },
+            { id: "ask", label: "Ask the archive" },
+            { id: "divine", label: "Draw a card" },
           ] as const).map((m) => (
             <button
               key={m.id}
@@ -260,363 +254,173 @@ export function OracleConsole({ prefillQuestion, prefillNonce }: OracleConsolePr
               aria-checked={mode === m.id}
               onClick={() => setMode(m.id)}
               disabled={state === "loading"}
-              className={`rounded-full border px-4 py-1.5 font-mono text-[12px] uppercase tracking-wider transition-all ${
-                mode === m.id
-                  ? "border-accent-violet/70 bg-accent-violet/15 text-accent-violet-text"
-                  : "border-accent-violet/20 text-text-muted hover:border-accent-violet/40"
-              }`}
+              className="min-h-11 text-[19px] font-bold decoration-press-yellow decoration-3 underline-offset-8 aria-checked:underline"
             >
               {m.label}
             </button>
           ))}
         </div>
         {mode === "divine" && (
-          <p className="text-center font-mono text-[12px] text-text-muted">
-            Ask what you need to know. One card is drawn from the CultCodex deck and read against your question and the archive.
+          <p className="mt-3 max-w-[54ch] text-lg leading-normal">
+            One card is drawn from the CultCodex deck and read against your question and everything ever said on the show.
           </p>
         )}
-        <div className="relative group">
-          {/* Focus glow border */}
-          <div
-            className="absolute -inset-px rounded-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(135deg, rgba(74, 45, 110,0.5) 0%, rgba(98, 228, 200,0.25) 50%, rgba(74, 45, 110,0.5) 100%)",
-              filter: "blur(1px)",
-            }}
-            aria-hidden="true"
-          />
-          <textarea
-            ref={textareaRef}
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            aria-label="Ask the Oracle a question"
-            placeholder={mode === "divine" ? "What do you need to know? The card will answer…" : "Ask the Oracle anything about the archive…"}
+        <label htmlFor={id} className="mt-5 block text-[17px] font-bold">
+          Your question
+        </label>
+        <textarea
+          id={id}
+          ref={textareaRef}
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder={mode === "divine" ? "What do you need to know?" : "Ask about a person, a pattern or an episode"}
+          disabled={state === "loading"}
+          rows={4}
+          required
+          maxLength={500}
+          className="mt-3 w-full resize-y rounded-[10px] bg-white px-5 py-4 text-xl leading-snug text-press-ink placeholder:text-[#45466a] disabled:opacity-60"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              handleSubmit(e as unknown as React.FormEvent);
+            }
+          }}
+        />
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button
+            type="submit"
             disabled={state === "loading"}
-            rows={3}
-            maxLength={500}
-            className="relative w-full rounded-xl border border-accent-violet/25 bg-black/60 px-4 py-3 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-violet/50 focus:outline-none resize-none disabled:opacity-50 transition-all"
-            style={{ backdropFilter: "blur(8px)" }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSubmit(e as unknown as React.FormEvent);
-              }
-            }}
-          />
-          <p className="absolute bottom-2.5 right-3 font-mono text-[12px] text-text-muted">
-            {question.length}/500
-          </p>
+            className="press-btn min-h-15 bg-press-yellow px-8 text-xl text-press-ink hover:bg-white disabled:cursor-not-allowed disabled:bg-press-pale"
+          >
+            {state === "loading"
+              ? mode === "divine" ? "Drawing your card" : "Searching the archive"
+              : mode === "divine" ? "Draw one card" : "Consult the Oracle"}
+          </button>
+          <span className="text-[17px]">{question.length} of 500 characters</span>
         </div>
-
-        <button
-          type="submit"
-          disabled={!question.trim() || state === "loading"}
-          className="relative w-full overflow-hidden flex items-center justify-center gap-2.5 rounded-xl border border-accent-violet/40 bg-black/40 px-6 py-3.5 font-mono text-sm font-bold text-accent-violet-text transition-all hover:border-accent-violet/70 hover:bg-accent-violet/10 disabled:opacity-40 disabled:cursor-not-allowed group"
-        >
-          {/* Shimmer sweep on hover */}
-          <span
-            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(105deg, transparent 20%, rgba(74, 45, 110,0.06) 40%, rgba(74, 45, 110,0.14) 50%, rgba(74, 45, 110,0.06) 60%, transparent 80%)",
-            }}
-            aria-hidden="true"
-          />
-          {state === "loading" ? (
-            <>
-              <LoadingOrb />
-              <span>{mode === "divine" ? "Drawing your card…" : "Searching the archive…"}</span>
-            </>
-          ) : (
-            <>
-              <span className="text-accent-violet-text/70 text-base">◈</span>
-              <span>{mode === "divine" ? "Draw & read" : "Consult the Oracle"}</span>
-              <span className="text-accent-violet-text/50 text-base">◈</span>
-            </>
-          )}
-        </button>
       </form>
 
-      {/* ── Loading — flashing oracle portrait ── */}
+      {/* ── Loading ── */}
       {state === "loading" && (
-        <div className="flex flex-col items-center gap-5 py-10">
-          <div className="relative flex items-center justify-center">
-            {/* Flashing rings — defined in globals.css */}
-            <div className="absolute rounded-full border-2 border-accent-violet animate-oracle-ring"
-              style={{ width: 160, height: 160 }} />
-            <div className="absolute rounded-full border border-accent-cyan animate-oracle-ring"
-              style={{ width: 190, height: 190, animationDelay: "0.25s" }} />
-            <div className="absolute rounded-full border border-accent-violet/40 animate-oracle-ring"
-              style={{ width: 220, height: 220, animationDelay: "0.5s" }} />
-            {/* Oracle portrait — flashing glow */}
-            <div className="relative h-28 w-28 rounded-full overflow-hidden animate-oracle-flash">
-              <LilithOracle />
-            </div>
-          </div>
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70 animate-pulse">
-            {mode === "divine" ? "shuffling_the_deck" : "searching_the_archive"}
-          </p>
-        </div>
+        <p role="status" className="flex items-center gap-3 text-lg">
+          <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-3 border-white/30 border-t-press-yellow" />
+          {mode === "divine" ? "Shuffling the deck. This takes a few seconds." : "Reading the archive. This takes a few seconds."}
+        </p>
       )}
 
       {/* ── Gated ── */}
       {state === "error" && gated && (
-        <div className="rounded-xl border border-accent-gold/20 bg-gradient-to-b from-accent-gold/5 to-surface p-6 text-center space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// initiate_required"}
+        <div role="alert" className="rounded-[20px] bg-press-yellow p-7 text-press-ink">
+          <h2 className="text-4xl">You have used your free questions</h2>
+          <p className="mt-3 text-lg leading-normal">
+            Initiate+ gives you {INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions a month, Decode Mode and the Psychenomicon.
           </p>
-          <p className="font-display text-base font-bold text-text-primary">
-            The Oracle speaks only to Initiates.
-          </p>
-          <p className="font-mono text-xs text-text-muted">
-            Initiate+ includes the Oracle, Decode Mode, and the Psychenomicon.
-          </p>
-          <Link
-            href="/premium"
-            className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-6 py-2.5 font-mono text-xs font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25"
-          >
-            Become Initiate+ — $10/mo →
+          <Link href="/premium" className="press-btn mt-5 bg-press-ink text-white hover:bg-press-blue">
+            Join for ${initiateTier.priceMonthly} a month
           </Link>
         </div>
       )}
 
       {/* ── Generic error ── */}
       {state === "error" && !gated && (
-        <div className="rounded-lg border border-red-500/20 bg-red-950/10 px-4 py-3 text-center">
-          <p className="font-mono text-xs text-red-400">{errorMsg || "The Oracle is unavailable."}</p>
+        <div role="alert" className="rounded-[10px] bg-white px-5 py-4 text-lg text-press-ink">
+          <p className="font-semibold">{errorMsg || "The Oracle is unavailable."}</p>
           <button
             type="button"
             onClick={() => formRef.current?.requestSubmit()}
-            className="mt-2 font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors"
+            className="mt-1 min-h-11 font-bold underline underline-offset-4"
           >
-            Retry this question →
+            Ask this question again
           </button>
         </div>
       )}
 
       {/* ── Answer ── */}
       {state === "answered" && (
-        <div ref={answerRef} className="space-y-5 animate-fadeIn">
-
+        <div ref={answerRef} className="animate-fadeIn space-y-5">
           {/* ── Voice player — first thing they see ── */}
           {hasVoice && audioBase64 && (
-            <div className="relative rounded-2xl overflow-hidden border border-accent-violet/25">
-              {/* Deep background */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: "linear-gradient(180deg, #0a0014 0%, #050010 100%)",
-                }}
-                aria-hidden="true"
-              />
-              {/* Ambient glow expands when playing */}
-              <div
-                className="absolute inset-0 pointer-events-none transition-all duration-1000"
-                aria-hidden="true"
-                style={{
-                  background: isPlaying
-                    ? "radial-gradient(ellipse 80% 60% at 50% 30%, rgba(74, 45, 110,0.22) 0%, transparent 70%)"
-                    : "radial-gradient(ellipse 50% 40% at 50% 30%, rgba(74, 45, 110,0.07) 0%, transparent 70%)",
-                }}
-              />
-
-              <div className="relative p-6 flex flex-col items-center gap-5">
-                {/* Pulsing orb play button */}
-                <div className="relative flex items-center justify-center">
-                  {/* Outer ripple rings — only when playing */}
-                  {isPlaying && (
-                    <>
-                      <div
-                        className="absolute rounded-full border border-accent-violet/25 animate-ping"
-                        style={{ width: 96, height: 96, animationDuration: "2s" }}
-                      />
-                      <div
-                        className="absolute rounded-full border border-accent-cyan/12 animate-ping"
-                        style={{ width: 128, height: 128, animationDuration: "3s", animationDelay: "0.6s" }}
-                      />
-                    </>
-                  )}
-
-                  <button
-                    ref={playButtonRef}
-                    onClick={handlePlayPause}
-                    className="relative h-20 w-20 rounded-full flex items-center justify-center focus:outline-none transition-all duration-500"
-                    style={{
-                      background: isPlaying
-                        ? "radial-gradient(circle at 40% 40%, rgba(74, 45, 110,0.5) 0%, rgba(98, 228, 200,0.25) 55%, rgba(74, 45, 110,0.15) 100%)"
-                        : "radial-gradient(circle at 40% 40%, rgba(74, 45, 110,0.25) 0%, rgba(98, 228, 200,0.12) 55%, transparent 100%)",
-                      boxShadow: isPlaying
-                        ? "0 0 0 2px rgba(74, 45, 110,0.7), 0 0 24px rgba(74, 45, 110,0.5), 0 0 50px rgba(98, 228, 200,0.2)"
-                        : "0 0 0 2px rgba(74, 45, 110,0.35), 0 0 14px rgba(74, 45, 110,0.2)",
-                    }}
-                    aria-label={isPlaying ? "Pause Oracle voice" : "Hear the Oracle speak"}
-                  >
-                    {isPlaying ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
-                  </button>
-                </div>
-
-                {/* Status label */}
-                {autoPlayBlocked && !isPlaying ? (
-                  <p className="font-mono text-[12px] font-bold text-accent-violet-text tracking-[0.12em] uppercase animate-pulse text-center">
-                    ◈ The Oracle speaks — tap to hear ◈
-                  </p>
-                ) : (
-                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70 text-center">
-                    {isPlaying ? "The Oracle speaks" : "Voice ready"}
-                  </p>
-                )}
-
-                {/* Waveform */}
-                <div
-                  className="flex items-end gap-px h-8 w-full max-w-xs cursor-pointer"
-                  onClick={handlePlayPause}
-                  title={isPlaying ? "Pause" : "Play"}
-                >
-                  {BAR_HEIGHTS.map((h, i) => (
-                    <div
-                      key={i}
-                      className={isPlaying ? "animate-waveform" : ""}
-                      style={{
-                        flex: 1,
-                        height: `${Math.round(h * 32)}px`,
-                        minHeight: "3px",
-                        borderRadius: "2px",
-                        backgroundColor: barColor(i, BAR_COUNT),
-                        opacity: isPlaying ? 0.75 : 0.2,
-                        animationDelay: `${(i % 8) * 0.1}s`,
-                        transition: "opacity 0.4s ease",
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Timestamp */}
-                <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest">
-                  {formatTime(currentTime)} / {formatTime(duration)}
-                </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <button
+                ref={playButtonRef}
+                type="button"
+                onClick={handlePlayPause}
+                className="press-btn gap-3 bg-press-yellow text-press-ink hover:bg-white"
+              >
+                {isPlaying ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+                {isPlaying ? "Pause" : autoPlayBlocked ? "Hear the Oracle" : "Play"}
+              </button>
+              <div aria-hidden="true" className="flex h-9 min-w-0 flex-1 basis-40 items-end gap-0.5">
+                {BAR_HEIGHTS.map((h, i) => (
+                  <span
+                    key={i}
+                    className={`flex-1 rounded-[2px] bg-press-pale ${isPlaying ? "animate-waveform" : "opacity-50"}`}
+                    style={{ height: `${Math.round(h * 36)}px`, animationDelay: `${(i % 8) * 0.1}s` }}
+                  />
+                ))}
               </div>
+              <span className="text-[17px] tabular-nums">
+                {formatTime(currentTime)} of {formatTime(duration)}
+              </span>
             </div>
           )}
 
-          {/* ── Oracle response card ── */}
-          <div className="relative rounded-xl overflow-hidden">
-            {/* Dark atmospheric background */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background: "linear-gradient(160deg, #0e0020 0%, #070015 50%, #040010 100%)",
-              }}
-              aria-hidden="true"
-            />
-            {/* Corner light leaks */}
-            <div
-              className="pointer-events-none absolute inset-0"
-              aria-hidden="true"
-              style={{
-                background:
-                  "linear-gradient(135deg, rgba(74, 45, 110,0.14) 0%, transparent 35%, transparent 65%, rgba(98, 228, 200,0.07) 100%)",
-              }}
-            />
-            {/* Outer border */}
-            <div
-              className="absolute inset-0 rounded-xl pointer-events-none"
-              style={{ border: "1px solid rgba(74, 45, 110,0.28)" }}
-              aria-hidden="true"
-            />
-
-            <div className="relative p-6 sm:p-8 space-y-6">
-              {/* Oracle portrait — centered at top */}
-              <div className="flex flex-col items-center gap-3">
-                <div
-                  className="relative h-20 w-20 rounded-full overflow-hidden"
-                  style={{
-                    boxShadow: isPlaying
-                      ? "0 0 0 2px #4A2D6E, 0 0 0 5px #62E4C8, 0 0 24px rgba(74, 45, 110,0.55), 0 0 48px rgba(98, 228, 200,0.2)"
-                      : "0 0 0 2px rgba(74, 45, 110,0.5), 0 0 14px rgba(74, 45, 110,0.22)",
-                    transition: "box-shadow 0.6s ease",
-                  }}
-                >
-                  <LilithOracle />
-                  {/* Speaking indicator dot */}
-                  {isPlaying && (
-                    <div
-                      className="absolute bottom-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-accent-cyan animate-pulse"
-                      style={{ boxShadow: "0 0 6px #62E4C8, 0 0 12px rgba(98, 228, 200,0.5)" }}
-                    />
-                  )}
-                </div>
-                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/45">
-                  {"/// oracle_response"}
-                </p>
-              </div>
-
-              {/* Ornamental divider */}
-              <div className="flex items-center gap-3">
-                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-accent-violet/18 to-transparent" />
-                <span className="text-accent-violet-text/28 text-xs">◈</span>
-                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-accent-violet/18 to-transparent" />
-              </div>
-
-              {/* Answer text — typewriter reveal */}
+          {/* ── Oracle response ── */}
+          <div className="rounded-[20px] bg-white p-6 text-press-ink sm:p-9">
+            <p className="text-lg font-semibold">You asked: {question}</p>
+            <div className="mt-5">
               {card ? (
                 <DivinationReading slug={card.slug} reversed={card.reversed} text={displayedAnswer} done={displayedAnswer.length >= answer.length} />
               ) : (
                 <>
-                {/* The archive came up empty: the Shadow Oracle's sign says it for her. */}
-                {answer.startsWith("The archive holds no record") && <ShadowOracle variant="silent" />}
-                <blockquote className="font-serif text-base sm:text-lg leading-relaxed text-text-primary text-center px-2 min-h-[3rem]">
-                  {displayedAnswer}
-                  {/* Blinking cursor during typewriter */}
-                  {displayedAnswer.length < answer.length && (
-                    <span className="inline-block w-0.5 h-[1.1em] bg-accent-violet/70 ml-0.5 align-middle animate-pulse" />
-                  )}
-                </blockquote>
+                  {/* The archive came up empty: the Shadow Oracle's sign says it for her. */}
+                  {answer.startsWith("The archive holds no record") && <ShadowOracle variant="silent" />}
+                  <blockquote className="min-h-12 max-w-[62ch] whitespace-pre-line text-xl leading-relaxed">
+                    {displayedAnswer}
+                    {displayedAnswer.length < answer.length && (
+                      <span aria-hidden="true" className="ml-0.5 inline-block h-[1.1em] w-0.5 animate-pulse bg-press-ink align-middle" />
+                    )}
+                  </blockquote>
                 </>
               )}
-
-              {/* Question echo */}
-              <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest text-center pt-1 border-t border-accent-violet/10">
-                Re: &ldquo;{question}&rdquo;
-              </p>
             </div>
-          </div>
 
-          {/* ── Citations ── */}
-          {citations.length > 0 && (
-            <div className="space-y-2">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-                {"/// archive_sources"}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {citations.map((c, i) => (
-                  <Link
-                    key={i}
-                    href={c.href}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border/50 bg-black/30 px-2.5 py-1.5 font-mono text-[12px] text-text-muted hover:border-accent-violet/40 hover:text-accent-violet-text transition-all truncate max-w-[200px]"
-                  >
-                    <CitationIcon type={c.type} />
-                    <span className="truncate">{c.label}</span>
-                  </Link>
-                ))}
+            {/* ── Citations ── */}
+            {citations.length > 0 && (
+              <div className="mt-7 border-t-3 border-press-ink pt-4">
+                <h3 className="text-lg font-bold">Where this comes from</h3>
+                <ul className="mt-1">
+                  {citations.map((c, i) => (
+                    <li key={i}>
+                      <Link
+                        href={c.href}
+                        className="flex min-h-11 flex-wrap items-baseline gap-x-3 border-b border-[#a9acc4] py-2.5 text-[17px] hover:text-press-blue"
+                      >
+                        <span className="w-24 text-ink-2 first-letter:uppercase">{c.type}</span>
+                        <span className="min-w-0 flex-1 break-words font-semibold underline underline-offset-4">{c.label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* ── Email capture after free trial ── */}
           {trialUsed && captureState !== "done" && (
-            <div className="rounded-xl border border-accent-gold/30 bg-accent-gold/5 p-5 space-y-3">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
+            <div className="rounded-[20px] bg-press-yellow p-6 text-press-ink sm:p-8">
+              <h2 className="text-4xl">
                 {trialRemaining !== null && trialRemaining > 0
-                  ? `/// ${trialRemaining} free question${trialRemaining === 1 ? "" : "s"} remaining this month`
-                  : "/// free questions exhausted"}
-              </p>
-              <p className="font-display text-sm font-bold text-text-primary">
-                The Oracle has more to say.
-              </p>
-              <p className="font-mono text-[12px] text-text-muted leading-relaxed">
-                Initiate+ opens {INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions each month — plus transcripts, behavioral profiles,
-                and the full intelligence layer. Drop your email and we&apos;ll send you in.
+                  ? `${trialRemaining} free question${trialRemaining === 1 ? "" : "s"} left this month`
+                  : "That was your last free question this month"}
+              </h2>
+              <p className="mt-3 text-lg leading-normal">
+                Initiate+ opens {INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions each month, plus Decode Mode and the full
+                Psychenomicon. Leave your email and we&apos;ll send you the way in, or{" "}
+                <Link href="/premium" className="font-bold underline underline-offset-4">
+                  join now
+                </Link>
+                .
               </p>
               <form
                 onSubmit={async (e) => {
@@ -633,53 +437,46 @@ export function OracleConsole({ prefillQuestion, prefillNonce }: OracleConsolePr
                     setCaptureState("done");
                   }
                 }}
-                className="flex gap-2"
+                className="mt-4 flex flex-wrap items-end gap-3"
               >
-                <input
-                  type="email"
-                  required
-                  aria-label="Email address"
-                  placeholder="your@email.com"
-                  value={captureEmail}
-                  onChange={(e) => setCaptureEmail(e.target.value)}
-                  className="flex-1 rounded border border-accent-gold/30 bg-void px-3 py-2 font-mono text-xs text-text-primary placeholder-text-muted/60 focus:border-accent-gold/60 focus:outline-none"
-                />
+                <label className="grid min-w-0 flex-1 basis-60 gap-1.5 text-base font-bold">
+                  Email address
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={captureEmail}
+                    onChange={(e) => setCaptureEmail(e.target.value)}
+                    className="press-field h-14 w-full text-lg"
+                  />
+                </label>
                 <button
                   type="submit"
                   disabled={captureState === "saving"}
-                  className="rounded border border-accent-gold bg-accent-gold/15 px-4 py-2 font-mono text-[12px] font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25 disabled:opacity-50"
+                  className="press-btn bg-press-ink text-white hover:bg-press-blue disabled:opacity-60"
                 >
-                  {captureState === "saving" ? "…" : "Send me in →"}
+                  {captureState === "saving" ? "Sending" : "Send me in"}
                 </button>
               </form>
-              <p className="font-mono text-[12px] text-text-muted">
-                Or{" "}
-                <Link href="/premium" className="text-accent-gold-text underline hover:text-accent-gold-text/80">
-                  subscribe now →
-                </Link>
-              </p>
             </div>
           )}
 
           {trialUsed && captureState === "done" && (
-            <div className="rounded-xl border border-accent-gold/30 bg-accent-gold/5 px-5 py-4 text-center space-y-1">
-              <p className="font-mono text-xs font-bold text-accent-gold-text">Received.</p>
-              <p className="font-mono text-[12px] text-text-muted">
-                Check your inbox.{" "}
-                <Link href="/premium" className="text-accent-gold-text underline">
-                  Subscribe now →
-                </Link>
-              </p>
-            </div>
+            <p role="status" className="rounded-[10px] bg-press-yellow px-5 py-4 text-lg text-press-ink">
+              Received. Check your inbox, or{" "}
+              <Link href="/premium" className="font-bold underline underline-offset-4">
+                join now
+              </Link>
+              .
+            </p>
           )}
 
-          {/* ── Ask again ── */}
           <button
             type="button"
             onClick={handleReset}
-            className="w-full text-center font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted hover:text-accent-violet-text/70 transition-colors py-2"
+            className="min-h-11 text-lg font-bold underline underline-offset-4 hover:text-press-yellow"
           >
-            ◈ ask another question ◈
+            Ask another question
           </button>
         </div>
       )}
@@ -687,85 +484,9 @@ export function OracleConsole({ prefillQuestion, prefillNonce }: OracleConsolePr
   );
 }
 
-// Dual-ring ritual loader with rotating rune points
-function RitualLoader() {
-  return (
-    <div className="relative h-24 w-24">
-      {/* Outer ring — slow clockwise */}
-      <svg
-        className="absolute inset-0 animate-spin"
-        style={{ animationDuration: "9s" }}
-        viewBox="0 0 96 96"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <circle
-          cx="48" cy="48" r="44"
-          stroke="rgba(74, 45, 110,0.18)"
-          strokeWidth="1"
-          strokeDasharray="4 8"
-        />
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
-          <circle
-            key={angle}
-            cx={48 + 44 * Math.cos((angle * Math.PI) / 180)}
-            cy={48 + 44 * Math.sin((angle * Math.PI) / 180)}
-            r="2"
-            fill="rgba(74, 45, 110,0.55)"
-          />
-        ))}
-      </svg>
-
-      {/* Inner ring — counter-clockwise */}
-      <svg
-        className="absolute inset-3 animate-spin"
-        style={{ animationDuration: "5s", animationDirection: "reverse" }}
-        viewBox="0 0 72 72"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <circle
-          cx="36" cy="36" r="32"
-          stroke="rgba(98, 228, 200,0.18)"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-        />
-        {[0, 60, 120, 180, 240, 300].map((angle) => (
-          <circle
-            key={angle}
-            cx={36 + 32 * Math.cos((angle * Math.PI) / 180)}
-            cy={36 + 32 * Math.sin((angle * Math.PI) / 180)}
-            r="1.5"
-            fill="rgba(98, 228, 200,0.65)"
-          />
-        ))}
-      </svg>
-
-      {/* Center orb */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div
-          className="h-10 w-10 rounded-full animate-pulse"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(74, 45, 110,0.55) 0%, rgba(98, 228, 200,0.22) 50%, transparent 80%)",
-            boxShadow:
-              "0 0 20px rgba(74, 45, 110,0.45), 0 0 40px rgba(98, 228, 200,0.15)",
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function LoadingOrb() {
-  return (
-    <span className="inline-block h-3 w-3 rounded-full border-2 border-current/30 border-t-current animate-spin" />
-  );
-}
-
 function PlayIcon({ size = 10 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 10 10" fill="currentColor">
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
       <path d="M2 1.5l6 3.5-6 3.5V1.5z" />
     </svg>
   );
@@ -773,21 +494,9 @@ function PlayIcon({ size = 10 }: { size?: number }) {
 
 function PauseIcon({ size = 10 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 10 10" fill="currentColor">
+    <svg width={size} height={size} viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
       <rect x="2" y="1.5" width="2.5" height="7" rx="0.5" />
       <rect x="5.5" y="1.5" width="2.5" height="7" rx="0.5" />
     </svg>
   );
-}
-
-function CitationIcon({ type }: { type: OracleCitation["type"] }) {
-  const icons: Record<OracleCitation["type"], string> = {
-    quote: "❝",
-    transcript: "◈",
-    episode: "◉",
-    person: "◇",
-    chapter: "▲",
-    entity: "◎",
-  };
-  return <span className="opacity-60">{icons[type]}</span>;
 }

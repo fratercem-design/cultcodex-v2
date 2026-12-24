@@ -126,6 +126,7 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: "/pricing", destination: "/premium", permanent: true },
     { source: "/subscribe", destination: "/premium", permanent: true },
+    { source: "/themes", destination: "/explore", permanent: true },
     { source: "/methodology", destination: "/about/methodology", permanent: true },
     // The "transcripts" topic was removed, but Google still ranks its page for
     // "cult of psyche transcripts"; send it to the transcript archive.

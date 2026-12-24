@@ -16,11 +16,11 @@ function PlanCard({ plan, location, featured }: { plan: Plan; location: string; 
       }`}
     >
       {plan.badge && (
-        <span className="absolute -top-3 left-6 rounded-full border border-member/40 bg-void px-3 py-0.5 font-mono text-[11px] uppercase tracking-widest text-member">
+        <span className="absolute -top-3 left-6 rounded-full border border-member/40 bg-void px-3 py-0.5 font-mono text-[11px] uppercase text-member">
           {plan.badge}
         </span>
       )}
-      <h3 className="font-display text-lg font-semibold text-ink">{plan.name}</h3>
+      <h3 className="font-display text-xl font-semibold text-ink">{plan.name}</h3>
       <p className="mt-1 text-sm text-ink-3">{plan.blurb}</p>
       <p className="mt-5 font-display text-4xl font-bold text-ink">
         {plan.price}
@@ -43,7 +43,7 @@ function PlanCard({ plan, location, featured }: { plan: Plan; location: string; 
           <CheckoutLink plan={plan} location={location} className={featured ? PRIMARY_BTN : SECONDARY_BTN} />
         )}
         {!plan.live && (
-          <p className="mt-2 text-center text-[12px] text-ink-3">Checkout opens soon. This emails us to hold your spot.</p>
+          <p className="mt-2 text-[12px] text-ink-3">Checkout opens soon. This emails us to hold your spot.</p>
         )}
       </div>
     </div>
@@ -64,9 +64,9 @@ export function PricingCards({ location, includeFree = true }: { location: strin
 export function DoneForYouBand({ location }: { location: string }) {
   const plan = DONE_FOR_YOU;
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-oracle/30 bg-gradient-to-r from-oracle/[0.1] via-surface to-surface p-6 sm:flex-row sm:items-center sm:p-8">
+    <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 flex flex-col gap-5 sm:flex-row sm:items-center">
       <div className="flex-1 space-y-2">
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-oracle">Rather not edit at all?</p>
+        <p className="font-mono text-[11px] uppercase text-oracle">Rather not edit at all?</p>
         <h3 className="font-display text-2xl font-bold text-ink">
           {plan.name} · {plan.price} <span className="text-base font-normal text-ink-3">{plan.cadence}</span>
         </h3>
@@ -83,7 +83,7 @@ export function DoneForYouBand({ location }: { location: string }) {
       <CheckoutLink
         plan={plan}
         location={location}
-        className="inline-flex shrink-0 items-center justify-center rounded-lg border border-oracle/50 px-5 py-2.5 font-display text-sm font-semibold text-oracle transition hover:bg-oracle/10"
+        className="border-t-2 border-ink pt-4 pb-5 inline-flex shrink-0 items-center justify-center font-display text-sm font-semibold text-oracle"
       />
     </div>
   );

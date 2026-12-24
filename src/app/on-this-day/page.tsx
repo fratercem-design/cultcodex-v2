@@ -43,38 +43,38 @@ export default async function OnThisDayPage({ searchParams }: PageProps) {
     d.month === today.month && d.day === today.day ? "/on-this-day" : `/on-this-day?date=${formatMonthDay(d)}`;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <header className="space-y-3 text-center">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-          {"/// on_this_day"}{isToday ? " · today" : ""}
+    <div className="mx-auto max-w-7xl px-5 py-10 *:max-w-3xl">
+      <header className="space-y-3">
+        <p className="font-mono text-[12px] uppercase text-text-muted">
+          {"On this day"}{isToday ? " · today" : ""}
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-text-primary">{monthDayLabel(day)}</h1>
+        <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">{monthDayLabel(day)}</h1>
         <p className="text-sm text-text-muted">
           What the archive was doing on this date in years past.
         </p>
         <nav className="flex items-center justify-center gap-4 pt-1 font-mono text-[12px]" aria-label="Change day">
-          <Link href={dayHref(prev)} className="text-text-muted hover:text-accent-gold-text transition-colors">
+          <Link href={dayHref(prev)} className="text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4">
             ← {monthDayLabel(prev)}
           </Link>
           {!isToday && (
-            <Link href="/on-this-day" className="text-text-muted hover:text-accent-gold-text transition-colors">
+            <Link href="/on-this-day" className="text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4">
               Today
             </Link>
           )}
-          <Link href={dayHref(next)} className="text-text-muted hover:text-accent-gold-text transition-colors">
-            {monthDayLabel(next)} →
+          <Link href={dayHref(next)} className="text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4">
+            {monthDayLabel(next)}
           </Link>
         </nav>
       </header>
 
       {episodes.length === 0 && events.length === 0 ? (
-        <p className="mt-12 rounded border border-border bg-surface px-6 py-12 text-center text-sm text-text-muted">
+        <p className="border-t-2 border-ink pt-4 pb-5 mt-12 text-sm text-text-muted">
           Nothing in the archive for {monthDayLabel(day)} yet. Try the day before or after.
         </p>
       ) : (
         <ol className="mt-10 space-y-4">
           {episodes.map((ep) => (
-            <li key={ep.id} className="flex gap-4 rounded border border-border bg-surface p-4">
+            <li key={ep.id} className="border-t-2 border-ink pt-4 pb-5 flex gap-4">
               {ep.thumbnailUrl && (
                 <div className="relative hidden h-20 w-32 flex-shrink-0 overflow-hidden rounded border border-border sm:block">
                   <Image src={fixThumbnailUrl(ep.thumbnailUrl)!} alt="" fill sizes="128px" className="object-cover" />
@@ -82,7 +82,7 @@ export default async function OnThisDayPage({ searchParams }: PageProps) {
               )}
               <div className="min-w-0 flex-1 space-y-1.5">
                 <p className="font-mono text-[12px] font-bold text-accent-gold-text">{ep.airDate.getUTCFullYear()}</p>
-                <Link href={`/episodes/${ep.slug}`} className="block font-display text-lg font-bold text-text-primary hover:text-accent-gold-text transition-colors">
+                <Link href={`/episodes/${ep.slug}`} className="block font-display text-xl font-bold text-text-primary hover:text-accent-gold-text transition-colors">
                   {ep.title}
                 </Link>
                 {ep.quote ? (
@@ -104,11 +104,11 @@ export default async function OnThisDayPage({ searchParams }: PageProps) {
 
       {events.length > 0 && (
         <section className="mt-10 border-t border-border pt-8">
-          <h2 className="font-mono text-[12px] uppercase tracking-[0.12em] text-red-400/70">{"/// feuds_and_turns"}</h2>
-          <ul className="mt-4 space-y-3">
+          <h2 className="text-[34px] text-ink">Feuds and turns</h2>
+<ul className="mt-4 space-y-3">
             {events.map((ev) => (
-              <li key={ev.id} className="rounded border border-red-500/20 bg-red-500/5 p-4">
-                <p className="font-mono text-[12px] text-red-400/70">
+              <li key={ev.id} className="rounded-[20px] bg-press-pale p-6 sm:p-8">
+                <p className="font-mono text-[12px] text-red-400">
                   {ev.occurredAt.getUTCFullYear()} ·{" "}
                   {ev.people.map((p, i) => (
                     <span key={p.slug}>
@@ -120,7 +120,7 @@ export default async function OnThisDayPage({ searchParams }: PageProps) {
                 <p className="mt-1 text-sm text-text-primary">{ev.headline}</p>
                 {ev.episode && (
                   <Link href={`/episodes/${ev.episode.slug}`} className="mt-1 block font-mono text-[12px] text-text-muted hover:text-accent-gold-text">
-                    {ev.episode.title} →
+                    {ev.episode.title}
                   </Link>
                 )}
               </li>

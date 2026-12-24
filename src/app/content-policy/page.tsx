@@ -1,8 +1,8 @@
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/content-policy" },
@@ -14,12 +14,11 @@ export default function ContentPolicyPage() {
   return (
     <>
       <PageHero
-        title="CONTENT POLICY"
+        cards={SECTION_CARDS.colophon}
+        title="Content policy"
         subtitle="Sourcing, attribution, and privacy"
-        backgroundImage={SECTION_HEADERS.colophon}
-      label="policy"
       />
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
         <SectionCard title="Content Sources">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>
@@ -52,7 +51,7 @@ export default function ContentPolicyPage() {
             <p>
               Individuals mentioned in the archive may request corrections or removal
               via our{" "}
-              <Link href="/corrections" className="text-accent-gold-text hover:underline">
+              <Link href="/corrections" className="text-accent-gold-text underline underline-offset-4">
                 corrections page
               </Link>.
             </p>
@@ -97,20 +96,20 @@ export default function ContentPolicyPage() {
           </div>
         </SectionCard>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
-          <Link href="/about/methodology" className="font-mono text-accent-gold-text hover:underline">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <Link href="/about/methodology" className="font-mono text-accent-gold-text underline underline-offset-4">
             Methodology
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/corrections" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/corrections" className="font-mono text-accent-gold-text underline underline-offset-4">
             Corrections
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/privacy" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/privacy" className="font-mono text-accent-gold-text underline underline-offset-4">
             Privacy Policy
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/terms" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/terms" className="font-mono text-accent-gold-text underline underline-offset-4">
             Terms of Service
           </Link>
         </div>

@@ -1,14 +1,13 @@
 
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { IconTarot, IconScroll, IconFlame, IconMicrophone, IconCrystalBall, IconMask, IconQuote, IconTransmission } from "@/components/graphics/codex-icons";
 import { prisma } from "@/lib/db";
 import { THEMED_COLLECTIONS } from "@/lib/collections/themed-collections";
 import { CollectionIcon } from "@/components/collections/collection-icon";
 import { accentFor } from "@/components/collections/collection-accents";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 3600;
 
@@ -65,7 +64,7 @@ const COLLECTIONS: Collection[] = [
     title: "Cult Lore Essentials",
     description: "The foundational concepts, doctrines, and mythology of the Cult of Psyche universe.",
     icon: <IconScroll size={28} />,
-    color: "text-purple-400",
+    color: "text-accent-violet-text",
     borderColor: "border-purple-400/20",
     links: [
       { label: "Canonical lore", href: "/lore?canon=canonical" },
@@ -146,16 +145,13 @@ export default async function CollectionsPage() {
 
   return (
     <>
-      <PageHero
-        title="COLLECTIONS"
+      <PageHero cards={SECTION_CARDS.codex} tone="archive"
+        title="Collections"
         subtitle={`${totalCollectionEpisodes} episodes, grouped into paths`}
-        backgroundImage={SECTION_HEADERS.codex}
-      
-      label="signal_packs"
     />
 
-      <div className="mx-auto max-w-6xl px-4 py-10 space-y-12">
-        <p className="text-center text-sm text-text-muted max-w-2xl mx-auto">
+      <div className="mx-auto max-w-7xl px-5 py-10 space-y-12">
+        <p className="text-sm text-text-muted max-w-2xl">
           Hand-picked collections to help you discover the best of the Cult of Psyche.
           Each collection groups episodes, lore, and quotes by theme.
         </p>
@@ -163,10 +159,7 @@ export default async function CollectionsPage() {
         {/* Themed Signal Packs — the Guided-Path destinations */}
         <section className="space-y-5">
           <div className="space-y-1">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan">
-              {"/// signal_packs"}
-            </p>
-            <h2 className="font-display text-xl font-bold text-text-primary">
+            <h2 className="font-display text-[34px] font-bold text-ink">
               Themed Signal Packs
             </h2>
             <p className="text-sm text-text-muted max-w-2xl">
@@ -182,16 +175,16 @@ export default async function CollectionsPage() {
                 <Link
                   key={col.slug}
                   href={`/collections/${col.slug}`}
-                  className={`group relative flex flex-col gap-3 rounded-lg border ${a.border} bg-surface p-6 transition-all ${a.hoverBorder} ${a.hoverBg} hover:-translate-y-0.5`}
+                  className="border-t-2 border-ink pt-4 pb-5 group relative flex flex-col gap-3"
                 >
-                  <div className={`${a.icon} transition-transform group-hover:scale-110`}>
+                  <div className={`${a.icon} transition-transform`}>
                     <CollectionIcon iconKey={col.iconKey} size={36} />
                   </div>
                   <div className="space-y-1">
-                    <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+                    <p className="font-mono text-[12px] uppercase text-text-muted">
                       {col.eyebrow}
                     </p>
-                    <h3 className={`font-display text-lg font-bold ${a.title}`}>
+                    <h3 className="font-display text-xl font-bold text-ink">
                       {col.title}
                     </h3>
                     <p className={`font-mono text-xs italic ${a.eyebrow} leading-snug`}>
@@ -202,9 +195,9 @@ export default async function CollectionsPage() {
                     {col.description[0]}
                   </p>
                   <span
-                    className={`font-mono text-[12px] uppercase tracking-widest ${a.eyebrow} inline-flex items-center gap-2 group-hover:gap-3 transition-all`}
+                    className={`font-mono text-[12px] uppercase ${a.eyebrow} inline-flex items-center gap-2 group-hover:gap-3 transition-all`}
                   >
-                    Enter pack <span aria-hidden>→</span>
+                    Enter pack
                   </span>
                 </Link>
               );
@@ -212,15 +205,11 @@ export default async function CollectionsPage() {
           </div>
         </section>
 
-        <MysticalDivider />
 
         {/* Series-based collections */}
         <section className="space-y-5">
           <div className="space-y-1">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">
-              {"/// series_packs"}
-            </p>
-            <h2 className="font-display text-xl font-bold text-text-primary">
+            <h2 className="font-display text-[34px] font-bold text-ink">
               By Series
             </h2>
             <p className="text-sm text-text-muted max-w-2xl">
@@ -233,11 +222,11 @@ export default async function CollectionsPage() {
           {COLLECTIONS.map((col) => (
             <div
               key={col.title}
-              className={`rounded-lg border ${col.borderColor} bg-surface p-6 space-y-3`}
+              className="border-t-2 border-ink pt-4 pb-5 space-y-3"
             >
               <div className="flex items-center gap-3">
                 <div className={col.color}>{col.icon}</div>
-                <h2 className={`font-display text-lg font-bold ${col.color}`}>
+                <h2 className="font-display text-[34px] font-bold text-ink">
                   {col.title}
                 </h2>
               </div>
@@ -253,7 +242,7 @@ export default async function CollectionsPage() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 font-mono text-[12px] text-text-muted transition-colors hover:border-accent-cyan/30 hover:text-accent-cyan hover:bg-elevated"
+                      className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5"
                     >
                       {link.label}
                       {epCount != null && (
@@ -261,7 +250,6 @@ export default async function CollectionsPage() {
                           {epCount}
                         </span>
                       )}
-                      →
                     </Link>
                   );
                 })}
@@ -271,15 +259,14 @@ export default async function CollectionsPage() {
         </div>
         </section>
 
-        <MysticalDivider />
 
-        <div className="text-center">
+        <div>
           <Link
             href="/start-here"
-            className="inline-flex items-center gap-2 rounded-lg border border-accent-gold/30 px-6 py-3 font-mono text-xs text-accent-gold-text transition-colors hover:bg-accent-gold/10"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
             <IconTransmission size={16} />
-            New here? Start Here →
+            New here? Start Here
           </Link>
         </div>
       </div>

@@ -42,10 +42,8 @@ export async function AnnotationSection({ targetType, targetId, returnPath, labe
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2">
-        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/60">
-          {"/// community_annotations"}
-        </span>
-        {annotations.length > 0 && (
+        <span className="text-xl font-bold text-ink">Community annotations</span>
+{annotations.length > 0 && (
           <span className="font-mono text-[12px] text-text-muted">{annotations.length}</span>
         )}
       </div>
@@ -56,22 +54,22 @@ export async function AnnotationSection({ targetType, targetId, returnPath, labe
       {annotations.length > 0 ? (
         <div className="space-y-3">
           {annotations.map((a) => (
-            <div key={a.id} className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4">
+            <div key={a.id} className="border-t-2 border-ink pt-4 pb-5 flex items-start gap-3">
               <form action={voteAnnotation.bind(null, a.id, returnPath)} className="shrink-0">
                 <button
                   type="submit"
                   className="flex flex-col items-center gap-0.5 rounded-lg border border-border px-2 py-1.5 hover:border-accent-cyan/40 hover:bg-accent-cyan/5 transition-all group"
                   title="Upvote"
                 >
-                  <span className="text-accent-cyan/60 group-hover:text-accent-cyan text-[12px]">▲</span>
+                  <span className="text-accent-cyan group-hover:text-accent-cyan text-[12px]">▲</span>
                   <span className="font-mono text-xs font-bold text-text-primary">{a.votes}</span>
                 </button>
               </form>
               <div className="min-w-0 flex-1 space-y-1.5">
                 <p className="text-sm text-text-primary leading-relaxed">{a.body}</p>
-                <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                <p className="font-mono text-[12px] uppercase text-text-muted">
                   {a.user.displayName}
-                  {a.user.memberTitle && <span className="text-accent-gold-text/80"> · {a.user.memberTitle}</span>}
+                  {a.user.memberTitle && <span className="text-accent-gold-text"> · {a.user.memberTitle}</span>}
                   {" · "}
                   {new Date(a.createdAt).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" })}
                 </p>

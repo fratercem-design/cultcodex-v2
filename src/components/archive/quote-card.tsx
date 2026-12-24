@@ -19,37 +19,22 @@ export function QuoteCard({
   isAuthenticated = false,
 }: QuoteCardProps) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-4">
-      <blockquote className="border-l-2 border-red-400/50 pl-4">
-        <p className="text-sm text-text-primary italic">
-          &ldquo;{quote.text}&rdquo;
-        </p>
-      </blockquote>
+    <div className="border-t-2 border-ink pt-4 pb-5">
+      <blockquote className="max-w-[60ch] text-xl font-medium leading-snug">&ldquo;{quote.text}&rdquo;</blockquote>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[12px] text-text-muted">
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[17px] text-ink-2">
         {quote.speaker && (
-          <Link
-            href={`/people/${quote.speaker.slug}`}
-            className="flex items-center gap-1 text-accent-gold-text hover:text-accent-gold-text/80 transition-colors"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-accent-gold shrink-0" />
-            — {quote.speaker.displayName}
+          <Link href={`/people/${quote.speaker.slug}`} className="press-link font-semibold text-ink">
+            {quote.speaker.displayName}
           </Link>
         )}
         {quote.episode && (
-          <Link
-            href={`/episodes/${quote.episode.slug}`}
-            className="hover:text-accent-gold-text transition-colors"
-          >
+          <Link href={`/episodes/${quote.episode.slug}`} className="press-link">
             {quote.episode.title}
           </Link>
         )}
-        {quote.timestampSeconds != null && (
-          <span className="text-text-muted">
-            {formatSeconds(quote.timestampSeconds)}
-          </span>
-        )}
-      </div>
+        {quote.timestampSeconds != null && <span>{formatSeconds(quote.timestampSeconds)}</span>}
+      </p>
 
       {reactions && (
         <div className="mt-3 pt-3 border-t border-border/50">

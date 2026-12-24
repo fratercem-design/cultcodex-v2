@@ -50,10 +50,8 @@ export function ArchetypeTimeline({ entries, personName }: ArchetypeTimelineProp
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// archetype_evolution"}
-          </p>
-          {hasEvolution && (
+          <p className="text-xl font-bold text-ink">Archetype evolution</p>
+{hasEvolution && (
             <p className="font-mono text-[12px] text-text-muted mt-1">
               {personName}&rsquo;s role shifted across {entries.length} episode{entries.length !== 1 ? "s" : ""}
             </p>
@@ -63,7 +61,7 @@ export function ArchetypeTimeline({ entries, personName }: ArchetypeTimelineProp
           {uniqueArchetypes.slice(0, 4).map((a) => (
             <span
               key={a}
-              className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[12px] ${getArchetypeColor(a)}`}
+              className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase inline-flex items-center"
             >
               {a}
             </span>
@@ -78,7 +76,6 @@ export function ArchetypeTimeline({ entries, personName }: ArchetypeTimelineProp
 
         <div className="space-y-3 pl-5">
           {entries.map((entry, i) => {
-            const colorCls = getArchetypeColor(entry.archetype);
             const isLast = i === entries.length - 1;
             return (
               <div key={entry.episodeSlug} className="relative">
@@ -92,7 +89,7 @@ export function ArchetypeTimeline({ entries, personName }: ArchetypeTimelineProp
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[12px] ${colorCls}`}>
+                      <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase inline-flex items-center">
                         {entry.archetype}
                       </span>
                       {entry.airDate && (
@@ -103,7 +100,7 @@ export function ArchetypeTimeline({ entries, personName }: ArchetypeTimelineProp
                     </div>
                     <Link
                       href={`/episodes/${entry.episodeSlug}`}
-                      className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors line-clamp-1"
+                      className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors line-clamp-1 underline underline-offset-4"
                     >
                       {entry.episodeNumber ? `EP.${String(entry.episodeNumber).padStart(3, "0")} · ` : ""}
                       {entry.episodeTitle}

@@ -5,102 +5,96 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ═══════════════════════════════════════════════════════
-   SACRED TERMINAL — CultCodex Design System
+   TAROT PRESS — CultCodex design system
    ═══════════════════════════════════════════════════════
-   Palette: Void / Ink / Bone / Ember / Sulphur / Phosphor / Bruise
-            (Visual Audit Dossier Ch. III — /dossier)
-   Allocation: ~70% void/ink, ~20% bone, ~7% ember, ~2% sulphur, ~1% phosphor.
-   Rule: ember = prestige/CTA, bruise = mystical (Oracle), phosphor = system-
-         state pips only (uplink/live/transcribed), crimson = warnings only
-         (kept distinct from ember so danger and brand-CTA don't collide).
-   Note: the neon/terminal tokens further down are a deliberately separate
-   CRT/terminal system for the cards/vault UI — the dossier calls for CRT
-   effects to stay on system surfaces and occult ornament on content surfaces,
-   so that palette is intentionally NOT unified with the one below.
+   The site looks like a printed tarot deck: ink, paper and four flat inks
+   (yellow, red, blue, pale blue). No gradients, glows or overlays.
+
+   Every color is a custom property with two values:
+     :root    paper, the default for the whole site
+     .night   the previous dark palette, for the rooms that are meant to be
+              dark (cards, vault, red room…). Put it on a wrapper element.
+   Utilities (bg-void, text-ink…) read the property, so one class works in both.
+
+   Type: Grenze Gotisch for headings (font-gothic, h1, h2), Familjen Grotesk
+   for everything else.
    ═══════════════════════════════════════════════════════ */
 
-/* ─── Design Tokens (Tailwind v4 @theme) ───────────── */
-
 @theme inline {
-  /* Backgrounds — dossier Void / Ink */
-  --color-void: #07060A;
-  --color-surface: #0C0B11;
-  --color-elevated: #141219;
+  --color-void: var(--color-void);
+  --color-surface: var(--color-surface);
+  --color-elevated: var(--color-elevated);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-muted: var(--color-text-muted);
+  --color-border: var(--color-border);
+  --color-accent-gold: var(--color-accent-gold);
+  --color-accent-gold-dim: var(--color-accent-gold-dim);
+  --color-accent-gold-text: var(--color-accent-gold-text);
+  --color-accent-live-text: var(--color-accent-live-text);
+  --color-accent-violet: var(--color-accent-violet);
+  --color-accent-violet-dim: var(--color-accent-violet-dim);
+  --color-accent-violet-text: var(--color-accent-violet-text);
+  --color-accent-cyan: var(--color-accent-cyan);
+  --color-accent-cyan-dim: var(--color-accent-cyan-dim);
+  --color-accent-crimson: var(--color-accent-crimson);
+  --color-accent-crimson-text: var(--color-accent-crimson-text);
+  --color-accent-sulphur: var(--color-accent-sulphur);
+  --color-accent-sulphur-dim: var(--color-accent-sulphur-dim);
+  --color-accent-green: var(--color-accent-green);
+  --color-accent-green-dim: var(--color-accent-green-dim);
+  --color-accent-purple: var(--color-accent-purple);
+  --color-accent-purple-dim: var(--color-accent-purple-dim);
+  --color-ink: var(--color-ink);
+  --color-ink-2: var(--color-ink-2);
+  --color-ink-3: var(--color-ink-3);
+  --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
+  --color-brand: var(--color-brand);
+  --color-on-brand: var(--color-on-brand);
+  --color-brand-ink: var(--color-brand-ink);
+  --color-evidence: var(--color-evidence);
+  --color-oracle: var(--color-oracle);
+  --color-member: var(--color-member);
+  --color-error: var(--color-error);
+  --color-focus: var(--color-focus);
+  --color-red-300: var(--color-red-300);
+  --color-red-400: var(--color-red-400);
+  --color-green-400: var(--color-green-400);
+  --color-emerald-400: var(--color-emerald-400);
+  --color-amber-200: var(--color-amber-200);
+  --color-amber-300: var(--color-amber-300);
+  --color-amber-400: var(--color-amber-400);
+  --color-yellow-400: var(--color-yellow-400);
+  --color-orange-400: var(--color-orange-400);
+  --color-violet-200: var(--color-violet-200);
+  --color-violet-300: var(--color-violet-300);
+  --color-violet-400: var(--color-violet-400);
+  --color-pink-400: var(--color-pink-400);
+  --color-blue-400: var(--color-blue-400);
+  --color-slate-400: var(--color-slate-400);
+  --color-red-950: var(--color-red-950);
 
-  /* Text — dossier Bone, with the dossier's own "parchment dim" for muted text */
-  --color-text-primary: #EBE3D2;
-  --color-text-muted: #9A907D;
-
-  /* Borders — dossier rule: "1px bone at 12% opacity", pre-composited to a
-     solid swatch (Tailwind's utility generator wants a solid color here) */
-  --color-border: #222122;
-
-  /* Accents — use with discipline. Names kept stable (accent-gold etc.) so
-     the existing Tailwind utility call sites repaint automatically; only the
-     underlying values move to the dossier palette. */
-  --color-accent-gold: #C8392E;               /* was gold #C8A96B — now Ember */
-  --color-accent-gold-dim: rgba(200, 57, 46, 0.15);
-  --color-accent-gold-text: #E8776B;          /* readable tint of Ember for text
-                                                 (5:1 on --term-bg-1) */
-  --color-accent-live-text: #FF8A85;          /* readable tint of the live red */
-  --color-accent-violet: #4A2D6E;             /* was violet #9B6ED0 — now Bruise */
-  --color-accent-violet-dim: rgba(74, 45, 110, 0.18);
-  --color-accent-violet-text: #B79EE0;        /* Bruise is too dark to read on the
-                                                 void — use this tint for violet
-                                                 text/labels (8:1 on --term-bg-1) */
-  --color-accent-cyan: #62E4C8;               /* was cyan #5DB7D8 — now Phosphor */
-  --color-accent-cyan-dim: rgba(98, 228, 200, 0.15);
-  --color-accent-crimson: #A94A4A;            /* unchanged — danger/error, kept
-                                                  distinct from the ember CTA */
-  --color-accent-crimson-text: #D08585;       /* #A94A4A is only 3.64:1 on the
-                                                  terminal ground — fine for
-                                                  borders and large display
-                                                  type, short of WCAG AA for
-                                                  body copy. This tint is 7.1:1
-                                                  and keeps the same hue. */
-  --color-accent-sulphur: #D6A017;            /* new — dossier's rare/2% accent,
-                                                  available for future use */
-  --color-accent-sulphur-dim: rgba(214, 160, 23, 0.15);
-
-  /* Legacy aliases for existing components */
-  --color-accent-green: #C8392E;
-  --color-accent-green-dim: rgba(200, 57, 46, 0.15);
-  --color-accent-purple: #4A2D6E;
-  --color-accent-purple-dim: rgba(74, 45, 110, 0.18);
-
-  /* ── Role tokens — "Ritual Research Instrument" design system ──────────
-     Colors are named for what they MEAN, not their hue. New UI should use
-     these; the hue-named accents above stay as legacy aliases (accent-gold
-     and accent-green are both Ember red, which is exactly why new code
-     should not reach for them). Every text role clears 4.5:1 on void,
-     surface and elevated; line-strong and focus clear 3:1.
-       brand     one primary action per view, wordmark, active-nav marker
-       evidence  something verifiable: timestamps, sources, transcript hits
-       oracle    AI-generated / AI-interpreted content and the Oracle
-       member    Initiate+ / paid / locked (always with the word + lock)  */
-  --color-ink: #EBE3D2;          /* 14:1 — headings, body */
-  --color-ink-2: #B9AF9E;        /* 8.3:1 — descriptions, inactive nav */
-  --color-ink-3: #948A7A;        /* 5.3:1 — the readable floor for metadata */
-  --color-line: #2A2730;         /* hairline dividers (decorative) */
-  --color-line-strong: #6E6878;  /* control borders, 3.4:1 */
-  --color-brand: #B3291F;        /* fill; pair with on-brand text (5.9:1) */
-  --color-on-brand: #FBF3E6;
-  --color-brand-ink: #F08074;    /* Ember as text, 6.9:1 */
-  --color-evidence: #5FD8BF;
-  --color-oracle: #B9A2E6;
-  --color-member: #E9B44C;
-  --color-error: #FF9A6B;        /* coral, never confused with brand red */
-  --color-focus: #F5C451;        /* 11:1 focus ring */
+  /* Flat inks for color blocks. The same in both modes. */
+  --color-press-ink: #14143a;
+  --color-press-paper: #f4f5f7;
+  --color-press-yellow: #f6c61c;
+  --color-press-red: #d62f1f;
+  --color-press-blue: #2545c4;
+  --color-press-pale: #c9dcf5;
 
   /* shadcn/ui mappings */
-  --color-background: var(--bg-void);
-  --color-foreground: var(--text-primary);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 
-  /* Typography — only JetBrains Mono + Space Grotesk ship globally. */
-  --font-sans: system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
-  --font-display: var(--font-display), "Space Grotesk", sans-serif;
-  --font-serif: Georgia, serif;
+  --font-sans: var(--face-body);
+  --font-mono: var(--face-label);
+  --font-display: var(--face-title);
+  --font-serif: var(--face-prose);
+  --font-gothic: var(--font-grenze), Georgia, serif;
+
+  /* The two smallest steps are larger than Tailwind's 12px and 14px. */
+  --text-xs: var(--step-xs);
+  --text-sm: var(--step-sm);
 
   /* shadcn/ui token passthrough */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -140,12 +134,191 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ─── CSS Custom Properties ────────────────────────── */
+/* ─── Palettes ─────────────────────────────────────── */
 
 :root {
-  /* Role tokens as real custom properties. `@theme inline` above inlines its
-     values into utilities and emits no variables, so plain CSS (focus ring,
-     threshold, nav colors) reads these. Keep the two blocks in sync. */
+  color-scheme: light;
+  --radius: 0.625rem;
+
+  --face-body: var(--font-familjen), "Trebuchet MS", sans-serif;
+  --face-label: var(--face-body);
+  --face-title: var(--face-body);
+  --face-prose: var(--face-body);
+  /* Older stylesheets read these two names directly. */
+  --font-mono: var(--face-label);
+  --font-display: var(--face-title);
+  --step-xs: 0.9375rem;
+  --step-sm: 1.0625rem;
+
+  --color-void: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-elevated: #e6ebf5;
+  --color-text-primary: #14143a;
+  --color-text-muted: #45466a;
+  --color-border: #a9acc4;
+  --color-accent-gold: #d62f1f;
+  --color-accent-gold-dim: rgba(214, 47, 31, 0.12);
+  --color-accent-gold-text: #b3261a;
+  --color-accent-live-text: #b3261a;
+  --color-accent-violet: #2545c4;
+  --color-accent-violet-dim: rgba(37, 69, 196, 0.12);
+  --color-accent-violet-text: #2240b5;
+  --color-accent-cyan: #2545c4;
+  --color-accent-cyan-dim: rgba(37, 69, 196, 0.12);
+  --color-accent-crimson: #b3261a;
+  --color-accent-crimson-text: #b3261a;
+  --color-accent-sulphur: #f6c61c;
+  --color-accent-sulphur-dim: rgba(246, 198, 28, 0.25);
+  --color-accent-green: #d62f1f;
+  --color-accent-green-dim: rgba(214, 47, 31, 0.12);
+  --color-accent-purple: #2545c4;
+  --color-accent-purple-dim: rgba(37, 69, 196, 0.12);
+  --color-ink: #14143a;
+  --color-ink-2: #35365c;
+  --color-ink-3: #45466a;
+  --color-line: #a9acc4;
+  --color-line-strong: #14143a;
+  --color-brand: #d62f1f;
+  --color-on-brand: #ffffff;
+  --color-brand-ink: #b3261a;
+  --color-evidence: #2240b5;
+  --color-oracle: #2240b5;
+  --color-member: #7a5200;
+  --color-error: #b3261a;
+  --color-focus: #2545c4;
+
+  /* Tailwind hues used as text on the older pages. */
+  --color-red-300: #b3261a;
+  --color-red-400: #b3261a;
+  --color-green-400: #1b6b3a;
+  --color-emerald-400: #1b6b3a;
+  --color-amber-200: #7a5200;
+  --color-amber-300: #7a5200;
+  --color-amber-400: #7a5200;
+  --color-yellow-400: #7a5200;
+  --color-orange-400: #a03c0c;
+  --color-violet-200: #2240b5;
+  --color-violet-300: #2240b5;
+  --color-violet-400: #2240b5;
+  --color-pink-400: #a81f63;
+  --color-blue-400: #2240b5;
+  --color-slate-400: #45466a;
+  --color-red-950: #fbe3e0;
+
+  /* Names plain CSS and inline styles read. */
+  --bg-void: var(--color-void);
+  --bg-surface: var(--color-surface);
+  --bg-elevated: var(--color-elevated);
+  --border: var(--color-border);
+  --text-primary: var(--color-text-primary);
+  --text-muted: var(--color-text-muted);
+  --accent-gold: var(--color-accent-gold);
+  --accent-gold-dim: var(--color-accent-gold-dim);
+  --accent-gold-text: var(--color-accent-gold-text);
+  --accent-live-text: var(--color-accent-live-text);
+  --accent-violet: var(--color-accent-violet);
+  --accent-violet-dim: var(--color-accent-violet-dim);
+  --accent-violet-text: var(--color-accent-violet-text);
+  --accent-cyan: var(--color-accent-cyan);
+  --accent-cyan-dim: var(--color-accent-cyan-dim);
+  --accent-crimson: var(--color-accent-crimson);
+  --accent-crimson-text: var(--color-accent-crimson-text);
+  --accent-green: var(--color-accent-green);
+  --accent-green-dim: var(--color-accent-green-dim);
+  --accent-purple: var(--color-accent-purple);
+  --accent-purple-dim: var(--color-accent-purple-dim);
+
+  /* shadcn/ui */
+  --background: #f4f5f7;
+  --foreground: #14143a;
+  --card: #ffffff;
+  --card-foreground: #14143a;
+  --popover: #ffffff;
+  --popover-foreground: #14143a;
+  --primary: #14143a;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ebf5;
+  --secondary-foreground: #14143a;
+  --muted: #e6ebf5;
+  --muted-foreground: #45466a;
+  --accent: #c9dcf5;
+  --accent-foreground: #14143a;
+  --destructive: #b3261a;
+  --input: #14143a;
+  --ring: #2545c4;
+  --chart-1: #d62f1f;
+  --chart-2: #2545c4;
+  --chart-3: #f6c61c;
+  --chart-4: #14143a;
+  --chart-5: #7f9fd4;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #14143a;
+  --sidebar-primary: #d62f1f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6ebf5;
+  --sidebar-accent-foreground: #14143a;
+  --sidebar-border: #a9acc4;
+  --sidebar-ring: #2545c4;
+
+  /* Terminal tokens, still read by the cards and vault UI. */
+  --neon: #b3261a;
+  --neon-2: #2240b5;
+  --neon-3: #b3261a;
+  --neon-4: #7a5200;
+  --neon-5: #b3261a;
+  --neon-6: #2240b5;
+  --term-bg: #f4f5f7;
+  --term-bg-1: #ffffff;
+  --term-bg-2: #e6ebf5;
+  --term-panel: #ffffff;
+  --term-line: #a9acc4;
+  --term-line-2: #a9acc4;
+  --term-line-hot: #14143a;
+  --term-fg: #14143a;
+  --term-fg-dim: #35365c;
+  --term-fg-faint: #45466a;
+  --term-fg-mute: #45466a;
+  --glow-neon: none;
+  --glow-cyan: none;
+  --glow-magenta: none;
+  --glow-amber: none;
+}
+
+.night {
+  color-scheme: dark;
+
+  --face-body: system-ui, sans-serif;
+  --face-label: var(--font-jetbrains), ui-monospace, monospace;
+  --face-title: var(--font-space), "Space Grotesk", sans-serif;
+  --face-prose: Georgia, serif;
+  --font-mono: var(--face-label);
+  --font-display: var(--face-title);
+  --step-xs: 0.75rem;
+  --step-sm: 0.875rem;
+
+  --color-void: #07060A;
+  --color-surface: #0C0B11;
+  --color-elevated: #141219;
+  --color-text-primary: #EBE3D2;
+  --color-text-muted: #9A907D;
+  --color-border: #222122;
+  --color-accent-gold: #C8392E;
+  --color-accent-gold-dim: rgba(200, 57, 46, 0.15);
+  --color-accent-gold-text: #E8776B;
+  --color-accent-live-text: #FF8A85;
+  --color-accent-violet: #4A2D6E;
+  --color-accent-violet-dim: rgba(74, 45, 110, 0.18);
+  --color-accent-violet-text: #B79EE0;
+  --color-accent-cyan: #62E4C8;
+  --color-accent-cyan-dim: rgba(98, 228, 200, 0.15);
+  --color-accent-crimson: #A94A4A;
+  --color-accent-crimson-text: #D08585;
+  --color-accent-sulphur: #D6A017;
+  --color-accent-sulphur-dim: rgba(214, 160, 23, 0.15);
+  --color-accent-green: #C8392E;
+  --color-accent-green-dim: rgba(200, 57, 46, 0.15);
+  --color-accent-purple: #4A2D6E;
+  --color-accent-purple-dim: rgba(74, 45, 110, 0.18);
   --color-ink: #EBE3D2;
   --color-ink-2: #B9AF9E;
   --color-ink-3: #948A7A;
@@ -160,33 +333,48 @@
   --color-error: #FF9A6B;
   --color-focus: #F5C451;
 
-  /* Sacred Terminal palette — bg-surface/elevated/border aligned to terminal */
-  --bg-void: #07060A;
-  --bg-surface: #0C0B11;
-  --bg-elevated: #141219;
-  --border: #222122;
-  --text-primary: #EBE3D2;
-  --text-muted: #9A907D;
-  --accent-gold: #C8392E;
-  --accent-gold-dim: rgba(200, 57, 46, 0.15);
-  --accent-gold-text: #E8776B;
-  --accent-live-text: #FF8A85;
-  --accent-violet: #4A2D6E;
-  --accent-violet-dim: rgba(74, 45, 110, 0.18);
-  --accent-violet-text: #B79EE0;
+  /* Tailwind hues used as text on the older pages. */
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-green-400: #4ade80;
+  --color-emerald-400: #34d399;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-yellow-400: #facc15;
+  --color-orange-400: #fb923c;
+  --color-violet-200: #ddd6fe;
+  --color-violet-300: #c4b5fd;
+  --color-violet-400: #a78bfa;
+  --color-pink-400: #f472b6;
+  --color-blue-400: #60a5fa;
+  --color-slate-400: #94a3b8;
+  --color-red-950: #450a0a;
 
-  --accent-cyan: #62E4C8;
-  --accent-cyan-dim: rgba(98, 228, 200, 0.15);
-  --accent-crimson: #A94A4A;
-  --accent-crimson-text: #D08585;
+  /* Names plain CSS and inline styles read. */
+  --bg-void: var(--color-void);
+  --bg-surface: var(--color-surface);
+  --bg-elevated: var(--color-elevated);
+  --border: var(--color-border);
+  --text-primary: var(--color-text-primary);
+  --text-muted: var(--color-text-muted);
+  --accent-gold: var(--color-accent-gold);
+  --accent-gold-dim: var(--color-accent-gold-dim);
+  --accent-gold-text: var(--color-accent-gold-text);
+  --accent-live-text: var(--color-accent-live-text);
+  --accent-violet: var(--color-accent-violet);
+  --accent-violet-dim: var(--color-accent-violet-dim);
+  --accent-violet-text: var(--color-accent-violet-text);
+  --accent-cyan: var(--color-accent-cyan);
+  --accent-cyan-dim: var(--color-accent-cyan-dim);
+  --accent-crimson: var(--color-accent-crimson);
+  --accent-crimson-text: var(--color-accent-crimson-text);
+  --accent-green: var(--color-accent-green);
+  --accent-green-dim: var(--color-accent-green-dim);
+  --accent-purple: var(--color-accent-purple);
+  --accent-purple-dim: var(--color-accent-purple-dim);
 
-  /* Legacy aliases */
-  --accent-green: #C8392E;
-  --accent-green-dim: rgba(200, 57, 46, 0.15);
-  --accent-purple: #4A2D6E;
-  --accent-purple-dim: rgba(74, 45, 110, 0.18);
-
-  /* shadcn/ui base (light fallback, overridden by .dark) */
+  /* shadcn/ui */
   --background: #07060A;
   --foreground: #EBE3D2;
   --card: #0C0B11;
@@ -209,7 +397,6 @@
   --chart-3: #62E4C8;
   --chart-4: #A94A4A;
   --chart-5: #9A907D;
-  --radius: 0.625rem;
   --sidebar: #050408;
   --sidebar-foreground: #EBE3D2;
   --sidebar-primary: #C8392E;
@@ -218,29 +405,174 @@
   --sidebar-accent-foreground: #EBE3D2;
   --sidebar-border: #222122;
   --sidebar-ring: rgba(200, 57, 46, 0.3);
+
+  /* Terminal tokens, still read by the cards and vault UI. */
+  --neon: #00ff9c;
+  --neon-2: #00e5ff;
+  --neon-3: #ff2bd6;
+  --neon-4: #ffb800;
+  --neon-5: #ff3860;
+  --neon-6: #b388ff;
+  --term-bg: #04060a;
+  --term-bg-1: #07090f;
+  --term-bg-2: #0b0f18;
+  --term-panel: #0a0e15;
+  --term-line: #182135;
+  --term-line-2: #243151;
+  --term-line-hot: #2c3a5e;
+  --term-fg: #d4f5e8;
+  --term-fg-dim: #9cbcb3;
+  --term-fg-faint: #6b9589;
+  --term-fg-mute: #527a6e;
+  --glow-neon: 0 0 6px rgba(0, 255, 156, 0.6), 0 0 18px rgba(0, 255, 156, 0.25);
+  --glow-cyan: 0 0 6px rgba(0, 229, 255, 0.6), 0 0 18px rgba(0, 229, 255, 0.25);
+  --glow-magenta: 0 0 6px rgba(255, 43, 214, 0.55), 0 0 22px rgba(255, 43, 214, 0.22);
+  --glow-amber: 0 0 6px rgba(255, 184, 0, 0.6), 0 0 18px rgba(255, 184, 0, 0.22);
+
+  background-color: var(--color-void);
+  color: var(--color-text-primary);
+  font-family: var(--face-label);
+}
+
+:root {
+  --font-crt: var(--font-mono);
+  --font-display-term: var(--font-mono);
 }
 
 /* ─── Base Styles ──────────────────────────────────── */
 
 body {
-  background-color: var(--bg-void);
-  color: var(--text-primary);
+  font-size: 17px;
+  line-height: 1.55;
   font-feature-settings: "rlig" 1, "calt" 1;
-  font-size: 16px;
-  line-height: 1.6;
 }
 
-/* Display headings — Space Grotesk */
-h1, h2, h3 {
-  font-family: var(--font-display), "Space Grotesk", sans-serif;
+/* Blackletter needs size to be read, so only headings set at text-base or
+   larger get it. */
+h1, h2:not(.text-xs, .text-sm, .text-\[12px\], .text-\[13px\], .text-\[15px\], .font-mono, .font-sans) {
+  font-family: var(--font-grenze), Georgia, serif;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.night h1, .night h2 {
+  font-family: var(--face-title);
+  line-height: inherit;
   letter-spacing: -0.02em;
 }
 
-/* Selection — gold accent */
-::selection {
-  background-color: var(--accent-gold-dim);
-  color: var(--accent-gold);
+/* Label sizes written as arbitrary values predate the 14px floor. */
+:where(:root) .text-\[12px\] { font-size: var(--step-xs); }
+:where(:root) .text-\[13px\] { font-size: max(13px, var(--step-xs)); }
+
+/* The older pages mark labels as spaced capitals in a monospace face. In a
+   proportional face that is hard to read, so paper sets them in normal case. */
+body .uppercase {
+  text-transform: none;
+  letter-spacing: 0;
 }
+.night .uppercase {
+  text-transform: uppercase;
+}
+.night .font-mono.uppercase {
+  letter-spacing: 0.08em;
+}
+
+::selection {
+  background-color: #f6c61c;
+  color: #14143a;
+}
+
+/* ─── Press utilities ──────────────────────────────── */
+
+@utility heading-1 {
+  font-size: clamp(56px, 8vw, 112px);
+  line-height: 0.88;
+}
+
+@utility heading-2 {
+  font-size: clamp(44px, 5vw, 68px);
+  line-height: 0.95;
+}
+
+/* Filled button. Pair with bg-* and text-*. */
+@utility press-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* The same button where several sit together. */
+@utility press-btn-sm {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 17px;
+}
+
+@utility press-field {
+  height: 64px;
+  min-width: 0;
+  padding: 0 20px;
+  border: 3px solid var(--color-ink);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #14143a;
+  font-size: 20px;
+  font-weight: 500;
+  &::placeholder {
+    color: #55567a;
+    opacity: 1;
+  }
+}
+
+/* Text inputs inside a form. press-field is the one-line search size. */
+@utility press-input {
+  min-height: 52px;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 2px solid var(--color-ink);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #14143a;
+  font-size: 18px;
+  &::placeholder {
+    color: #55567a;
+    opacity: 1;
+  }
+}
+
+@utility press-page {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-width: 2px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+@utility press-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  &:hover {
+    color: var(--color-evidence);
+  }
+}
+
+@keyframes wing-unfold { from { transform: scaleX(0.25); } to { transform: scaleX(1); } }
+@keyframes eye-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+.psyche-wings { transform-origin: 260px 300px; animation: wing-unfold 1.1s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.psyche-lid { transform-box: fill-box; transform-origin: center; animation: eye-blink 6s 2s infinite; }
 
 /* ─── Utility Classes ──────────────────────────────── */
 
@@ -280,42 +612,6 @@ h1, h2, h3 {
   );
 }
 
-/* ─── Dark mode (always active — .dark on <html>) ── */
-
-.dark {
-  --background: #07060A;
-  --foreground: #EBE3D2;
-  --card: #0C0B11;
-  --card-foreground: #EBE3D2;
-  --popover: #141219;
-  --popover-foreground: #EBE3D2;
-  --primary: #C8392E;
-  --primary-foreground: #07060A;
-  --secondary: #141219;
-  --secondary-foreground: #EBE3D2;
-  --muted: #141219;
-  --muted-foreground: #9A907D;
-  --accent: #4A2D6E;
-  --accent-foreground: #EBE3D2;
-  --destructive: #A94A4A;
-  --border: #222122;
-  --input: #222122;
-  --ring: rgba(200, 57, 46, 0.3);
-  --chart-1: #C8392E;
-  --chart-2: #4A2D6E;
-  --chart-3: #62E4C8;
-  --chart-4: #A94A4A;
-  --chart-5: #9A907D;
-  --sidebar: #050408;
-  --sidebar-foreground: #EBE3D2;
-  --sidebar-primary: #C8392E;
-  --sidebar-primary-foreground: #07060A;
-  --sidebar-accent: #141219;
-  --sidebar-accent-foreground: #EBE3D2;
-  --sidebar-border: #222122;
-  --sidebar-ring: rgba(200, 57, 46, 0.3);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -323,8 +619,13 @@ h1, h2, h3 {
   body {
     @apply bg-background text-foreground;
   }
+  /* Lines longer than this are hard to follow back to the left edge. */
+  main p {
+    max-width: 72ch;
+  }
   html {
     @apply font-sans;
+    scroll-padding-top: 1rem;
   }
 }
 
@@ -341,13 +642,14 @@ h1, h2, h3 {
 }
 
 :focus-visible {
-  /* Longhands with a literal value: the shorthand-with-var() form lost to
-     the base-layer `outline-ring/50` on some buttons in Chromium. #F5C451 is
-     --color-focus. */
   outline-style: solid !important;
-  outline-width: 2px !important;
-  outline-color: #F5C451 !important;
-  outline-offset: 2px !important;
+  outline-width: 3px !important;
+  outline-color: var(--color-focus) !important;
+  outline-offset: 3px !important;
+}
+/* On the blue, red and ink blocks a blue ring disappears. */
+.on-dark :focus-visible {
+  outline-color: #f6c61c !important;
 }
 
 /* Oracle animations */
@@ -409,73 +711,7 @@ h1, h2, h3 {
   animation: oracle-ring-flash 0.75s ease-in-out infinite;
 }
 
-/* ─── CRT / VHS MYSTIQUE LAYER ──────────────────────────────────────
-   A fixed, full-viewport overlay that sits above all content (pointer
-   events disabled). Three stacked effects: horizontal scanlines, a
-   drifting film-grain noise, and a vignette. Kept very subtle so the
-   UI stays readable. Disabled entirely under prefers-reduced-motion. */
-
-.crt-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-/* Scanlines — thin repeating dark lines + a slow vertical roll */
-.crt-overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.12) 3px,
-    rgba(0, 0, 0, 0.12) 4px
-  );
-  opacity: 0.5;
-  animation: crt-roll 8s linear infinite;
-}
-
-/* Vignette + faint cyan/violet edge bloom */
-.crt-overlay::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.45) 100%),
-    radial-gradient(ellipse at 50% 0%, rgba(98, 228, 200, 0.04) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 100%, rgba(74, 45, 110, 0.04) 0%, transparent 50%);
-}
-
-/* Film grain — separate element so it can animate independently */
-.crt-grain {
-  position: absolute;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
-  opacity: 0.04;
-  animation: crt-grain 0.6s steps(4) infinite;
-}
-
-@keyframes crt-roll {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(4px); }
-}
-
-@keyframes crt-grain {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(-3%, 2%); }
-  50% { transform: translate(2%, -3%); }
-  75% { transform: translate(-2%, -2%); }
-  100% { transform: translate(3%, 2%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .crt-overlay { display: none; }
   .term-blink,
   .term-pulse,
   .term-flicker {
@@ -498,129 +734,6 @@ h1, h2, h3 {
 }
 .animation-delay-150 {
   animation-delay: 150ms;
-}
-
-/* ═══════════════════════════════════════════════════════
-   NEON TERMINAL — CRT/Hacker aesthetic overlay
-   ═══════════════════════════════════════════════════════
-   These tokens live alongside the Sacred Terminal palette
-   above. They are namespaced with `--term-*` / `--neon-*`
-   so they never collide with the gold/violet/cyan system.
-   ═══════════════════════════════════════════════════════ */
-
-/* ─── Neon Terminal Tokens ─────────────────────────── */
-:root {
-  --neon: #00ff9c;
-  --neon-2: #00e5ff;
-  --neon-3: #ff2bd6;
-  --neon-4: #ffb800;
-  --neon-5: #ff3860;
-  --neon-6: #b388ff;
-  --term-bg: #04060a;
-  --term-bg-1: #07090f;
-  --term-bg-2: #0b0f18;
-  --term-panel: #0a0e15;
-  --term-line: #182135;
-  --term-line-2: #243151;
-  --term-line-hot: #2c3a5e;
-  --term-fg: #d4f5e8;
-  --term-fg-dim: #9cbcb3;    /* was #7a948c — lifted to ~10:1 contrast */
-  --term-fg-faint: #6b9589;  /* was #3d524a — lifted to ~6.5:1 contrast */
-  --term-fg-mute: #527a6e;   /* was #2a3833 — lifted to ~4.7:1 contrast */
-  --glow-neon: 0 0 6px rgba(0, 255, 156, 0.6), 0 0 18px rgba(0, 255, 156, 0.25);
-  --glow-cyan: 0 0 6px rgba(0, 229, 255, 0.6), 0 0 18px rgba(0, 229, 255, 0.25);
-  --glow-magenta: 0 0 6px rgba(255, 43, 214, 0.55), 0 0 22px rgba(255, 43, 214, 0.22);
-  --glow-amber: 0 0 6px rgba(255, 184, 0, 0.6), 0 0 18px rgba(255, 184, 0, 0.22);
-  --font-crt: var(--font-mono), ui-monospace, monospace;
-  --font-display-term: var(--font-mono), ui-monospace, monospace;
-}
-
-/* Terminal shell grid */
-.terminal-grid {
-  display: grid;
-  grid-template-areas:
-    "topbar topbar"
-    "sidebar main"
-    "statusbar statusbar";
-  grid-template-columns: 220px 1fr;
-  grid-template-rows: 36px 1fr 24px;
-  flex: 1;           /* fill remaining body height after banners */
-  min-height: 0;     /* override flex default so 1fr rows can shrink */
-  max-width: 1600px;
-  width: 100%;
-  margin: 0 auto;
-  border-left: 1px solid var(--term-line);
-  border-right: 1px solid var(--term-line);
-  background-color: var(--term-bg);
-}
-.terminal-topbar {
-  grid-area: topbar;
-}
-.terminal-sidebar {
-  grid-area: sidebar;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  min-height: 0;
-}
-.terminal-main {
-  grid-area: main;
-  overflow-y: auto;
-  min-width: 0;
-  min-height: 0;
-}
-.terminal-statusbar {
-  grid-area: statusbar;
-  overflow: hidden;
-}
-.statusbar-right {
-  display: flex;
-}
-
-/* ─── Mobile bottom nav (the sigil compass) ────────── */
-/* Base (hidden) rules must precede the max-width override below — same
-   specificity, so source order decides, and the override has to win. */
-:root {
-  --mobile-nav-height: 58px;
-}
-.mobile-bottom-nav {
-  display: none;
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--mobile-nav-height);
-  z-index: 80;
-  align-items: stretch;
-  justify-content: space-around;
-  background: color-mix(in srgb, var(--term-bg-1) 94%, transparent);
-  border-top: 1px solid var(--term-line);
-  backdrop-filter: blur(8px);
-  padding-bottom: env(safe-area-inset-bottom, 0);
-}
-.mobile-bottom-nav__item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 44px;
-  min-height: 44px;
-  background: none;
-  border: none;
-  font-family: var(--font-mono), "IBM Plex Mono", monospace;
-  text-decoration: none;
-  cursor: pointer;
-}
-.mobile-bottom-nav__glyph {
-  font-size: 18px;
-  line-height: 1;
-}
-.mobile-bottom-nav__label {
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* ─── Radial dial nav (long-press the sigil) ───────── */
@@ -721,36 +834,6 @@ h1, h2, h3 {
   color: var(--neon);
 }
 
-@media (max-width: 900px) {
-  .terminal-grid {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "topbar"
-      "main"
-      "statusbar";
-    grid-template-rows: 36px 1fr 24px;
-  }
-  .terminal-sidebar {
-    display: none !important;
-  }
-  .statusbar-right {
-    display: none;
-  }
-
-  /* The sidebar vanishes above with no substitute — the bottom compass
-     (Dossier Ch. V: "the bottom of the screen is sacred") is the real
-     replacement, so reserve room for it and lift the appearance FAB clear. */
-  .terminal-main {
-    padding-bottom: var(--mobile-nav-height);
-  }
-  .mobile-bottom-nav {
-    display: flex;
-  }
-  .appearance-controls {
-    bottom: calc(1rem + var(--mobile-nav-height));
-  }
-}
-
 /* Terminal blink cursor */
 @keyframes term-blink {
   0%, 49% {
@@ -829,18 +912,6 @@ h1, h2, h3 {
   to   { opacity: 1; transform: translateY(0)    scale(1);   }
 }
 
-/* Terminal nav active item */
-.term-nav-active {
-  color: var(--neon) !important;
-  border-left-color: var(--neon) !important;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 255, 156, 0.08),
-    transparent 80%
-  ) !important;
-  text-shadow: var(--glow-neon);
-}
-
 /* /people/the-rest directory links — CSS hover replaces JS handlers so the
    page can stay a Server Component (event handlers can't cross the RSC boundary). */
 .rest-person-link {
@@ -855,93 +926,54 @@ h1, h2, h3 {
    APPEARANCE TOGGLES — user-controlled (see @/lib/appearance)
    ═══════════════════════════════════════════════════════ */
 
-/* ── Ambient visuals OFF: kill the matrix rain, CRT scanlines, grain, vignette ── */
-html.ambient-off .ambient-canvas,
-html.ambient-off .crt-overlay {
-  display: none !important;
-}
-
-/* ── High contrast: lift muted text toward white, flatten background to black,
-   strengthen borders. Overrides the root tokens that body + var()-driven
-   components consume, so it cascades site-wide. ── */
+/* ── High contrast: black on white, black rules. ── */
 html.high-contrast {
-  --text-primary: #ffffff;
-  --text-muted: #e9e3d3;
+  --color-void: #ffffff;
+  --color-ink: #000000;
+  --color-ink-2: #000000;
+  --color-ink-3: #1c1c2e;
+  --color-line: #000000;
+  --color-text-primary: #000000;
+  --color-text-muted: #1c1c2e;
+  --color-border: #000000;
+  --background: #ffffff;
+  --foreground: #000000;
+  --muted-foreground: #1c1c2e;
+  --term-bg: #ffffff;
+  --term-fg: #000000;
+  --term-fg-dim: #000000;
+  --term-fg-faint: #1c1c2e;
+  --term-fg-mute: #1c1c2e;
+  --term-line: #000000;
+}
+html.high-contrast .night {
+  --color-void: #000000;
   --color-text-primary: #ffffff;
   --color-text-muted: #e9e3d3;
-  --foreground: #ffffff;
-  --muted-foreground: #e9e3d3;
+  --color-border: #44557e;
+  --term-bg: #000000;
   --term-fg: #ffffff;
   --term-fg-dim: #eaf3ef;
   --term-fg-faint: #d6e4de;
   --term-fg-mute: #bcd0c8;
-  --bg-void: #000000;
-  --term-bg: #000000;
-  --term-bg-1: #04060a;
-  --term-bg-2: #0a0e15;
-  --border: #44557e;
   --term-line: #44557e;
-  --term-line-2: #50628e;
-}
-/* In high contrast, tone ambient noise down so text dominates (unless the user
-   already turned ambient off, which hides it entirely via the rules above). */
-html.high-contrast .ambient-canvas {
-  opacity: 0.4;
 }
 
-/* ── Floating control (bottom-left) ── */
+/* ── Display settings, in the footer ── */
 .appearance-controls {
-  position: fixed;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 70;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  position: relative;
 }
-
-.appearance-fab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--term-panel) 88%, transparent);
-  border: 1px solid var(--term-line);
-  color: var(--accent-gold);
-  backdrop-filter: blur(6px);
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
-}
-.appearance-fab:hover {
-  border-color: var(--accent-gold);
-  box-shadow: 0 0 8px rgba(200, 57, 46, 0.25);
-}
-.appearance-fab:focus-visible {
-  outline: 2px solid var(--accent-gold);
-  outline-offset: 2px;
-}
-
 .appearance-panel {
-  width: 16rem;
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 70;
+  width: 18rem;
+  max-width: calc(100vw - 2.5rem);
   padding: 0.75rem;
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--term-panel) 96%, transparent);
-  border: 1px solid var(--term-line);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.appearance-panel__title {
-  font-size: 0.65rem;
-  letter-spacing: 0.18em;
-  color: var(--term-fg-mute);
-  padding: 0 0.25rem 0.35rem;
+  border-radius: 10px;
+  border: 3px solid #14143a;
+  background: #ffffff;
 }
 
 .appearance-switch {
@@ -1050,11 +1082,4 @@ html.high-contrast .ambient-canvas {
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-\[cardin_0\.35s_ease-out\] { animation: none !important; }
-}
-
-/* Cookie consent: flush to the bottom on desktop, above the bottom nav on
-   phones so the two fixed layers never stack over each other. */
-.cookie-consent { bottom: 0; }
-@media (max-width: 900px) {
-  .cookie-consent { bottom: var(--mobile-nav-height); }
 }

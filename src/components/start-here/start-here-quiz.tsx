@@ -88,7 +88,7 @@ export function StartHereQuiz() {
   const accent = accentByStep[step];
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-8">
+    <div className="w-full max-w-2xl space-y-8">
       {/* Step indicator */}
       <div className="flex items-center gap-2 justify-center">
         {STEPS.map((s, i) => (
@@ -104,14 +104,14 @@ export function StartHereQuiz() {
             />
           </div>
         ))}
-        <span className="font-mono text-[12px] text-text-muted ml-2 tracking-widest uppercase">
+        <span className="font-mono text-[12px] text-text-muted ml-2 uppercase">
           {step + 1} / {STEPS.length}
         </span>
       </div>
 
       {/* Question */}
-      <div className="text-center space-y-2">
-        <h2 className="font-display text-2xl font-bold text-text-primary">
+      <div className="space-y-2">
+        <h2 className="font-display text-[34px] font-bold text-ink">
           {current.question}
         </h2>
         <p className="font-mono text-xs text-text-muted">{current.subtext}</p>
@@ -165,10 +165,10 @@ export function StartHereQuiz() {
 
       {/* Back */}
       {step > 0 && !submitting && (
-        <div className="text-center">
+        <div>
           <button
             onClick={() => setStep(step - 1)}
-            className="font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-text-primary transition-colors"
+            className="font-mono text-[12px] uppercase text-text-muted hover:text-text-primary transition-colors"
           >
             ← back
           </button>
@@ -176,7 +176,7 @@ export function StartHereQuiz() {
       )}
 
       {submitting && (
-        <p className="text-center font-mono text-xs text-text-muted animate-pulse">
+        <p className="font-mono text-xs text-text-muted animate-pulse">
           Calibrating the archive…
         </p>
       )}

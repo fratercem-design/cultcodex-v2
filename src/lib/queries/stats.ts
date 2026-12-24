@@ -12,7 +12,7 @@ import { prisma } from "@/lib/db";
 // via a CASE expression so no rows are transferred for parsing. The result is
 // cached for 5 minutes under the "archive-counts" tag.
 //
-// Consumers: root layout (sidebar badges + statusbar), homepage, premium page,
+// Consumers: homepage, episodes, Oracle, premium page,
 // and any future page that needs archive stats. Add revalidateTag("archive-counts")
 // wherever new episodes or transcripts are written to the DB.
 
@@ -29,11 +29,6 @@ export interface SiteCounts {
   transcribedEpisodes: number;
   transcribedPct: number; // 0-100, rounded integer
 }
-
-// Back-compat alias used by TerminalSidebar's imported type.
-// The sidebar reads episodes / topics / people / transcribedEpisodes — all
-// present on SiteCounts — so the alias is structurally compatible.
-export type ArchiveCounts = SiteCounts;
 
 interface CountsRow {
   episodes: number;

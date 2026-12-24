@@ -6,9 +6,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { isSubscribed, hasSystemTier } from "@/lib/subscription";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { ProfileForm } from "./profile-form";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   title: "Member Profile — CultCodex",
@@ -49,12 +49,11 @@ export default async function ProfilePage() {
   return (
     <div>
       <PageHero
-        title="MEMBER PROFILE"
+        cards={SECTION_CARDS.sanctum}
+        title="Member profile"
         subtitle="Your identity in the Psycheverse"
-        backgroundImage={SECTION_HEADERS.sanctum}
-      label="identity"
       />
-      <div className="mx-auto max-w-2xl px-4 py-8 space-y-6">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-6 *:max-w-2xl">
         {subscribed ? (
           <ProfileForm
             displayName={codexUser.displayName}
@@ -73,11 +72,11 @@ export default async function ProfilePage() {
             codexShowCards={codexUser.codexShowCards}
           />
         ) : (
-          <div className="rounded-xl border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-surface p-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-accent-gold/30 bg-accent-gold/10 text-2xl">
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-accent-gold/30 bg-accent-gold/10 text-2xl">
               🔐
             </div>
-            <h3 className="font-display text-xl font-bold text-accent-gold-text">
+            <h3 className="font-display text-xl font-bold">
               Premium Members Only
             </h3>
             <p className="mt-2 font-mono text-xs leading-relaxed text-text-muted">
@@ -87,7 +86,7 @@ export default async function ProfilePage() {
             <div className="mt-5">
               <Link
                 href="/premium"
-                className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-6 py-3 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25 hover:shadow-lg hover:shadow-accent-gold/20"
+                className="press-btn bg-press-ink text-white hover:bg-press-blue gap-2"
               >
                 Upgrade to Initiate+ — $10/month
               </Link>

@@ -45,9 +45,9 @@ export default async function SignalPage() {
   const episode = quote?.episode ?? data?.spotlightEpisode ?? null;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-16 space-y-8 text-center">
+    <div className="mx-auto max-w-7xl px-5 py-16 space-y-8 *:max-w-2xl">
       <div className="space-y-2">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
+        <p className="font-mono text-[12px] uppercase text-accent-gold-text">
           ✦ today&rsquo;s signal ✦
         </p>
         {data && (
@@ -62,7 +62,7 @@ export default async function SignalPage() {
           <blockquote className="font-display text-2xl sm:text-3xl leading-snug text-text-primary italic">
             &ldquo;{cleanTranscriptText(quote.text)}&rdquo;
           </blockquote>
-          <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-text-muted">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-text-muted">
             {quote.speaker && <span className="text-accent-gold-text">{quote.speaker.displayName}</span>}
             {quote.speaker && episode && <span className="opacity-50">·</span>}
             {episode && (

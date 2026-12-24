@@ -79,10 +79,8 @@ export function EntityNetworkGraph({ nodes, edges, width = 600, height = 400 }: 
 
   return (
     <div className="relative w-full overflow-hidden rounded-lg border border-border bg-surface">
-      <p className="absolute top-3 left-4 font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted z-10">
-        {"/// entity_network"}
-      </p>
-      <svg
+      <p className="text-xl font-bold text-ink">Entity network</p>
+<svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full"
         style={{ aspectRatio: `${width} / ${height}` }}
@@ -111,7 +109,7 @@ export function EntityNetworkGraph({ nodes, edges, width = 600, height = 400 }: 
               key={i}
               x1={src.x} y1={src.y}
               x2={tgt.x} y2={tgt.y}
-              stroke={isHighlighted ? "#a78bfa" : "rgba(255,255,255,0.3)"}
+              stroke={isHighlighted ? "#a78bfa" : "rgba(20,20,58,0.25)"}
               strokeWidth={isHighlighted ? strokeWidth + 1 : strokeWidth}
               strokeOpacity={isHighlighted ? 0.6 : opacity}
             />
@@ -169,9 +167,8 @@ export function EntityNetworkGraph({ nodes, edges, width = 600, height = 400 }: 
                 x={node.x}
                 y={node.y + node.r + 12}
                 textAnchor="middle"
-                fill={isActive ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.6)"}
+                fill={isActive ? "#14143a" : "#45466a"}
                 fontSize={isActive ? 9 : 8}
-                fontFamily="monospace"
                 style={{ transition: "font-size 0.1s", pointerEvents: "none" }}
               >
                 {node.name.length > 14 ? node.name.slice(0, 13) + "…" : node.name}
@@ -184,7 +181,6 @@ export function EntityNetworkGraph({ nodes, edges, width = 600, height = 400 }: 
                   textAnchor="middle"
                   fill={node.color}
                   fontSize={7}
-                  fontFamily="monospace"
                   style={{ pointerEvents: "none" }}
                 >
                   {node.primaryArchetype}
@@ -215,14 +211,14 @@ export function EntityNetworkGraph({ nodes, edges, width = 600, height = 400 }: 
           <div className="absolute bottom-3 left-3 flex items-center gap-2">
             <Link
               href={`/psychenomicon/entities/${node.slug}`}
-              className="inline-flex items-center gap-1.5 rounded border border-accent-violet/30 bg-void/90 px-3 py-1.5 font-mono text-[12px] text-accent-violet-text hover:bg-accent-violet/10 transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5"
             >
               {node.name} <span className="opacity-60">→</span>
             </Link>
             {node.personSlug && (
               <Link
                 href={`/people/${node.personSlug}`}
-                className="inline-flex items-center gap-1 rounded border border-accent-gold/30 bg-void/90 px-2 py-1.5 font-mono text-[12px] text-accent-gold-text hover:bg-accent-gold/10 transition-colors"
+                className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase hover:bg-press-pale inline-flex items-center gap-1"
               >
                 archive ↗
               </Link>

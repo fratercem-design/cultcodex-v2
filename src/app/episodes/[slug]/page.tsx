@@ -1,43 +1,62 @@
 import { Suspense, cache } from "react";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import type { Metadata } from "next";
-import { getEpisodeBySlug, getRelatedEpisodes } from "@/lib/queries/episodes";
-import { getAdjacentEpisodes } from "@/lib/queries/redesign";
+import {
+  getEpisodeBySlug,
+  getRelatedEpisodes,
+  getEpisodeNeighborsInEra,
+} from "@/lib/queries/episodes";
 import { prisma } from "@/lib/db";
 import { getReactionCounts } from "@/lib/queries/reactions";
+import { getEraForEpisode } from "@/lib/eras";
+import { EraNeighbors } from "@/components/episodes/era-neighbors";
 import { getCommentsForEpisode } from "@/lib/queries/comments";
 import { buildMetadata, episodeJsonLd, jsonLdScript, detailBreadcrumbJsonLd, episodeMetaDescription } from "@/lib/seo";
+import { AiNotice } from "@/components/ui/ai-notice";
+import { getConfidenceTier } from "@/lib/format/confidence-tier";
 import { trustedSummary } from "@/lib/format/speculative-summary";
 import { renderWithTimestamps } from "@/lib/format/render-timestamps";
+import { HumanReviewBadge } from "@/components/ui/human-review-badge";
+import { SplitSummaryCard } from "@/components/episodes/split-summary";
+import { EpisodeHero } from "@/components/episodes/episode-hero";
+import { SectionCard } from "@/components/ui/section-card";
+import { MetaRow } from "@/components/ui/meta-row";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { EntityChipList } from "@/components/archive/entity-chip-list";
 import { groupSegments } from "@/lib/transcript/group-segments";
 import { isRecentStream } from "@/lib/format/recent-stream";
-import { cleanTitle } from "@/lib/format/clean-title";
-import { formatSeconds } from "@/lib/format/duration";
-import { durationWords } from "@/lib/format/short-date";
-import { getTier } from "@/lib/subscription-tiers";
+import { GuestGrid } from "@/components/episodes/guest-grid";
 import { ShareButtons } from "@/components/ui/share-buttons";
-import { TranscriptNotify } from "@/components/episodes/transcript-notify";
-import { EpisodeCrossRef } from "@/components/episodes/episode-cross-ref";
-import { AnnotationSection } from "@/components/annotations/annotation-section";
-import { DateCell } from "@/components/redesign/date-cell";
-import { PlayIcon } from "@/components/redesign/art";
+import { EpisodeStatsPanel } from "@/components/episodes/episode-stats-panel";
 import {
   EpisodeViewerProvider,
   ViewerReactionBar,
   ViewerFavoriteButton,
   ViewerWhatYouMissed,
   ViewerDecodePanel,
-  ViewerCxTranscript,
+  ViewerTranscript,
   ViewerComments,
   ViewerYouTubeEmbed,
   ViewerRumbleEmbed,
+  ViewerTabLayout,
   HideForMembers,
 } from "@/components/episodes/episode-viewer";
+import { formatDate } from "@/lib/format/date";
+import { cleanTitle } from "@/lib/format/text";
+import { formatDuration } from "@/lib/format/duration";
+import { QuoteHighlightCard } from "@/components/episodes/quote-highlight-card";
+import { TranscriptNotify } from "@/components/episodes/transcript-notify";
+import { EpisodeCrossRef } from "@/components/episodes/episode-cross-ref";
+import { EpisodeListItem } from "@/components/archive/episode-list-item";
+import { RandomEpisodeButton } from "@/components/archive/random-episode-button";
+import { TranscriptBadge } from "@/components/ui/transcript-badge";
+import { ProvenanceBadge } from "@/components/ui/provenance-badge";
+import { SuggestCorrection } from "@/components/ui/suggest-correction";
+import { AnnotationSection } from "@/components/annotations/annotation-section";
+import { getTier } from "@/lib/subscription-tiers";
+import Link from "next/link";
+import type { Metadata } from "next";
 
 const initiateTier = getTier("access");
-const longDate = (d: Date) =>
-  new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(d);
 
 // ISR: rendered on first visit as a signed-out visitor with no query string,
 // then served from cache (refreshed at most every 10 minutes). Nothing here
@@ -90,28 +109,38 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
   if (!episode) notFound();
 
   // AI summaries written before a transcript existed guess from the title
-  // ("likely explores…"). They contradict the transcript on this very page, so
-  // they are suppressed and the page says "Summary pending" instead.
+  // ("likely explores…", "without the availability of a transcript…"). They
+  // contradict the transcript on this very page, so they are suppressed and
+  // the page says "Summary pending" instead. See lib/format/speculative-summary.
   const summaryShort = trustedSummary(episode.summaryShort);
   const summaryLong = trustedSummary(episode.summaryLong);
   const summaryFacts = trustedSummary(episode.summaryFacts);
   const summaryThemes = summaryFacts ? trustedSummary(episode.summaryThemes) : null;
 
-  const [relatedEpisodes, favoriteCount, reactionCounts, commentsData, adjacent] = await Promise.all([
-    getRelatedEpisodes(episode.id, { limit: 6 }).catch(() => []),
-    prisma.favorite.count({ where: { episodeId: episode.id } }).catch(() => 0),
+  const relatedEpisodes = await getRelatedEpisodes(episode.id, { limit: 6 }).catch(() => []);
+
+  const favoriteCount = await prisma.favorite.count({
+    where: { episodeId: episode.id },
+  }).catch(() => 0);
+
+  const [reactionCounts, commentsData] = await Promise.all([
     getReactionCounts(episode.id).catch(() => ({ fire: 0, eye: 0, moon: 0, skull: 0, wildcard: 0, userReactions: [] as string[] })),
     getCommentsForEpisode(episode.id, { take: 20 }).catch(() => ({ comments: [], totalCount: 0 })),
-    getAdjacentEpisodes({ id: episode.id, airDate: episode.airDate }).catch(() => ({ earlier: null, later: null })),
   ]);
 
-  const title = cleanTitle(episode.title);
+  const epNum = episode.episodeNumber
+    ? `EP.${String(episode.episodeNumber).padStart(3, "0")}`
+    : null;
+
   const hasTranscript = episode.segments.length > 0;
-  // Raw caption cues are grouped into paragraphs on the server. Every word
-  // still ships in the HTML: the transcript is the archive's SEO engine.
+  // Group raw caption cues into paragraph blocks on the server. Every word
+  // still ships in the HTML — the transcript is the archive's SEO engine — but
+  // a long episode renders ~1.2k rows instead of ~12k.
   const transcriptBlocks = hasTranscript ? groupSegments(episode.segments) : [];
+  const confidenceTier = getConfidenceTier(episode.segments.length, !!summaryLong);
   // Decode data is member-only, so the cached page carries just the item
   // counts the locked "What You Missed" teaser shows (content blanked).
+  // Members fetch the real data from /api/episodes/[slug]/viewer.
   const decode = episode.decodeData as {
     manipulation_signals?: unknown[];
     power_dynamics?: { shifts?: unknown[] };
@@ -125,13 +154,56 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
       }
     : null;
 
-  // Hosts are not guests.
-  const actualGuests = episode.guests.filter((g) => g.person.personType !== "host");
-  const playableYouTube = !!episode.youtubeVideoId && episode.status !== "unavailable";
-  const playableRumble = !!episode.rumbleVideoId && (!episode.youtubeVideoId || episode.status === "unavailable");
-  const hasVideoEmbed = playableYouTube || (playableRumble && !!(episode.rumbleEmbedId ?? episode.rumbleVideoId));
-  const minutes = durationWords(episode.duration);
-  const firstAt = transcriptBlocks[0]?.startSeconds ?? 0;
+  // Separate hosts from actual guests — hosts should not appear in the guest list
+  const actualGuests = episode.guests.filter(
+    (g) => g.person.personType !== "host"
+  );
+  const hostGuests = episode.guests.filter(
+    (g) => g.person.personType === "host"
+  );
+
+  // Era resolution — derived from airDate via static era config.
+  const era = getEraForEpisode(episode.airDate);
+
+  // Era neighbors (prev/next published episode within the same date range).
+  const eraNeighbors =
+    era && episode.airDate
+      ? await getEpisodeNeighborsInEra({
+          episodeId: episode.id,
+          airDate: episode.airDate,
+          eraDateStart: new Date(era.dateStart),
+          eraDateEnd: era.dateEnd ? new Date(era.dateEnd) : null,
+        }).catch(() => ({ previous: null, next: null }))
+      : { previous: null, next: null };
+
+  // Guest archetypes — soft-linked via personSlug on PsychenomiconEntity.
+  // Used to annotate each guest in the grid with their primary archetype.
+  const guestSlugs = actualGuests.map((g) => g.person.slug);
+  const guestArchetypes = new Map<string, string>();
+  if (guestSlugs.length > 0) {
+    const entities = await prisma.psychenomiconEntity.findMany({
+      where: { personSlug: { in: guestSlugs }, primaryArchetype: { not: null } },
+      select: { personSlug: true, primaryArchetype: true },
+    }).catch(() => []);
+    for (const e of entities) {
+      if (e.personSlug && e.primaryArchetype) {
+        // Keep only the first canonical token of compound archetypes
+        // (e.g. "Mirror/Gravity" → "Mirror") so the chip stays short.
+        const firstToken = e.primaryArchetype.split(/[/&,|]| — |\s+and\s+/i)[0].trim();
+        guestArchetypes.set(e.personSlug, firstToken || e.primaryArchetype);
+      }
+    }
+  }
+
+  const tabs = [
+    { id: "overview", label: "Overview" },
+    ...(hasTranscript
+      ? [{ id: "transcript", label: "Transcript", count: episode.segments.length }]
+      : []),
+    { id: "decode", label: "Decode", locked: true },
+    { id: "quotes", label: "Quotes", count: episode.quotes.length },
+    { id: "discussion", label: "Discussion", count: commentsData.totalCount },
+  ];
 
   return (
     <EpisodeViewerProvider slug={episode.slug}>
@@ -140,7 +212,7 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
       dangerouslySetInnerHTML={{
         __html: jsonLdScript(
           episodeJsonLd({
-            title,
+            title: cleanTitle(episode.title),
             slug: episode.slug,
             description: summaryShort ?? summaryLong ?? null,
             airDate: episode.airDate,
@@ -162,277 +234,469 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
         __html: jsonLdScript(
           detailBreadcrumbJsonLd(
             { name: "Archive", path: "/episodes" },
-            { name: title, path: `/episodes/${episode.slug}` }
+            { name: cleanTitle(episode.title), path: `/episodes/${episode.slug}` }
           )
         ),
       }}
     />
-    <div className="cx">
-      <div className="cx-wrap" style={{ paddingTop: 40, paddingBottom: 72, display: "flex", flexDirection: "column", gap: 36 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <p style={{ margin: 0, fontSize: 18 }}>
-            <Link href="/episodes" style={{ fontWeight: 600, textUnderlineOffset: 4 }}>Episodes</Link>
-            {episode.series ? (
-              <>
-                {", "}
-                <Link href={`/series/${episode.series.slug}`} style={{ fontWeight: 600, textUnderlineOffset: 4 }}>{episode.series.title}</Link>
-              </>
-            ) : null}
-            {episode.episodeNumber ? `, no. ${episode.episodeNumber}` : ""}
-            {episode.airDate ? `, ${longDate(episode.airDate)}` : ""}
-            {minutes ? `, ${minutes}` : ""}
-          </p>
-          <h1 className="cx-display cx-h1-md">{title}</h1>
-        </div>
+    <EpisodeHero
+      title={cleanTitle(episode.title)}
+      subtitle={summaryShort ?? ""}
+      episodeNumber={episode.episodeNumber}
+      airDate={episode.airDate}
+      duration={episode.duration}
+      contentType={episode.contentType}
+      series={episode.series ? { title: episode.series.title, slug: episode.series.slug } : null}
+      era={era ? { id: era.id, label: era.label } : null}
+    />
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-9">
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-3">
+        {/* Main content */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="on-dark space-y-5 rounded-[20px] bg-press-ink p-4 text-white sm:p-7">
+            {episode.youtubeVideoId && episode.status !== "unavailable" ? (
+              <ViewerYouTubeEmbed videoId={episode.youtubeVideoId} title={episode.title} />
+            ) : episode.rumbleVideoId ? (
+              // Rumble — used when YouTube has no playable copy
+              <div className="relative aspect-video w-full overflow-hidden rounded-[10px]">
+                <ViewerRumbleEmbed embedId={episode.rumbleEmbedId ?? episode.rumbleVideoId} title={episode.title} />
+              </div>
+            ) : (
+              <div className="py-8">
+                <h2 className="text-4xl">
+                  {episode.status === "unavailable" ? "This video is gone" : "No video linked yet"}
+                </h2>
+                <p className="mt-3 max-w-[56ch] text-lg leading-normal">
+                  {episode.status === "unavailable"
+                    ? "It was made private or removed. The transcript, quotes and details the archive kept are below."
+                    : "This episode is archived from its metadata. Check the transcript, summary and quotes below."}
+                </p>
+              </div>
+            )}
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "40px 48px", alignItems: "flex-start" }}>
-          <div style={{ flex: "3 1 560px", minWidth: 0, display: "flex", flexDirection: "column", gap: 32 }}>
-            {/* ── Player ──────────────────────────────────────────── */}
-            <div id="episode-player" className="cx-panel cx-on-dark" style={{ background: "#14143a", color: "#ffffff", padding: "clamp(16px, 3vw, 36px)", display: "flex", flexDirection: "column", gap: 24 }}>
-              {playableYouTube ? (
-                <ViewerYouTubeEmbed videoId={episode.youtubeVideoId!} title={title} />
-              ) : playableRumble ? (
-                <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", borderRadius: 10, overflow: "hidden", background: "#000" }}>
-                  <ViewerRumbleEmbed embedId={episode.rumbleEmbedId ?? episode.rumbleVideoId!} title={title} />
-                </div>
-              ) : (
-                <div style={{ aspectRatio: "16 / 9", borderRadius: 10, border: "2px solid #3a3b66", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, padding: 24, textAlign: "center" }}>
-                  <p className="cx-display" style={{ fontSize: 40 }}>
-                    {episode.status === "unavailable" ? "Video unavailable" : "No video linked yet"}
-                  </p>
-                  <p style={{ margin: 0, fontSize: 18, maxWidth: "44ch" }}>
-                    {episode.status === "unavailable"
-                      ? "This episode\u2019s video was made private or removed. The transcript, summary and quotes are still here."
-                      : "This episode is archived from its details. Read the transcript, summary and quotes below."}
-                  </p>
-                </div>
-              )}
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px 20px" }}>
-                {playableYouTube && (
+            {((episode.youtubeVideoId && episode.status !== "unavailable") || episode.rumbleVideoId) && (
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-lg font-semibold">
+                {episode.youtubeVideoId && episode.status !== "unavailable" && (
                   <a
-                    href={`https://www.youtube.com/watch?v=${episode.youtubeVideoId}${firstAt ? `&t=${firstAt}s` : ""}`}
+                    href={`https://www.youtube.com/watch?v=${episode.youtubeVideoId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="cx-btn cx-btn-yellow"
-                    style={{ minHeight: 56, fontSize: 19 }}
+                    className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-press-yellow"
                   >
-                    <PlayIcon />
                     Watch on YouTube
                   </a>
                 )}
                 {episode.rumbleVideoId && (
-                  <a href={`https://rumble.com/${episode.rumbleVideoId}`} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700, fontSize: 18, textUnderlineOffset: 4 }}>
+                  <a
+                    href={`https://rumble.com/${episode.rumbleVideoId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-press-yellow"
+                  >
                     Watch on Rumble
                   </a>
                 )}
-                {hasVideoEmbed && hasTranscript && (
-                  <span style={{ fontSize: 17 }}>The video loads from {playableYouTube ? "YouTube" : "Rumble"}. Timestamps in the transcript play it from there.</span>
-                )}
               </div>
-            </div>
-
-            {/* ── What happened ───────────────────────────────────── */}
-            <section aria-labelledby="what-heading" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <h2 id="what-heading" className="cx-display cx-h2-44">What happened</h2>
-              {summaryFacts || summaryLong ? (
-                <>
-                  <p style={{ margin: 0, maxWidth: "66ch", fontSize: 19, lineHeight: 1.6, whiteSpace: "pre-line" }}>
-                    {renderWithTimestamps((summaryFacts ?? summaryLong)!, episode.youtubeVideoId)}
-                  </p>
-                  {summaryThemes ? (
-                    <>
-                      <h3 style={{ margin: "8px 0 0", fontSize: 19, fontWeight: 700 }}>Themes</h3>
-                      <p style={{ margin: 0, maxWidth: "66ch", fontSize: 18, lineHeight: 1.6, whiteSpace: "pre-line" }}>
-                        {renderWithTimestamps(summaryThemes, episode.youtubeVideoId)}
-                      </p>
-                    </>
-                  ) : null}
-                  <p className="cx-small cx-muted" style={{ margin: 0, maxWidth: "66ch" }}>
-                    {episode.isHumanReviewed
-                      ? `Summary generated by AI from the transcript, then checked by a person${episode.humanReviewedAt ? ` on ${longDate(episode.humanReviewedAt)}` : ""}. `
-                      : "Summaries are AI-generated from the transcript and can be wrong. "}
-                    <Link href="/corrections" className="cx-u">Suggest a correction</Link>
-                  </p>
-                </>
-              ) : (
-                <p style={{ margin: 0, maxWidth: "66ch", fontSize: 19, lineHeight: 1.6 }}>
-                  {hasTranscript
-                    ? "Summary pending. The full transcript is already here."
-                    : "This episode has no summary yet. It gets one once its transcript lands."}
-                </p>
-              )}
-            </section>
-
-            {(actualGuests.length > 0 || episode.topics.length > 0 || episode.loreEntries.length > 0) && (
-              <section aria-labelledby="who-heading" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <h2 id="who-heading" className="cx-display cx-h2-44">Who and what</h2>
-                {actualGuests.length > 0 && (
-                  <p style={{ margin: 0, fontSize: 18, lineHeight: 1.7 }}>
-                    <strong>On the panel: </strong>
-                    {actualGuests.map((g, i) => (
-                      <span key={g.person.slug}>
-                        {i > 0 ? ", " : ""}
-                        <Link href={`/people/${g.person.slug}`} style={{ textUnderlineOffset: 4 }}>{g.person.displayName}</Link>
-                      </span>
-                    ))}
-                  </p>
-                )}
-                {episode.topics.length > 0 && (
-                  <p style={{ margin: 0, fontSize: 18, lineHeight: 1.7 }}>
-                    <strong>Topics: </strong>
-                    {episode.topics.map((t, i) => (
-                      <span key={t.topic.slug}>
-                        {i > 0 ? ", " : ""}
-                        <Link href={`/topics/${t.topic.slug}`} style={{ textUnderlineOffset: 4 }}>{t.topic.title}</Link>
-                      </span>
-                    ))}
-                  </p>
-                )}
-                {episode.loreEntries.length > 0 && (
-                  <p style={{ margin: 0, fontSize: 18, lineHeight: 1.7 }}>
-                    <strong>Lore: </strong>
-                    {episode.loreEntries.map((l, i) => (
-                      <span key={l.loreEntry.slug}>
-                        {i > 0 ? ", " : ""}
-                        <Link href={`/lore/${l.loreEntry.slug}`} style={{ textUnderlineOffset: 4 }}>{l.loreEntry.title}</Link>
-                      </span>
-                    ))}
-                  </p>
-                )}
-              </section>
             )}
           </div>
 
-          {/* ── Transcript ────────────────────────────────────────── */}
-          <section aria-labelledby="transcript-heading" style={{ flex: "2 1 340px", minWidth: 0, display: "flex", flexDirection: "column", gap: 16 }}>
-            <h2 id="transcript-heading" className="cx-display cx-h2-44">Transcript</h2>
-            {hasTranscript ? (
-              <ViewerCxTranscript blocks={transcriptBlocks} hasVideoEmbed={hasVideoEmbed} />
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 12, borderTop: "3px solid #14143a", paddingTop: 18 }}>
-                {/* A new stream with no segments is queued, not missing: the
-                    daily pipeline transcribes it (2026-11 audit). */}
-                <p style={{ margin: 0, fontSize: 19, fontWeight: 600 }}>
-                  {isRecentStream(episode.airDate) ? "Transcript in the queue" : "No transcript yet"}
-                </p>
-                <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
-                  {isRecentStream(episode.airDate)
-                    ? "New streams are usually transcribed within a day or two of airing. Search and the Oracle pick it up as soon as it lands."
-                    : episode.youtubeVideoId
-                      ? "Captions weren\u2019t available for this video, so it needs transcribing from the audio."
-                      : "No video source is linked to transcribe from."}
-                </p>
-                <div className="cx-panel cx-on-dark" style={{ background: "#14143a", color: "#ffffff", padding: "8px 20px 20px" }}>
-                  <TranscriptNotify episodeSlug={episode.slug} />
-                </div>
-              </div>
-            )}
-          </section>
+          {/* Reactions & Social */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <ViewerReactionBar
+              slug={episode.slug}
+              initialCounts={reactionCounts}
+            />
+            <ViewerFavoriteButton
+              slug={episode.slug}
+              initialCount={favoriteCount}
+            />
+            <ShareButtons
+              url={`/episodes/${episode.slug}`}
+              title={episode.title}
+              type="episode"
+            />
+            <SuggestCorrection
+              entityType="episode"
+              entityTitle={episode.title}
+            />
+          </div>
+
+          {/* What You Missed */}
+          <ViewerWhatYouMissed slug={episode.slug} teaser={decodeTeaser} />
+
+          {/* Tab layout */}
+          <Suspense fallback={<div className="h-40" />}>
+            <ViewerTabLayout tabs={tabs} prerender={["transcript"]}>
+              {{
+                overview: (
+                  <div className="space-y-6">
+                    {/* Summary — split view (new) or legacy single-blob (old) */}
+                    {summaryFacts ? (
+                      <SplitSummaryCard
+                        summaryFacts={summaryFacts}
+                        summaryThemes={summaryThemes}
+                        youtubeVideoId={episode.youtubeVideoId}
+                        confidenceTier={confidenceTier}
+                        isHumanReviewed={episode.isHumanReviewed}
+                        humanReviewedAt={episode.humanReviewedAt}
+                      />
+                    ) : summaryLong ? (
+                      <SectionCard headingLevel={2} title="Summary">
+                        <p className="text-sm text-text-primary leading-relaxed">
+                          {renderWithTimestamps(summaryLong, episode.youtubeVideoId)}
+                        </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          {episode.isHumanReviewed && (
+                            <HumanReviewBadge reviewedAt={episode.humanReviewedAt} variant="full" />
+                          )}
+                          <AiNotice tier={confidenceTier} />
+                        </div>
+                      </SectionCard>
+                    ) : hasTranscript ? (
+                      <SectionCard headingLevel={2} title="Summary">
+                        <p className="font-display text-[15px] leading-relaxed text-ink-2">
+                          Summary pending. The full transcript is available now in the{" "}
+                          <span className="font-semibold text-ink">Transcript</span> tab.
+                        </p>
+                      </SectionCard>
+                    ) : null}
+
+                    {/* Guests (inline for mobile) — hosts filtered out */}
+                    {actualGuests.length > 0 && (
+                      <SectionCard headingLevel={2} title={`Guests (${actualGuests.length})`}>
+                        <div className="flex flex-wrap gap-1.5">
+                          {actualGuests.map((g) => (
+                            <Link
+                              key={g.person.slug}
+                              href={`/people/${g.person.slug}`}
+                              className="inline-flex items-center rounded border border-border bg-surface px-2 py-0.5 font-mono text-[12px] text-text-primary hover:border-accent-gold/30 hover:text-accent-gold-text transition-colors"
+                            >
+                              {g.person.displayName}
+                            </Link>
+                          ))}
+                        </div>
+                      </SectionCard>
+                    )}
+
+                    {/* Topics (inline for mobile) */}
+                    {episode.topics.length > 0 && (
+                      <SectionCard headingLevel={2} title={`Topics (${episode.topics.length})`}>
+                        <div className="flex flex-wrap gap-1.5">
+                          {episode.topics.map((t) => (
+                            <Link
+                              key={t.topic.slug}
+                              href={`/topics/${t.topic.slug}`}
+                              className="inline-flex items-center rounded border border-border bg-surface px-2 py-0.5 font-mono text-[12px] text-text-primary hover:border-accent-cyan/30 hover:text-accent-cyan transition-colors"
+                            >
+                              {t.topic.title}
+                            </Link>
+                          ))}
+                        </div>
+                      </SectionCard>
+                    )}
+
+                    {/* Transcript status — show when no transcript */}
+                    {!hasTranscript && (
+                      <SectionCard headingLevel={2} title="Transcript">
+                        <div className="flex items-center gap-3 py-2">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface border border-border">
+                            <span className="font-mono text-[12px] text-text-muted">░░░</span>
+                          </div>
+                          <div>
+                            {/* A new stream with no segments is queued, not
+                                missing: the daily pipeline transcribes it
+                                (2026-11 audit — the old copy blamed disabled
+                                captions for yesterday's stream). */}
+                            {isRecentStream(episode.airDate) ? (
+                              <>
+                                <p className="font-mono text-xs text-text-primary">Transcript in the queue</p>
+                                <p className="font-mono text-[12px] text-text-muted mt-0.5">
+                                  New streams are usually transcribed within a day or two of airing.
+                                  Search and the Oracle pick it up as soon as it lands.
+                                </p>
+                              </>
+                            ) : (
+                              <>
+                                <p className="font-mono text-xs text-text-muted">No transcript available yet</p>
+                                <p className="font-mono text-[12px] text-text-muted mt-0.5">
+                                  {episode.youtubeVideoId
+                                    ? "Captions weren't available for this video, so it needs transcribing from the audio. Get notified when it's done:"
+                                    : "No video source linked to transcribe from."}
+                                </p>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                        <TranscriptNotify episodeSlug={episode.slug} />
+                      </SectionCard>
+                    )}
+
+                    {/* Related episodes */}
+                    {relatedEpisodes.length > 0 && (
+                      <section>
+                        <SectionCard headingLevel={2} title={`Related Episodes (${relatedEpisodes.length})`}>
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {relatedEpisodes.map((ep) => (
+                              <EpisodeListItem headingLevel={3}
+                                key={ep.id}
+                                slug={ep.slug}
+                                title={ep.title}
+                                episodeNumber={ep.episodeNumber}
+                                airDate={ep.airDate}
+                                summaryShort={trustedSummary(ep.summaryShort)}
+                              />
+                            ))}
+                          </div>
+                        </SectionCard>
+                      </section>
+                    )}
+
+                    <div className="mt-4 flex justify-center">
+                      <RandomEpisodeButton />
+                    </div>
+
+                    {/* Go Deeper — topic rabbit holes */}
+                    {(() => {
+                      const topicsWithDesc = episode.topics
+                        .filter((t) => t.topic.description && t.topic.description.length > 20)
+                        .slice(0, 3);
+                      if (topicsWithDesc.length === 0) return null;
+                      return (
+                        <SectionCard headingLevel={2} title="Go deeper">
+                          <p className="text-xs text-text-muted mb-4">
+                            Explore the ideas at the heart of this episode
+                          </p>
+                          <div className="grid gap-3 sm:grid-cols-3">
+                            {topicsWithDesc.map(({ topic: t }) => {
+                              const desc = t.description!.split("\n\n")[0];
+                              return (
+                                <Link
+                                  key={t.slug}
+                                  href={`/topics/${t.slug}`}
+                                  className="group flex flex-col gap-1.5 rounded-lg border border-border bg-surface p-3 transition-all hover:border-accent-cyan/30 hover:bg-elevated"
+                                >
+                                  <span className="font-mono text-xs font-semibold text-accent-cyan group-hover:underline line-clamp-1">
+                                    {t.title}
+                                  </span>
+                                  <span className="text-[12px] text-text-muted leading-relaxed line-clamp-3">
+                                    {desc}
+                                  </span>
+                                  <span className="mt-auto font-mono text-[12px] text-text-muted group-hover:text-accent-cyan transition-colors">
+                                    Explore topic →
+                                  </span>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </SectionCard>
+                      );
+                    })()}
+                  </div>
+                ),
+                ...(hasTranscript ? {
+                  // Transcripts are PUBLIC — full text, server-rendered, indexable.
+                  // This is the archive's SEO engine: thousands of pages of real,
+                  // long-tail-searchable content. Premium value lives in the
+                  // interactive tools (Oracle, Decode, Red Room, annotations),
+                  // not behind the words themselves.
+                  //
+                  // "Indexable" only holds because this tab is listed in
+                  // `prerender` above: the layout otherwise renders just the
+                  // active tab, which left the transcript out of the canonical
+                  // URL's HTML entirely (it only existed inside the JSON-LD and
+                  // RSC <script> payloads, which are not page text to Google).
+                  transcript: (
+                    <ViewerTranscript
+                      blocks={transcriptBlocks}
+                      hasVideoEmbed={!!episode.youtubeVideoId || !!episode.rumbleEmbedId}
+                      episodeSlug={episode.slug}
+                    />
+                  ),
+                } : {}),
+                decode: (
+                  <ViewerDecodePanel />
+                ),
+                quotes: (
+                  <div className="space-y-4">
+                    {episode.quotes.length > 0 ? (
+                      episode.quotes.map((q) => (
+                        <QuoteHighlightCard
+                          key={q.id}
+                          id={q.id}
+                          text={q.text}
+                          speakerName={q.speaker?.displayName}
+                          speakerAvatarUrl={q.speaker?.avatarUrl}
+                          speakerSlug={q.speaker?.slug}
+                          speakerType={q.speaker?.personType}
+                          timestampSeconds={q.timestampSeconds}
+                        />
+                      ))
+                    ) : (
+                      <p className="py-4 text-center font-mono text-xs text-text-muted">
+                        No quotes extracted from this episode
+                      </p>
+                    )}
+                  </div>
+                ),
+                discussion: (
+                  <div className="space-y-6">
+                    <SectionCard headingLevel={2} title={`Comments (${commentsData.totalCount})`}>
+                      <ViewerComments
+                        slug={episode.slug}
+                        initialComments={JSON.parse(JSON.stringify(commentsData.comments))}
+                        initialTotalCount={commentsData.totalCount}
+                      />
+                    </SectionCard>
+                    <SectionCard headingLevel={2} title="Community Annotations">
+                      <AnnotationSection
+                        targetType="episode"
+                        targetId={episode.slug}
+                        returnPath={`/episodes/${episode.slug}`}
+                        label="Connections, corrections, and context added by Initiate+ members."
+                      />
+                    </SectionCard>
+                  </div>
+                ),
+              }}
+            </ViewerTabLayout>
+          </Suspense>
         </div>
 
-        {/* ── Earlier / later ─────────────────────────────────────── */}
-        {(adjacent.earlier || adjacent.later) && (
-          <nav aria-label="Neighbouring episodes" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: 24, borderTop: "3px solid #14143a", paddingTop: 28 }}>
-            {adjacent.earlier ? (
-              <Link href={`/episodes/${adjacent.earlier.slug}`} rel="prev" style={{ display: "flex", flexDirection: "column", gap: 6, textDecoration: "none" }}>
-                <span style={{ fontSize: 17 }}>Earlier{adjacent.earlier.episodeNumber ? `, no. ${adjacent.earlier.episodeNumber}` : ""}</span>
-                <span style={{ fontSize: 23, lineHeight: 1.25, fontWeight: 600 }}>{adjacent.earlier.title}</span>
-              </Link>
-            ) : <span />}
-            {adjacent.later ? (
-              <Link href={`/episodes/${adjacent.later.slug}`} rel="next" style={{ display: "flex", flexDirection: "column", gap: 6, textDecoration: "none" }}>
-                <span style={{ fontSize: 17 }}>Later{adjacent.later.episodeNumber ? `, no. ${adjacent.later.episodeNumber}` : ""}</span>
-                <span style={{ fontSize: 23, lineHeight: 1.25, fontWeight: 600 }}>{adjacent.later.title}</span>
-              </Link>
-            ) : null}
-          </nav>
-        )}
-
-        {/* ── Quotes ──────────────────────────────────────────────── */}
-        {episode.quotes.length > 0 && (
-          <section aria-labelledby="quotes-heading" style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-            <h2 id="quotes-heading" className="cx-display cx-h2">Said in this episode</h2>
-            <div className="cx-grid-auto" style={{ gap: 40 }}>
-              {episode.quotes.slice(0, 9).map((q) => (
-                <figure key={q.id} style={{ margin: 0, display: "flex", flexDirection: "column", gap: 14 }}>
-                  <blockquote className="cx-display" style={{ margin: 0, fontWeight: 500, fontSize: 32, lineHeight: 1.1 }}>
-                    &ldquo;{q.text}&rdquo;
-                  </blockquote>
-                  <figcaption style={{ fontSize: 17, lineHeight: 1.5 }}>
-                    {q.speaker ? <Link href={`/people/${q.speaker.slug}`} style={{ fontWeight: 600, textUnderlineOffset: 4 }}>{q.speaker.displayName}</Link> : "Unattributed"}
-                    {q.timestampSeconds != null ? `, at ${formatSeconds(q.timestampSeconds)}` : ""}
-                  </figcaption>
-                </figure>
-              ))}
+        {/* Sidebar */}
+        <div className="space-y-6">
+          {/* Meta */}
+          <SectionCard headingLevel={2} title="Details">
+            <div className="space-y-0">
+              {epNum && <MetaRow label="Episode" value={epNum} />}
+              <MetaRow label="Aired" value={formatDate(episode.airDate)} />
+              <MetaRow label="Duration" value={formatDuration(episode.duration)} />
+              {/* Only show status when it's notable (not published) */}
+              {episode.status !== "published" && (
+                <MetaRow
+                  label="Status"
+                  value={<StatusBadge label={episode.status} variant={episode.status === "unavailable" ? "muted" : "green"} />}
+                />
+              )}
+              {episode.contentType && episode.contentType !== "original" && (
+                <MetaRow
+                  label="Type"
+                  value={
+                    <StatusBadge
+                      label={episode.contentType.toUpperCase()}
+                      variant={episode.contentType === "livestream" ? "purple" : "muted"}
+                    />
+                  }
+                />
+              )}
+              <MetaRow
+                label="Transcript"
+                value={<TranscriptBadge segmentCount={episode.segments.length} />}
+              />
+              <MetaRow
+                label="Source"
+                value={
+                  <ProvenanceBadge
+                    hasTranscript={hasTranscript}
+                    hasSummary={!!summaryLong}
+                  />
+                }
+              />
+              {episode.series && (
+                <MetaRow label="Series" value={episode.series.title} />
+              )}
+              {/* The opaque "Data: D 45%" grade was removed (2026-09 audit):
+                  an internal completeness score read as a verdict on the
+                  episode. Transcript + Source rows above say what exists. */}
             </div>
-          </section>
-        )}
+          </SectionCard>
 
-        {/* ── Related ─────────────────────────────────────────────── */}
-        {relatedEpisodes.length > 0 && (
-          <section aria-labelledby="related-heading" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <h2 id="related-heading" className="cx-display cx-h2-44">Related episodes</h2>
-            <div className="cx-rows">
-              {relatedEpisodes.map((ep) => (
-                <Link key={ep.id} href={`/episodes/${ep.slug}`} className="cx-row cx-row-sm">
-                  <DateCell date={ep.airDate} />
-                  <span className="cx-row-title">{cleanTitle(ep.title)}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
+          {/* Stats */}
+          <EpisodeStatsPanel
+            guestCount={actualGuests.length}
+            quoteCount={episode.quotes.length}
+            segmentCount={episode.segments.length}
+            reactionTotal={reactionCounts.fire + reactionCounts.eye + reactionCounts.moon + reactionCounts.skull + reactionCounts.wildcard}
+            commentCount={commentsData.totalCount}
+          />
 
-      {/* ── Members and community ─────────────────────────────────── */}
-      {/* These tools keep the dark system they were built in; they sit on
-          one dark band so the light page around them stays clean. */}
-      <section aria-labelledby="community-heading" className="cx-legacy-band">
-        <div className="cx-wrap" style={{ paddingTop: 56, paddingBottom: 72, display: "flex", flexDirection: "column", gap: 28 }}>
-          <h2 id="community-heading" className="cx-display cx-h2-44" style={{ color: "#f4f5f7" }}>Decode, react and discuss</h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <ViewerReactionBar slug={episode.slug} initialCounts={reactionCounts} />
-            <ViewerFavoriteButton slug={episode.slug} initialCount={favoriteCount} />
-            <ShareButtons url={`/episodes/${episode.slug}`} title={episode.title} type="episode" />
-          </div>
-          <ViewerWhatYouMissed slug={episode.slug} teaser={decodeTeaser} />
-          <ViewerDecodePanel />
+          {/* Upgrade CTA — hidden client-side once the viewer is a member */}
           <HideForMembers>
-            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55, color: "#ebe3d2" }}>
-              Decode Mode, the Oracle across the whole archive, the Psychenomicon and annotations come with{" "}
-              <Link href="/premium" style={{ color: "#f6c61c", fontWeight: 700 }}>{initiateTier.name}, ${initiateTier.priceMonthly} a month</Link>.
-            </p>
+            <section className="on-dark rounded-[20px] bg-press-blue p-6 text-white">
+              <h2 className="text-4xl">See under the surface</h2>
+              <ul className="mt-4">
+                {[
+                  "Decode Mode: AI analysis of every episode",
+                  "Ask the Oracle across the whole archive",
+                  "The Psychenomicon, the archive's living myth engine",
+                  "Add annotations and help shape the canon",
+                ].map((f) => (
+                  <li key={f} className="border-t border-white py-2.5 text-[17px] leading-snug">
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/premium" className="press-btn mt-3 w-full bg-press-yellow text-press-ink hover:bg-white">
+                Join for ${initiateTier.priceMonthly} a month
+              </Link>
+            </section>
           </HideForMembers>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))", gap: 32 }}>
-            <div>
-              <h3 style={{ margin: "0 0 12px", fontSize: 20, fontWeight: 700, color: "#f4f5f7" }}>Comments ({commentsData.totalCount})</h3>
-              <ViewerComments
-                slug={episode.slug}
-                initialComments={JSON.parse(JSON.stringify(commentsData.comments))}
-                initialTotalCount={commentsData.totalCount}
+
+          {/* Guests — hosts filtered out */}
+          <GuestGrid
+            guests={actualGuests.map((g) => ({
+              displayName: g.person.displayName,
+              slug: g.person.slug,
+              avatarUrl: g.person.avatarUrl,
+              personType: g.person.personType,
+            }))}
+            archetypes={guestArchetypes}
+          />
+
+          {/* Topics */}
+          {episode.topics.length > 0 && (
+            <SectionCard>
+              <EntityChipList
+                title="Topics"
+                entities={episode.topics.map((t) => ({
+                  label: t.topic.title,
+                  slug: t.topic.slug,
+                  type: "topic" as const,
+                }))}
               />
-            </div>
-            <div>
-              <h3 style={{ margin: "0 0 12px", fontSize: 20, fontWeight: 700, color: "#f4f5f7" }}>Community annotations</h3>
-              <AnnotationSection
-                targetType="episode"
-                targetId={episode.slug}
-                returnPath={`/episodes/${episode.slug}`}
-                label="Connections, corrections, and context added by Initiate+ members."
-              />
-            </div>
-          </div>
-          {/* Semantic cross-references: related moments from other episodes */}
+            </SectionCard>
+          )}
+
+          {/* Semantic cross-references — related moments from other episodes */}
           {(summaryShort || episode.topics.length > 0) && (
             <Suspense fallback={null}>
               <EpisodeCrossRef
                 episodeId={episode.id}
-                concept={summaryShort || [episode.title, episode.topics[0]?.topic.title].filter(Boolean).join(" — ")}
+                concept={
+                  summaryShort ||
+                  [episode.title, episode.topics[0]?.topic.title]
+                    .filter(Boolean)
+                    .join(" — ")
+                }
               />
             </Suspense>
           )}
+
+          {/* Lore */}
+          {episode.loreEntries.length > 0 && (
+            <SectionCard>
+              <EntityChipList
+                title="Lore"
+                entities={episode.loreEntries.map((l) => ({
+                  label: l.loreEntry.title,
+                  slug: l.loreEntry.slug,
+                  type: "lore" as const,
+                }))}
+              />
+            </SectionCard>
+          )}
         </div>
-      </section>
+      </div>
+      <EraNeighbors previous={eraNeighbors.previous} next={eraNeighbors.next} />
     </div>
     </EpisodeViewerProvider>
   );

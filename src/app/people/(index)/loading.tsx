@@ -1,5 +1,16 @@
-import { CxLoading } from "@/components/redesign/loading-page";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function PeopleLoading() {
-  return <CxLoading label="People" />;
+  return (
+    <>
+      <Skeleton className="h-[160px] sm:h-[200px] w-full rounded-none" />
+      <div className="mx-auto max-w-7xl px-4 py-8">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <Skeleton key={i} className="h-24" />
+          ))}
+        </div>
+      </div>
+    </>
+  );
 }

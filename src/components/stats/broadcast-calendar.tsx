@@ -10,12 +10,12 @@ const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function getColor(count: number, max: number): string {
-  if (count === 0) return "bg-elevated border border-border";
+  if (count === 0) return "bg-elevated";
   const intensity = count / max;
-  if (intensity > 0.75) return "bg-accent-gold";
-  if (intensity > 0.5) return "bg-accent-gold/70";
-  if (intensity > 0.25) return "bg-accent-gold/40";
-  return "bg-accent-gold/20";
+  if (intensity > 0.75) return "bg-press-ink";
+  if (intensity > 0.5) return "bg-press-blue";
+  if (intensity > 0.25) return "bg-[#6f8fe6]";
+  return "bg-[#b3c6f2]";
 }
 
 export function BroadcastCalendar({ data }: Props) {
@@ -60,9 +60,9 @@ export function BroadcastCalendar({ data }: Props) {
   });
 
   return (
-    <div className="relative">
+    <div className="relative overflow-x-auto">
       {/* Month labels */}
-      <div className="flex mb-1 pl-8">
+      <div className="flex mb-1 pl-10">
         {weeks.map((_, i) => {
           const label = monthLabels.find((ml) => ml.weekIndex === i);
           return (
@@ -77,18 +77,18 @@ export function BroadcastCalendar({ data }: Props) {
 
       <div className="flex gap-0.5">
         {/* Day-of-week labels */}
-        <div className="flex flex-col gap-0.5 mr-1 w-7 shrink-0">
+        <div className="flex flex-col gap-0.5 mr-1 w-8 shrink-0">
           {DAY_LABELS.map((d, i) => (
             <div key={d} className="h-3 flex items-center justify-end">
               {i % 2 === 1 && (
-                <span className="font-mono text-[7px] text-text-muted">{d}</span>
+                <span className="font-mono text-[12px] leading-none text-text-muted">{d}</span>
               )}
             </div>
           ))}
         </div>
 
         {/* Grid */}
-        <div className="flex gap-0.5 overflow-x-auto">
+        <div className="flex gap-0.5">
           {weeks.map((week, wi) => (
             <div key={wi} className="flex flex-col gap-0.5">
               {week.map((day) => (
@@ -113,11 +113,11 @@ export function BroadcastCalendar({ data }: Props) {
       {/* Tooltip */}
       {tooltip && (
         <div
-          className="fixed z-50 pointer-events-none bg-surface border border-border rounded px-2 py-1 font-mono text-[12px] text-text-primary shadow-lg"
+          className="pointer-events-none fixed z-50 rounded-md bg-press-ink px-3 py-1 text-base text-white"
           style={{ left: tooltip.x, top: tooltip.y - 36 }}
         >
           {tooltip.count === 0 ? "No streams" : `${tooltip.count} stream${tooltip.count > 1 ? "s" : ""}`}
-          <span className="text-text-muted ml-1">— {tooltip.date}</span>
+          <span className="ml-2">{tooltip.date}</span>
         </div>
       )}
 

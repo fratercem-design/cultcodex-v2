@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CardFan } from "@/components/ui/card-fan";
 import { prisma } from "@/lib/db";
 import { NOT_REMOVED_LORE } from "@/lib/lore/removed-lore";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const revalidate = 600;
 
@@ -38,30 +38,24 @@ export default async function BestiaryPage() {
 
   return (
     <div className="min-h-screen bg-void">
-      <section className="border-b border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void py-12 px-4">
-        <div className="mx-auto max-w-4xl text-center space-y-3">
-          <CardFan slugs={["stream-pierana", "stream-thing", "stream-vampire"]} eager className="justify-center pb-2" />
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-            {"/// field_guide · handle_with_ritual_gloves"}
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-text-primary">
-            The Bestiary
-          </h1>
-          <p className="text-sm text-text-muted max-w-lg mx-auto leading-relaxed">
+      <PageHero
+        tone="myth"
+        title="The Bestiary"
+        cards={["stream-pierana", "stream-thing", "stream-vampire"]}
+        subtitle={
+          <>
             A field guide to the creatures, characters, and cosmic entities the
             Cult of Psyche has summoned into being — some invited, most not.
             Approach each entry with the respect owed to a thing that may be
-            listening.
-          </p>
-          <p className="font-mono text-[12px] text-text-muted">
-            {beasts.length} entit{beasts.length === 1 ? "y" : "ies"} catalogued
-          </p>
-        </div>
-      </section>
+            listening.{" "}
+            <span className="mt-2 block text-lg">{beasts.length} entit{beasts.length === 1 ? "y" : "ies"} catalogued</span>
+          </>
+        }
+      />
 
-      <div className="mx-auto max-w-4xl px-4 py-10">
+      <div className="mx-auto max-w-7xl px-5 py-10">
         {beasts.length === 0 ? (
-          <div className="rounded border border-border bg-surface px-6 py-16 text-center">
+          <div className="border-t-2 border-ink pt-4 pb-5">
             <p className="text-sm text-text-muted">The menagerie is, for the moment, empty. Or hiding.</p>
           </div>
         ) : (
@@ -70,17 +64,17 @@ export default async function BestiaryPage() {
               <Link
                 key={b.slug}
                 href={`/lore/${b.slug}`}
-                className="group flex flex-col rounded-lg border border-border bg-surface p-4 hover:border-accent-violet/40 hover:bg-accent-violet/5 transition-all"
+                className="border-t-2 border-ink pt-4 pb-5 group flex flex-col"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl text-accent-violet-text/70 group-hover:text-accent-violet-text transition-colors" aria-hidden>
+                  <span className="text-2xl text-accent-violet-text group-hover:text-accent-violet-text transition-colors" aria-hidden>
                     {glyphFor(b.title)}
                   </span>
-                  <span className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                  <span className="font-mono text-[12px] uppercase text-text-muted">
                     {b.category}
                   </span>
                 </div>
-                <h2 className="mt-2 font-display text-sm font-bold text-text-primary group-hover:text-accent-violet-text transition-colors">
+                <h2 className="mt-2 font-display text-[34px] font-bold transition-colors text-ink group-hover:text-evidence">
                   {b.title}
                 </h2>
                 {b.summary && (
@@ -93,8 +87,8 @@ export default async function BestiaryPage() {
           </div>
         )}
 
-        <div className="pt-8 text-center">
-          <Link href="/fun" className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors">
+        <div className="pt-8">
+          <Link href="/fun" className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4">
             ← The Fun Wing
           </Link>
         </div>

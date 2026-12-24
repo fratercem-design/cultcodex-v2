@@ -9,22 +9,15 @@ interface PremiumTierActionProps {
   role: string;
   priceMonthly: number;
   priceAnnual: number;
-  accent?: "gold" | "violet";
   verb: string;
 }
 
-export function PremiumTierAction({ tier, role, priceMonthly, priceAnnual, accent = "gold", verb }: PremiumTierActionProps) {
+export function PremiumTierAction({ tier, role, priceMonthly, priceAnnual, verb }: PremiumTierActionProps) {
   const { loading, activeTier, signedIn } = usePremiumStatus();
   const isCurrent = !loading && activeTier === tier;
 
   if (isCurrent) {
-    const accentText = accent === "violet" ? "text-accent-violet-text" : "text-accent-gold-text";
-    const accentBorder = accent === "violet" ? "border-accent-violet/25" : "border-accent-gold/25";
-    return (
-      <div className={`rounded-lg border ${accentBorder} bg-void/40 px-4 py-3 text-center font-mono text-xs font-bold ${accentText}`}>
-        ✦ Your current threshold ✦
-      </div>
-    );
+    return <p className="rounded-[10px] border-3 border-current px-5 py-3.5 text-lg font-bold">This is your membership.</p>;
   }
 
   return (
@@ -33,7 +26,6 @@ export function PremiumTierAction({ tier, role, priceMonthly, priceAnnual, accen
       role={role}
       priceMonthly={priceMonthly}
       priceAnnual={priceAnnual}
-      accent={accent}
       requireSignIn={!loading && !signedIn}
       verb={verb}
     />

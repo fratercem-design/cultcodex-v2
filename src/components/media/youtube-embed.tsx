@@ -23,12 +23,6 @@ interface YouTubeEmbedProps {
   videoId: string;
   title?: string;
   startSeconds?: number;
-  /**
-   * Bumped when the visitor asks to play from a timestamp (the transcript's
-   * timestamp buttons). That click is the same consent as pressing play, so
-   * the player loads and restarts at `startSeconds`.
-   */
-  playRequest?: number;
 }
 
 const UNAVAILABLE_ERRORS = new Set([100, 101, 150]);
@@ -54,13 +48,8 @@ function loadYouTubeApi(): Promise<void> {
   return apiReadyPromise;
 }
 
-export function YouTubeEmbed({ videoId, title, startSeconds, playRequest = 0 }: YouTubeEmbedProps) {
+export function YouTubeEmbed({ videoId, title, startSeconds }: YouTubeEmbedProps) {
   const [consented, setConsented] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (playRequest > 0) setConsented(true);
-  }, [playRequest]);
   const [unavailable, setUnavailable] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -98,7 +87,7 @@ export function YouTubeEmbed({ videoId, title, startSeconds, playRequest = 0 }: 
       cancelled = true;
       player?.destroy();
     };
-  }, [consented, startSeconds, videoId, playRequest]);
+  }, [consented, startSeconds, videoId]);
 
   return (
     <div className="relative w-full overflow-hidden rounded-lg border border-accent-gold/20 bg-void aspect-video">

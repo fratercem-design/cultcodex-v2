@@ -2,10 +2,10 @@ import { trustedSummary } from "@/lib/format/speculative-summary";
 import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/db";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
 import { formatDate } from "@/lib/format/date";
 import { QuoteShareButton } from "@/components/quotes/share-button";
 import type { Metadata } from "next";
+import { PageHero } from "@/components/ui/page-hero";
 
 // ISR, not force-dynamic: the same for every visitor. 60s because the root
 // layout's revalidate = 60 caps every page anyway.
@@ -38,23 +38,14 @@ export default async function ThisWeekPage() {
 
   if (!digest) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center space-y-6">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-          {"/// this_week"}
-        </p>
-        <h1 className="font-display text-3xl font-bold text-text-primary">
-          This Week in the Archive
-        </h1>
-        <p className="font-mono text-xs text-text-muted">
-          The first digest is being assembled. Check back soon.
-        </p>
-        <Link
-          href="/episodes"
-          className="inline-block font-mono text-xs uppercase tracking-widest text-accent-gold-text hover:opacity-80 transition-opacity"
-        >
-          Browse the full archive →
-        </Link>
-      </div>
+      <>
+        <PageHero tone="archive" title="This week in the archive" subtitle="The first digest is not ready yet." />
+        <div className="mx-auto max-w-7xl px-5 py-10">
+          <Link href="/episodes" className="press-btn bg-press-ink text-white hover:bg-press-blue">
+            Browse all episodes
+          </Link>
+        </div>
+      </>
     );
   }
 
@@ -112,39 +103,35 @@ export default async function ThisWeekPage() {
     .filter(Boolean) as typeof people;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 space-y-14">
+    <div className="mx-auto max-w-7xl px-5 py-12 space-y-14 *:max-w-3xl">
       {/* Header */}
-      <section className="space-y-3 text-center">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
+      <section className="space-y-3">
+        <p className="font-mono text-[12px] uppercase text-accent-gold-text">
           ✦ &nbsp; Week of {formatDate(digest.weekOf)} &nbsp; ✦
         </p>
-        <h1 className="font-display text-3xl font-bold text-text-primary">
+        <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)]">
           {digest.title}
         </h1>
         {digest.blurb && (
-          <p className="font-mono text-xs text-text-muted max-w-xl mx-auto leading-relaxed">
+          <p className="font-mono text-xs text-text-muted max-w-xl leading-relaxed">
             {digest.blurb}
           </p>
         )}
       </section>
 
-      <MysticalDivider />
 
       {/* Quotes */}
       {orderedQuotes.length > 0 && (
         <section className="space-y-5">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// moments_from_the_archive"}
-          </p>
-
-          {orderedQuotes.map((q) => {
+          <p className="text-xl font-bold text-ink">Moments from the archive</p>
+{orderedQuotes.map((q) => {
             const epLabel = q.episode?.episodeNumber
               ? `EP.${String(q.episode.episodeNumber).padStart(3, "0")}`
               : null;
             return (
               <div
                 key={q.id}
-                className="rounded-xl border border-border bg-surface p-6 space-y-4"
+                className="border-t-2 border-ink pt-4 pb-5 space-y-4"
               >
                 <blockquote className="font-serif text-base leading-relaxed text-text-primary">
                   &ldquo;{q.text}&rdquo;
@@ -154,7 +141,7 @@ export default async function ThisWeekPage() {
                     {q.speaker && (
                       <Link
                         href={`/people/${q.speaker.slug}`}
-                        className="font-display text-sm font-bold text-accent-gold-text hover:text-accent-gold-text/80 transition-colors"
+                        className="font-display text-xl font-bold text-accent-gold-text hover:text-accent-gold-text/80 transition-colors underline underline-offset-4"
                       >
                         {q.speaker.displayName}
                       </Link>
@@ -186,15 +173,13 @@ export default async function ThisWeekPage() {
       {/* Episodes */}
       {orderedEpisodes.length > 0 && (
         <section className="space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/60">
-            {"/// transmissions_this_week"}
-          </p>
+          <p className="text-xl font-bold text-ink">Transmissions this week</p>
           <div className="space-y-3">
             {orderedEpisodes.map((ep) => (
               <Link
                 key={ep.id}
                 href={`/episodes/${ep.slug}`}
-                className="group flex items-start gap-4 rounded-lg border border-border bg-surface p-4 transition-all hover:border-accent-cyan/30 hover:bg-elevated"
+                className="border-t-2 border-ink pt-4 pb-5 group flex items-start gap-4"
               >
                 {ep.thumbnailUrl ? (
                   <Image
@@ -221,7 +206,7 @@ export default async function ThisWeekPage() {
                       </time>
                     )}
                   </div>
-                  <h3 className="font-sans text-sm font-medium text-text-primary group-hover:text-accent-cyan transition-colors">
+                  <h3 className="font-sans text-xl font-medium transition-colors group-hover:text-evidence">
                     {ep.title}
                   </h3>
                   {trustedSummary(ep.summaryShort) && (
@@ -237,15 +222,13 @@ export default async function ThisWeekPage() {
       {/* People */}
       {orderedPeople.length > 0 && (
         <section className="space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-            {"/// voices_in_focus"}
-          </p>
+          <p className="text-xl font-bold text-ink">Voices in focus</p>
           <div className="grid gap-3 sm:grid-cols-3">
             {orderedPeople.map((person) => (
               <Link
                 key={person.id}
                 href={`/people/${person.slug}`}
-                className="group flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 transition-all hover:border-accent-violet/30 hover:bg-elevated"
+                className="border-t-2 border-ink pt-4 pb-5 group flex flex-col gap-3"
               >
                 {person.avatarUrl ? (
                   <img
@@ -257,7 +240,7 @@ export default async function ThisWeekPage() {
                   <div className="h-12 w-12 rounded-full bg-accent-violet/10 border border-accent-violet/20" />
                 )}
                 <div>
-                  <p className="font-display text-sm font-bold text-text-primary group-hover:text-accent-violet-text transition-colors">
+                  <p className="font-display text-xl font-bold text-text-primary group-hover:text-accent-violet-text transition-colors">
                     {person.displayName}
                   </p>
                   {person.shortBio && (
@@ -272,19 +255,18 @@ export default async function ThisWeekPage() {
         </section>
       )}
 
-      <MysticalDivider />
 
       {/* Share CTA */}
-      <section className="text-center space-y-3">
+      <section className="space-y-3">
         <p className="font-mono text-xs text-text-muted">
           Share this week&apos;s archive with someone who should know it exists.
         </p>
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-wrap gap-3">
           <a
             href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`This week in the Cult of Psyche archive:\n`)}&url=${encodeURIComponent(`${process.env.NEXT_PUBLIC_SITE_URL ?? "https://cultcodex.me"}/this-week`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded border border-border px-4 py-2 font-mono text-[12px] text-text-muted hover:border-border-strong hover:text-text-primary transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.259 5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -293,9 +275,9 @@ export default async function ThisWeekPage() {
           </a>
           <Link
             href="/episodes"
-            className="inline-flex items-center gap-2 rounded border border-accent-gold/30 px-4 py-2 font-mono text-[12px] text-accent-gold-text hover:bg-accent-gold/5 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            Full archive →
+            Full archive
           </Link>
         </div>
       </section>

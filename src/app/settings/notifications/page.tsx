@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { NotificationToggle } from "./notification-toggle";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata = {
   title: "Notification Preferences — CultCodex",
@@ -25,12 +25,11 @@ export default async function NotificationsPage() {
   return (
     <div>
       <PageHero
-        title="NOTIFICATIONS"
+        cards={SECTION_CARDS.sanctum}
+        title="Notifications"
         subtitle="Manage your notification preferences"
-        backgroundImage={SECTION_HEADERS.sanctum}
-      label="notifications"
       />
-      <div className="mx-auto max-w-2xl px-4 py-8 space-y-6">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-6 *:max-w-2xl">
         <SectionCard title="Email Notifications">
           <div className="space-y-4 py-2">
             <NotificationToggle
@@ -59,7 +58,7 @@ export default async function NotificationsPage() {
           </div>
         </SectionCard>
 
-        <p className="font-mono text-[12px] text-text-muted text-center">
+        <p className="font-mono text-[12px] text-text-muted">
           Changes are saved automatically
         </p>
       </div>

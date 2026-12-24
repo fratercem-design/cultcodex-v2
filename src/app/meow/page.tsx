@@ -95,7 +95,7 @@ export default function MeowPage() {
 
       {/* Random cat quote */}
       <div className="mt-12 max-w-md text-center">
-        <p className="font-serif text-sm italic leading-relaxed text-accent-gold-text/80">
+        <p className="font-serif text-sm italic leading-relaxed text-accent-gold-text">
           {quote}
         </p>
         <p className="mt-2 font-mono text-[12px] tracking-wider text-text-muted">

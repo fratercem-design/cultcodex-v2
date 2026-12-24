@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
-import { SECTION_HEADERS } from "@/lib/section-headers";
+import { SECTION_CARDS } from "@/lib/card-art";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://cultcodex.me";
 
@@ -47,15 +47,13 @@ export default async function OracleSharePage({ searchParams }: PageProps) {
 
   return (
     <>
-      <PageHero
-        title="THE ORACLE"
+      <PageHero cards={SECTION_CARDS.oracle} tone="myth"
+        title="The Oracle"
         subtitle="A transmission from the archive"
-        backgroundImage={SECTION_HEADERS.oracle}
-        label="oracle"
       />
-      <div className="mx-auto max-w-2xl px-4 py-12 space-y-6">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-6 *:max-w-2xl">
         {question && (
-          <div className="font-mono text-xs text-text-muted uppercase tracking-[0.12em]">
+          <div className="font-mono text-xs text-text-muted uppercase">
             Question asked:
           </div>
         )}
@@ -66,7 +64,7 @@ export default async function OracleSharePage({ searchParams }: PageProps) {
         )}
 
         <div
-          className="relative rounded-xl border border-accent-violet/20 bg-surface/80 p-6 sm:p-8"
+          className="rounded-[20px] bg-press-pale p-6 sm:p-8 relative"
           style={{
             background:
               "linear-gradient(135deg, rgba(110,75,174,0.06) 0%, transparent 50%)",
@@ -74,7 +72,7 @@ export default async function OracleSharePage({ searchParams }: PageProps) {
         >
           <div className="flex items-center gap-3 mb-4">
             <span className="text-2xl text-accent-violet-text" aria-hidden="true">◉</span>
-            <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
+            <span className="font-mono text-[12px] uppercase text-accent-violet-text">
               The Oracle Responds
             </span>
           </div>
@@ -86,13 +84,13 @@ export default async function OracleSharePage({ searchParams }: PageProps) {
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <Link
             href="/oracle"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-accent-violet/50 bg-accent-violet/10 px-6 py-3 font-mono text-sm font-bold text-accent-violet-text transition-all hover:border-accent-violet/70 hover:bg-accent-violet/15"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            Ask the Oracle →
+            Ask the Oracle
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-6 py-3 font-mono text-sm text-text-muted transition-all hover:border-accent-violet/30 hover:text-accent-violet-text"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
             Enter the Codex
           </Link>

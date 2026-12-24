@@ -4,7 +4,6 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
 import {
   getPersonalizedGuide,
   ORACLE_PROMPTS,
@@ -92,9 +91,9 @@ export default async function ResultsPage({ searchParams }: Props) {
       <section key="episodes" className="space-y-4">
         <div className="space-y-1">
           <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${accent.text}/60`}>
-            {"/// transmissions"}
+            {"Transmissions"}
           </p>
-          <h2 className={`font-display text-lg font-bold ${accent.text}`}>
+          <h2 className="font-display text-[34px] font-bold text-ink">
             Episodes to start with
           </h2>
           <p className="font-mono text-[12px] text-text-muted">
@@ -107,11 +106,11 @@ export default async function ResultsPage({ searchParams }: Props) {
         </div>
 
         {episodes.length === 0 ? (
-          <div className="rounded-lg border border-border bg-surface p-6 text-center">
+          <div className="border-t-2 border-ink pt-4 pb-5">
             <p className="font-mono text-xs text-text-muted">
               No direct matches found.{" "}
               <Link href="/search" className={`${accent.text} underline`}>
-                Search the full archive →
+                Search the full archive
               </Link>
             </p>
           </div>
@@ -168,7 +167,7 @@ export default async function ResultsPage({ searchParams }: Props) {
         <div className="pt-1">
           <Link
             href={`/episodes`}
-            className={`font-mono text-[12px] uppercase tracking-widest ${accent.text} hover:opacity-80 transition-opacity inline-flex items-center gap-1.5`}
+            className={`font-mono text-[12px] uppercase ${accent.text} hover:opacity-80 transition-opacity inline-flex items-center gap-1.5`}
           >
             Full archive → <span aria-hidden>({fmtEpisodeCount(counts?.episodes ?? 0)} episodes)</span>
           </Link>
@@ -180,9 +179,9 @@ export default async function ResultsPage({ searchParams }: Props) {
       <section key="people" className="space-y-4">
         <div className="space-y-1">
           <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${accent.text}/60`}>
-            {"/// voices"}
+            {"Voices"}
           </p>
-          <h2 className={`font-display text-lg font-bold ${accent.text}`}>
+          <h2 className="font-display text-[34px] font-bold text-ink">
             People in this territory
           </h2>
           <p className="font-mono text-[12px] text-text-muted">
@@ -191,11 +190,11 @@ export default async function ResultsPage({ searchParams }: Props) {
         </div>
 
         {people.length === 0 ? (
-          <div className="rounded-lg border border-border bg-surface p-6 text-center">
+          <div className="border-t-2 border-ink pt-4 pb-5">
             <p className="font-mono text-xs text-text-muted">
               No profiles match directly.{" "}
               <Link href="/people" className={`${accent.text} underline`}>
-                Browse all voices →
+                Browse all voices
               </Link>
             </p>
           </div>
@@ -205,7 +204,7 @@ export default async function ResultsPage({ searchParams }: Props) {
               <Link
                 key={person.id}
                 href={`/people/${person.slug}`}
-                className="group flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 transition-all hover:border-border-strong hover:bg-elevated"
+                className="border-t-2 border-ink pt-4 pb-5 group flex flex-col gap-3"
               >
                 {person.avatarUrl ? (
                   <img
@@ -234,9 +233,9 @@ export default async function ResultsPage({ searchParams }: Props) {
         <div className="pt-1">
           <Link
             href="/people"
-            className={`font-mono text-[12px] uppercase tracking-widest ${accent.text} hover:opacity-80 transition-opacity`}
+            className={`font-mono text-[12px] uppercase ${accent.text} hover:opacity-80 transition-opacity`}
           >
-            All voices in the archive →
+            All voices in the archive
           </Link>
         </div>
       </section>
@@ -246,9 +245,9 @@ export default async function ResultsPage({ searchParams }: Props) {
       <section key="oracle" className="space-y-4">
         <div className="space-y-1">
           <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${accent.text}/60`}>
-            {"/// oracle prompts"}
+            {"Oracle prompts"}
           </p>
-          <h2 className={`font-display text-lg font-bold ${accent.text}`}>
+          <h2 className="font-display text-[34px] font-bold text-ink">
             Ask the Oracle
           </h2>
           <p className="font-mono text-[12px] text-text-muted">
@@ -262,11 +261,11 @@ export default async function ResultsPage({ searchParams }: Props) {
             <Link
               key={prompt}
               href={`/oracle?q=${encodeURIComponent(prompt)}`}
-              className={`group flex items-start gap-4 rounded-xl border ${accent.border} ${accent.bg} p-5 transition-all hover:opacity-90`}
+              className="border-t-2 border-ink pt-4 pb-5 group flex items-start gap-4 hover:opacity-90"
             >
               <span className={`font-mono text-lg mt-0.5 shrink-0 ${accent.text}`}>◇</span>
               <div className="min-w-0">
-                <p className={`font-display text-sm font-bold ${accent.text} leading-snug`}>
+                <p className={`font-display text-xl font-bold ${accent.text} leading-snug`}>
                   &ldquo;{prompt}&rdquo;
                 </p>
                 <p className="mt-1.5 font-mono text-[12px] text-text-muted">
@@ -280,15 +279,15 @@ export default async function ResultsPage({ searchParams }: Props) {
         <div className="pt-1 flex flex-wrap gap-3">
           <Link
             href="/oracle"
-            className={`font-mono text-[12px] uppercase tracking-widest ${accent.text} hover:opacity-80 transition-opacity`}
+            className={`font-mono text-[12px] uppercase ${accent.text} hover:opacity-80 transition-opacity`}
           >
-            Open the Oracle →
+            Open the Oracle
           </Link>
           <Link
             href="/premium"
-            className="font-mono text-[12px] uppercase tracking-widest text-accent-gold-text hover:opacity-80 transition-opacity"
+            className="font-mono text-[12px] text-accent-gold-text hover:opacity-80 transition-opacity underline underline-offset-4"
           >
-            Get Initiate+ →
+            Get Initiate+
           </Link>
         </div>
       </section>
@@ -296,71 +295,64 @@ export default async function ResultsPage({ searchParams }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 space-y-12">
+    <div className="mx-auto max-w-7xl px-5 py-12 space-y-12 *:max-w-3xl">
       {/* Header */}
       <section className="space-y-4">
         <div className="space-y-1">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// your_path"}
-          </p>
-          <h1 className="font-display text-3xl font-bold text-text-primary">
+          <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">
             Your Entry Point
           </h1>
         </div>
 
-        <div className={`rounded-xl border ${accent.border} ${accent.bg} p-5 flex flex-wrap gap-4`}>
+        <div className="border-t-2 border-ink pt-4 pb-5 flex flex-wrap gap-4">
           <div className="space-y-0.5">
-            <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">Territory</p>
-            <p className={`font-display text-sm font-bold ${accent.text}`}>{interestLabel}</p>
+            <p className="font-mono text-[12px] uppercase text-text-muted">Territory</p>
+            <p className={`font-display text-xl font-bold ${accent.text}`}>{interestLabel}</p>
           </div>
           <div className="w-px bg-border self-stretch hidden sm:block" />
           <div className="space-y-0.5">
-            <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">Your position</p>
-            <p className="font-display text-sm font-bold text-text-primary">{depthLabel}</p>
+            <p className="font-mono text-[12px] uppercase text-text-muted">Your position</p>
+            <p className="font-display text-xl font-bold text-text-primary">{depthLabel}</p>
           </div>
           <div className="ml-auto self-center">
             <Link
               href="/start-here/quiz"
-              className="font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-text-primary transition-colors"
+              className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors underline underline-offset-4"
             >
-              Retake quiz →
+              Retake quiz
             </Link>
           </div>
         </div>
       </section>
 
-      <MysticalDivider />
 
       {/* Sections in intent-driven order */}
       {sectionOrder.map((key) => (
         <div key={key}>{sections[key]}</div>
       ))}
 
-      <MysticalDivider />
 
       {/* Escape hatches */}
       <section className="space-y-4">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-          {"/// not what you were looking for?"}
-        </p>
-        <div className="flex flex-wrap gap-3">
+        <p className="text-xl font-bold text-ink">Not what you were looking for?</p>
+          <div className="flex flex-wrap gap-3">
           <Link
             href="/start-here/quiz"
-            className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-border text-text-muted hover:border-border-strong hover:text-text-primary transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
           >
-            Retake the quiz →
+            Retake the quiz
           </Link>
           <Link
             href="/search"
-            className={`font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border ${accent.border} ${accent.text} hover:opacity-80 transition-opacity`}
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
           >
-            Search the archive →
+            Search the archive
           </Link>
           <Link
             href="/episodes"
-            className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-border text-text-muted hover:border-border-strong hover:text-text-primary transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
           >
-            Full archive →
+            Full archive
           </Link>
         </div>
       </section>

@@ -103,7 +103,7 @@ export interface EpisodeCardGuest {
   personType: PersonType;
 }
 
-export type EpisodeCardWithGuests = EpisodeCardData & { guests: EpisodeCardGuest[] };
+export type EpisodeCardWithGuests = EpisodeCardData & { guests: EpisodeCardGuest[]; duration: string | null };
 
 // List views only need card fields — NOT the full relations. buildEpisodeInclude()
 // loads every transcript segment (~1.7k rows/episode), plus quotes, lore and
@@ -112,6 +112,7 @@ export type EpisodeCardWithGuests = EpisodeCardData & { guests: EpisodeCardGuest
 export const EPISODE_CARD_LIST_SELECT = {
   id: true,
   title: true,
+  duration: true,
   slug: true,
   episodeNumber: true,
   airDate: true,
@@ -158,6 +159,35 @@ function buildPersonWhere(personSlug?: string): Prisma.EpisodeWhereInput {
   };
 }
 
+/** Turn an untrusted `?day=2026-12-19` into a real calendar day, or undefined. */
+export function parseDay(raw?: unknown): string | undefined {
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return undefined;
+  const date = new Date(`${raw}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(raw) ? raw : undefined;
+}
+
+/** Episodes that aired on one UTC calendar day ("2026-12-19"). */
+function buildDayWhere(day?: string): Prisma.EpisodeWhereInput {
+  if (!day) return {};
+  return { AND: { airDate: { gte: new Date(`${day}T00:00:00Z`), lte: new Date(`${day}T23:59:59.999Z`) } } };
+}
+
+/** How many episodes aired on each day of a UTC month ("2026-12"), keyed by day of month. */
+export async function getEpisodeCountsByDay(month: string): Promise<Map<number, number>> {
+  const start = new Date(`${month}-01T00:00:00Z`);
+  const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
+  const rows = await prisma.episode.findMany({
+    where: { airDate: { gte: start, lt: end } },
+    select: { airDate: true },
+  });
+  const counts = new Map<number, number>();
+  for (const { airDate } of rows) {
+    const day = airDate!.getUTCDate();
+    counts.set(day, (counts.get(day) ?? 0) + 1);
+  }
+  return counts;
+}
+
 /** Card data from an EPISODE_CARD_LIST_SELECT row: counts and names instead of
  *  the full relations formatEpisodeForCard needs. */
 export function toEpisodeCard(
@@ -184,6 +214,7 @@ export function toEpisodeCard(
       .filter((g) => g.person.personType !== "host")
       .map((g) => g.person.displayName),
     topicNames: episode.topics.map((t) => t.topic.title),
+    duration: episode.duration,
     guests: episode.guests.map((g) => ({
       displayName: g.person.displayName,
       slug: g.person.slug,
@@ -208,6 +239,8 @@ export async function getEpisodeCards(options?: {
   hasTranscript?: boolean;
   /** Restrict to one content type (livestream, original, short, clip). */
   contentType?: ContentType;
+  /** Only episodes that aired on this UTC day, as "2026-12-19". */
+  day?: string;
 }): Promise<EpisodeCardWithGuests[]> {
   const {
     status,
@@ -220,6 +253,7 @@ export async function getEpisodeCards(options?: {
     topicSlug,
     hasTranscript,
     contentType,
+    day,
   } = options ?? {};
 
   const orderByClause =
@@ -234,6 +268,7 @@ export async function getEpisodeCards(options?: {
     ...buildEraWhere(eraId),
     ...buildPersonWhere(personSlug),
     ...buildTopicWhere(topicSlug),
+    ...buildDayWhere(day),
   };
 
   const rows = await prisma.episode.findMany({
@@ -310,6 +345,7 @@ export async function getEpisodeCount(
   topicSlug?: string,
   contentType?: ContentType,
   hasTranscript?: boolean,
+  day?: string,
 ) {
   const where: Prisma.EpisodeWhereInput = {
     ...(status ? { status } : {}),
@@ -318,6 +354,7 @@ export async function getEpisodeCount(
     ...buildEraWhere(eraId),
     ...buildPersonWhere(personSlug),
     ...buildTopicWhere(topicSlug),
+    ...buildDayWhere(day),
   };
   return prisma.episode.count({
     where: Object.keys(where).length > 0 ? where : undefined,

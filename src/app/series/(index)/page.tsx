@@ -1,11 +1,10 @@
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EntityGlanceBar } from "@/components/ui/entity-glance-bar";
 import { SeriesCard } from "@/components/archive/series-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getSeries } from "@/lib/queries/series";
 import { getSeriesAggregates } from "@/lib/queries/stats";
-import { IconSeries, IconTransmission } from "@/components/graphics/codex-icons";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 600;
 
@@ -22,23 +21,21 @@ export default async function SeriesPage() {
   ]);
 
   const glanceItems = [
-    { icon: <IconSeries size={14} />, label: `${aggregates.total} series` },
+    { label: `${aggregates.total} series` },
     ...(aggregates.totalEpisodes > 0
-      ? [{ icon: <IconTransmission size={14} />, label: `${aggregates.totalEpisodes} episodes across all series` }]
+      ? [{ label: `${aggregates.totalEpisodes} episodes across all series` }]
       : []),
   ];
 
   return (
     <>
-    <PageHero
-      title="SERIES"
+    <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
+      title="Series"
       subtitle={
         series.length > 0
           ? `${series.length} series in the archive`
           : "Series and collections"
       }
-      backgroundImage={SECTION_HEADERS.transmissions}
-      label="series"
     />
     <EntityGlanceBar items={glanceItems} />
     <div className="mx-auto max-w-7xl px-4 py-8">

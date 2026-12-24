@@ -30,11 +30,11 @@ export default async function SubscribedPage({
   const msg = MESSAGES[status ?? ""] ?? MESSAGES.invalid;
 
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
-      <h1 className="font-display text-2xl font-bold text-accent-gold">{msg.title}</h1>
+    <div className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-center justify-center px-5 *:max-w-2xl">
+      <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">{msg.title}</h1>
       <p className="mt-3 text-sm leading-relaxed text-text-muted">{msg.body}</p>
-      <Link href="/" className="mt-6 font-mono text-xs text-accent-gold-text hover:underline">
-        Back to the archive →
+      <Link href="/" className="mt-6 font-mono text-xs text-accent-gold-text underline underline-offset-4">
+        Back to the archive
       </Link>
     </div>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { RankBadge } from "@/components/rank/rank-badge";
 import { RankUpToast } from "@/components/rank/rank-up-toast";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,7 +9,6 @@ import { isSubscribed } from "@/lib/subscription";
 import { getUserRank } from "@/lib/rankings/get-user-rank";
 import { RANKS } from "@/lib/rankings/ranks";
 import { buildMetadata } from "@/lib/seo";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const dynamic = "force-dynamic";
 
@@ -31,22 +30,18 @@ export default async function RankPage() {
   return (
     <>
       {data && <RankUpToast currentRankId={data.progress.current.id} />}
-      <PageHero
-        title="THE RANKS"
+      <PageHero cards={SECTION_CARDS.trials} tone="play"
+        title="The ranks"
         subtitle="Initiate · Adept · Oracle · Archivist"
-        backgroundImage={SECTION_HEADERS.trials}
-        label="rank"
       />
 
-      <div className="mx-auto max-w-3xl px-4 py-12 space-y-14">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-14 *:max-w-3xl">
 
         {/* Current standing */}
         {data ? (
-          <section className="rounded-2xl border border-border bg-surface p-7 space-y-5 text-center">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-              {"/// your_standing"}
-            </p>
-            <div className="flex flex-col items-center gap-3">
+          <section className="border-t-2 border-ink pt-4 pb-5 space-y-5">
+            <p className="text-xl font-bold text-ink">Your standing</p>
+          <div className="flex flex-col items-center gap-3">
               <span
                 className="text-5xl"
                 style={{ color: data.progress.current.hex, textShadow: `0 0 24px ${data.progress.current.hex}66` }}
@@ -66,7 +61,7 @@ export default async function RankPage() {
             {/* Progress to next */}
             {data.progress.next ? (
               <div className="space-y-2 pt-2">
-                <div className="flex items-center justify-between font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                <div className="flex items-center justify-between font-mono text-[12px] uppercase text-text-muted">
                   <span>{data.progress.current.title}</span>
                   <span>{data.progress.toNext.toLocaleString("en-US")} pts to {data.progress.next.title}</span>
                 </div>
@@ -87,22 +82,19 @@ export default async function RankPage() {
             )}
           </section>
         ) : (
-          <section className="rounded-2xl border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-surface p-7 text-center space-y-4">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-              {"/// claim_your_rank"}
-            </p>
-            <h2 className="font-display text-xl font-bold text-text-primary">
+          <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-4">
+            <h2 className="font-display text-[34px] font-bold">
               Sign in to begin your ascent.
             </h2>
-            <p className="font-mono text-[12px] text-text-muted max-w-md mx-auto leading-relaxed">
+            <p className="font-mono text-[12px] text-text-muted max-w-md leading-relaxed">
               Every action in the archive — favoriting transmissions, saving signals, proposing
               investigations, going deep — raises your rank from Initiate to Archivist.
             </p>
             <Link
               href="/auth/signin"
-              className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-6 py-3 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25"
+              className="press-btn bg-press-ink text-white hover:bg-press-blue gap-2"
             >
-              Sign in →
+              Sign in
             </Link>
           </section>
         )}
@@ -110,10 +102,8 @@ export default async function RankPage() {
         {/* Score breakdown */}
         {data && (
           <section className="space-y-3">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/60">
-              {"/// how_your_score_is_built"}
-            </p>
-            <div className="rounded-xl border border-border bg-surface divide-y divide-border">
+            <p className="text-xl font-bold text-ink">How your score is built</p>
+          <div className="border-t-2 border-ink divide-y divide-border">
               {data.lines.filter((l) => l.count > 0).length === 0 ? (
                 <p className="p-5 font-mono text-xs text-text-muted italic">
                   No activity yet. Start exploring — every action counts.
@@ -135,41 +125,36 @@ export default async function RankPage() {
           </section>
         )}
 
-        <MysticalDivider />
 
         {/* The ladder */}
         <section className="space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70 text-center">
-            {"/// the_path"}
-          </p>
+          <h2 className="text-[40px]">The path</h2>
           <div className="space-y-3">
             {RANKS.map((r) => {
               const isCurrent = data?.progress.current.id === r.id;
               return (
                 <div
                   key={r.id}
-                  className={`flex items-start gap-4 rounded-xl border p-5 transition-all ${
-                    isCurrent ? "border-accent-gold/50 bg-accent-gold/5" : "border-border bg-surface"
-                  }`}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className={`flex items-start gap-5 border-t-2 border-ink py-5 ${isCurrent ? "bg-press-yellow px-5" : ""}`}
                 >
                   <span
-                    className="text-3xl shrink-0 w-10 text-center"
-                    style={{ color: r.hex, textShadow: `0 0 16px ${r.hex}55` }}
+                    className="text-3xl shrink-0 w-10"
                     aria-hidden="true"
                   >
                     {r.glyph}
                   </span>
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-display text-base font-bold text-text-primary">{r.title}</h3>
+                      <h3 className="font-display text-xl font-bold">{r.title}</h3>
                       {isCurrent && (
-                        <span className="font-mono text-[12px] uppercase tracking-widest text-accent-gold-text">
-                          ◂ you are here
+                        <span className="text-[17px] font-semibold">
+                          You are here
                         </span>
                       )}
                     </div>
                     <p className="font-mono text-[12px] text-text-muted leading-relaxed">{r.blurb}</p>
-                    <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                    <p className="font-mono text-[12px] uppercase text-text-muted">
                       {r.minScore === 0 ? "Starting rank" : `${r.minScore.toLocaleString("en-US")} codex score`}
                     </p>
                   </div>
@@ -180,25 +165,25 @@ export default async function RankPage() {
         </section>
 
         {/* Ways to climb */}
-        <section className="rounded-2xl border border-accent-violet/30 bg-gradient-to-b from-accent-violet/5 to-surface p-6 text-center space-y-4">
-          <h2 className="font-display text-lg font-bold text-text-primary">Climb faster.</h2>
-          <p className="font-mono text-[12px] text-text-muted max-w-md mx-auto leading-relaxed">
+        <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-4">
+          <h2 className="font-display text-[34px] font-bold">Climb faster.</h2>
+          <p className="font-mono text-[12px] text-text-muted max-w-md leading-relaxed">
             Contribution is worth the most. Propose a signal for investigation, save what resonates,
             and go deep into the archive.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/signals" className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-accent-violet/30 text-accent-violet-text hover:bg-accent-violet/5 transition-colors">
-              Propose a signal →
+          <div className="flex flex-wrap gap-3">
+            <Link href="/signals" className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale">
+              Propose a signal
             </Link>
-            <Link href="/explore" className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-accent-cyan/30 text-accent-cyan hover:bg-accent-cyan/5 transition-colors">
-              Explore the archive →
+            <Link href="/explore" className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale">
+              Explore the archive
             </Link>
-            <Link href="/leaderboard" className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-accent-gold/30 text-accent-gold-text hover:bg-accent-gold/5 transition-colors">
-              Leaderboard →
+            <Link href="/leaderboard" className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale">
+              Leaderboard
             </Link>
             {!isMember && (
-              <Link href="/premium" className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-accent-gold/30 text-accent-gold-text hover:bg-accent-gold/5 transition-colors">
-                Become Initiate+ →
+              <Link href="/premium" className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale">
+                Become Initiate+
               </Link>
             )}
           </div>

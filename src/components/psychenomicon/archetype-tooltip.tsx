@@ -34,23 +34,23 @@ export function ArchetypeTooltip({ entity, children }: TooltipProps) {
       <span
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
-        className="cursor-help border-b border-dashed border-accent-violet/40 text-accent-violet-text/90 hover:text-accent-violet-text transition-colors"
+        className="cursor-help border-b border-dashed border-accent-violet/40 text-accent-violet-text hover:text-accent-violet-text transition-colors"
       >
         {children}
       </span>
 
       {open && (
         <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 pointer-events-none">
-          <span className="block w-56 rounded-lg border border-accent-violet/30 bg-void/98 backdrop-blur-sm p-3 shadow-2xl shadow-accent-violet/10 space-y-2">
-            <span className="block font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">{"/// entity"}</span>
-            <span className="block font-mono text-xs font-bold text-text-primary">{entity.name}</span>
+          <span className="rounded-[20px] bg-press-pale p-6 sm:p-8 block w-56 space-y-2">
+            <span className="text-xl font-bold text-ink">Entity</span>
+          <span className="block font-mono text-xs font-bold text-text-primary">{entity.name}</span>
             {entity.primaryArchetype && (
               <span className="block font-mono text-[12px] text-accent-violet-text">{entity.primaryArchetype}</span>
             )}
             {entity.behaviorPatterns && entity.behaviorPatterns.length > 0 && (
               <span className="block flex flex-wrap gap-1 mt-1">
                 {entity.behaviorPatterns.slice(0, 3).map((p) => (
-                  <span key={p} className="inline-block rounded border border-border px-1.5 py-0.5 font-mono text-[12px] text-text-muted">
+                  <span key={p} className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase">
                     {p}
                   </span>
                 ))}
@@ -58,13 +58,13 @@ export function ArchetypeTooltip({ entity, children }: TooltipProps) {
             )}
             <Link
               href={`/psychenomicon/entities/${entity.slug}`}
-              className="pointer-events-auto block font-mono text-[12px] text-accent-violet-text/70 hover:text-accent-violet-text transition-colors mt-1"
+              className="pointer-events-auto block font-mono text-[12px] text-accent-violet-text hover:text-accent-violet-text transition-colors mt-1"
             >
-              View full profile →
+              View full profile
             </Link>
           </span>
           {/* Arrow */}
-          <span className="block w-2 h-2 mx-auto -mt-1 rotate-45 border-b border-r border-accent-violet/30 bg-void" />
+          <span className="block w-2 h-2 -mt-1 rotate-45 border-b border-r border-accent-violet/30 bg-void" />
         </span>
       )}
     </span>

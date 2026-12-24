@@ -7,10 +7,10 @@ import { fixThumbnailUrl } from "@/lib/format/thumbnail";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate } from "@/lib/format/date";
 import Link from "next/link";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata = {
   title: "My Favorites — CultCodex",
@@ -45,22 +45,21 @@ export default async function FavoritesPage() {
   return (
     <div>
       <PageHero
-        title="MY FAVORITES"
+        cards={SECTION_CARDS.sanctum}
+        title="My favorites"
         subtitle={`${publishedFavorites.length} saved episode${publishedFavorites.length !== 1 ? "s" : ""}`}
-        backgroundImage={SECTION_HEADERS.sanctum}
-      label="saved"
       />
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-5 py-8">
         {publishedFavorites.length === 0 ? (
           <>
             <EmptyState
               message="No favorites yet"
               suggestion="Browse episodes and tap ♥ to start collecting your favorites"
             />
-            <div className="mt-4 text-center">
+            <div className="mt-4">
               <Link
                 href="/episodes"
-                className="font-mono text-sm text-accent-gold-text hover:underline"
+                className="font-mono text-sm text-accent-gold-text underline underline-offset-4"
               >
                 Browse Episodes
               </Link>
@@ -72,7 +71,7 @@ export default async function FavoritesPage() {
               <Link
                 key={fav.id}
                 href={`/episodes/${fav.episode.slug}`}
-                className="group rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-gold/30 hover:bg-elevated"
+                className="border-t-2 border-ink pt-4 pb-5 group"
               >
                 {fav.episode.thumbnailUrl && (
                   <div className="relative mb-3 aspect-video w-full overflow-hidden rounded-md">
@@ -98,7 +97,7 @@ export default async function FavoritesPage() {
                     </span>
                   )}
                 </div>
-                <h3 className="font-mono text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors line-clamp-2">
+                <h3 className="font-mono text-xl font-medium transition-colors line-clamp-2 text-ink group-hover:text-evidence">
                   {fav.episode.title}
                 </h3>
                 {trustedSummary(fav.episode.summaryShort) && (

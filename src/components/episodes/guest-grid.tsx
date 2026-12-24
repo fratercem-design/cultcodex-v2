@@ -58,7 +58,7 @@ export function GuestGrid({ guests, archetypes, bare = false }: GuestGridProps) 
                   className="rounded-full border-2 border-transparent transition-colors group-hover:border-accent-gold"
                 />
               )}
-              <span className="w-full truncate text-center font-mono text-[12px] text-text-muted transition-colors group-hover:text-accent-gold-text">
+              <span className="w-full truncate font-mono text-[12px] text-text-muted transition-colors group-hover:text-accent-gold-text">
                 {guest.displayName}
               </span>
             </Link>
@@ -81,7 +81,7 @@ export function GuestGrid({ guests, archetypes, bare = false }: GuestGridProps) 
   if (bare) return grid;
 
   return (
-    <SectionCard title={`Guests (${guests.length})`} accent="gold">
+    <SectionCard title={`Guests (${guests.length})`}>
       {grid}
     </SectionCard>
   );

@@ -81,7 +81,7 @@ export function QuizClient() {
   if (phase === "result" && result) {
     return (
       <div
-        className="mx-auto max-w-2xl px-4 py-8"
+        className="mx-auto max-w-7xl px-5 py-8 *:max-w-2xl"
         style={{
           animation: "fadeSlideIn 0.5s ease forwards",
         }}
@@ -98,7 +98,7 @@ export function QuizClient() {
         `}</style>
 
         {/* Result hero */}
-        <div className="rounded-xl border border-border bg-surface p-8 space-y-6 text-center">
+        <div className="border-t-2 border-ink pt-4 pb-5 space-y-6">
           {/* Glyph */}
           <div
             className="text-8xl font-mono mx-auto leading-none"
@@ -114,11 +114,8 @@ export function QuizClient() {
 
           {/* Label + name */}
           <div className="space-y-1">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-              {"/// you_are"}
-            </p>
             <h2
-              className="font-display text-3xl sm:text-4xl font-bold"
+              className="font-display text-[34px] font-bold"
               style={{ color: result.hex }}
             >
               {result.name}
@@ -128,27 +125,21 @@ export function QuizClient() {
         </div>
 
         {/* Description */}
-        <div className="mt-6 rounded-xl border border-border bg-surface p-6 space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// your_nature"}
-          </p>
+        <div className="border-t-2 border-ink pt-4 pb-5 mt-6 space-y-4">
+          <p className="text-xl font-bold text-ink">Your nature</p>
           <p className="text-sm text-text-muted leading-relaxed">{result.description}</p>
         </div>
 
         {/* Shadow */}
-        <div className="mt-4 rounded-xl border border-red-500/20 bg-red-500/5 p-5 space-y-2">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-red-400/60">
-            {"/// the_shadow"}
-          </p>
-          <p className="text-sm text-text-muted/80 leading-relaxed italic">{result.shadow}</p>
+        <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 mt-4 space-y-2">
+          <p className="text-xl font-bold text-ink">The shadow</p>
+          <p className="text-sm text-text-muted leading-relaxed italic">{result.shadow}</p>
         </div>
 
         {/* Gifts */}
-        <div className="mt-6 rounded-xl border border-border bg-surface p-6 space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// your_gifts"}
-          </p>
-          <ul className="space-y-2">
+        <div className="border-t-2 border-ink pt-4 pb-5 mt-6 space-y-3">
+          <p className="text-xl font-bold text-ink">Your gifts</p>
+<ul className="space-y-2">
             {result.gifts.map((gift, i) => (
               <li key={i} className="flex items-start gap-3">
                 <span
@@ -165,15 +156,13 @@ export function QuizClient() {
 
         {/* Related symbols */}
         <div className="mt-6 space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// related_symbols"}
-          </p>
+          <p className="text-xl font-bold text-ink">Related symbols</p>
           <div className="flex flex-wrap gap-2">
             {result.relatedSymbols.map((slug) => (
               <Link
                 key={slug}
                 href={`/symbols/${slug}`}
-                className="inline-flex items-center gap-1.5 rounded border border-accent-gold/30 bg-accent-gold/10 hover:bg-accent-gold/20 px-3 py-1.5 font-mono text-xs text-accent-gold-text transition-colors"
+                className="press-btn press-btn-sm bg-press-ink text-white hover:bg-press-blue gap-1.5"
               >
                 ✦ {slug.replace(/-/g, " ")}
               </Link>
@@ -185,7 +174,7 @@ export function QuizClient() {
         <div className="mt-8 space-y-4">
           <Link
             href={result.ctaHref}
-            className="block w-full text-center rounded-lg border px-6 py-3.5 font-mono text-sm font-bold transition-colors"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale w-full"
             style={{
               borderColor: `${result.hex}66`,
               backgroundColor: `${result.hex}1a`,
@@ -204,13 +193,13 @@ export function QuizClient() {
           <div className="flex items-center gap-3">
             <button
               onClick={handleCopy}
-              className="flex-1 rounded-lg border border-border bg-surface hover:border-accent-gold/30 hover:text-accent-gold-text px-5 py-2.5 font-mono text-xs text-text-muted transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
             >
               {copied ? "✓ Copied to clipboard!" : "Copy result"}
             </button>
             <button
               onClick={handleRetake}
-              className="rounded-lg border border-border bg-surface hover:border-border/80 px-5 py-2.5 font-mono text-xs text-text-muted hover:text-text-primary transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
             >
               Retake quiz
             </button>
@@ -222,7 +211,7 @@ export function QuizClient() {
 
   return (
     <div
-      className="mx-auto max-w-2xl px-4 py-8"
+      className="mx-auto max-w-7xl px-5 py-8 *:max-w-2xl"
       style={{
         animation: "fadeSlideIn 0.4s ease forwards",
       }}
@@ -241,7 +230,7 @@ export function QuizClient() {
       {/* Progress */}
       <div className="mb-8 space-y-2">
         <div className="flex items-center justify-between font-mono text-[12px] text-text-muted">
-          <span>{"/// question_"}{String(currentQ + 1).padStart(2, "0")}</span>
+          <span>{"Question"}{String(currentQ + 1).padStart(2, "0")}</span>
           <span>{currentQ + 1} / {QUESTIONS.length}</span>
         </div>
         <div className="h-1 bg-border rounded-full overflow-hidden">
@@ -260,7 +249,7 @@ export function QuizClient() {
           animation: "fadeSlideIn 0.35s ease forwards",
         }}
       >
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary leading-snug">
+        <h2 className="font-display text-[34px] font-bold leading-snug">
           {question.question}
         </h2>
       </div>
@@ -272,12 +261,12 @@ export function QuizClient() {
             key={i}
             onClick={() => handleAnswer(option.scores)}
             disabled={animating}
-            className="w-full text-left rounded-xl border border-border bg-surface hover:border-accent-gold/50 hover:bg-accent-gold/5 disabled:opacity-50 disabled:cursor-not-allowed px-5 py-4 font-mono text-sm text-text-muted hover:text-text-primary transition-all duration-150"
+            className="border-t-2 border-ink pt-4 pb-5 w-full text-left disabled:opacity-50 disabled:cursor-not-allowed font-mono text-sm text-text-muted hover:text-text-primary duration-150"
             style={{
               animation: `optionIn 0.3s ease ${i * 60}ms both`,
             }}
           >
-            <span className="text-accent-gold-text/80 mr-3 text-[12px] uppercase tracking-widest">
+            <span className="text-accent-gold-text mr-3 text-[12px] uppercase">
               {["A", "B", "C", "D"][i]}
             </span>
             {option.text}

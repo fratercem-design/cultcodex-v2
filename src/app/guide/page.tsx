@@ -1,7 +1,7 @@
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata = buildMetadata({
   title: "The Cult Master's Guide",
@@ -214,13 +214,12 @@ export default function GuidePage() {
   return (
     <>
       <PageHero
-        title="THE CULT MASTER'S GUIDE"
+        cards={SECTION_CARDS.lore}
+        title="The cult master's guide"
         subtitle="A safe, intelligent, and transformative community"
-        backgroundImage={SECTION_HEADERS.lore}
-        label="doctrine"
       />
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
-        <SectionCard title="The Philosophy of the Cult" accent="gold" ornament>
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
+        <SectionCard title="The Philosophy of the Cult">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>
               The Cult of Psyche is not a religion. It is not a political movement. It is not
@@ -241,7 +240,7 @@ export default function GuidePage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="The Prime Directive" accent="cyan">
+        <SectionCard title="The Prime Directive">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>
               Every decision made by the Cult Master, moderators, and community should be
@@ -258,12 +257,12 @@ export default function GuidePage() {
         </SectionCard>
 
         {RULES.map((rule) => (
-          <SectionCard key={rule.title} title={rule.title} accent="gold">
+          <SectionCard key={rule.title} title={rule.title}>
             <div className="space-y-3 text-sm text-text-primary leading-relaxed">{rule.body}</div>
           </SectionCard>
         ))}
 
-        <SectionCard title="Moderation Philosophy" accent="violet">
+        <SectionCard title="Moderation Philosophy">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>
               Moderators are guardians of the conversation — not enforcers of ideology. Their
@@ -276,12 +275,12 @@ export default function GuidePage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="Escalation System" accent="violet">
+        <SectionCard title="Escalation System">
           <div className="space-y-4 text-sm text-text-primary leading-relaxed">
             <ol className="space-y-2">
               {ESCALATION.map((step) => (
                 <li key={step.level} className="flex gap-3">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-violet-text shrink-0">
+                  <span className="font-mono text-xs font-semibold uppercase text-accent-violet-text shrink-0">
                     {step.level}
                   </span>
                   <span>{step.action}</span>
@@ -297,7 +296,7 @@ export default function GuidePage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="Open Panel Etiquette" accent="muted">
+        <SectionCard title="Open Panel Etiquette">
           <ul className="space-y-2 text-sm text-text-primary leading-relaxed list-disc list-inside">
             <li>Wait your turn.</li>
             <li>Avoid constant interruptions.</li>
@@ -308,7 +307,7 @@ export default function GuidePage() {
           </ul>
         </SectionCard>
 
-        <SectionCard title="Mental Health" accent="red">
+        <SectionCard title="Mental Health">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>
               Cult of Psyche explores unusual beliefs and extraordinary experiences. Some
@@ -324,7 +323,7 @@ export default function GuidePage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="Community Traditions" accent="gold">
+        <SectionCard title="Community Traditions">
           <p className="mb-2 text-sm text-text-primary">Members are encouraged to:</p>
           <ul className="space-y-2 text-sm text-text-primary leading-relaxed list-disc list-inside">
             <li>Welcome newcomers.</li>
@@ -339,7 +338,7 @@ export default function GuidePage() {
           </ul>
         </SectionCard>
 
-        <SectionCard title="The Cult Master's Oath" accent="gold" ornament>
+        <SectionCard title="The Cult Master's Oath">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>As Cult Master, I do not promise certainty. I promise curiosity.</p>
             <p>

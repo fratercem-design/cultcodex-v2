@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { prisma } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 import { ClapPurchase } from "@/components/claps/clap-purchase";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 // Live board — always render fresh so new purchases and spotlights appear
 // immediately (also keeps the build from querying the DB for this page).
@@ -48,25 +48,21 @@ export default async function ClapsPage() {
 
   return (
     <>
-      <PageHero
-        title="CLAP TOKENS"
+      <PageHero cards={SECTION_CARDS.broadcast} tone="play"
+        title="Clap tokens"
         subtitle="#cultofpsyche — put your hands together, permanently."
-        backgroundImage={SECTION_HEADERS.broadcast}
-        label="claps"
       />
 
-      <div className="mx-auto max-w-3xl px-4 py-12 space-y-10">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-10 *:max-w-3xl">
         {/* Active 24-hour claps */}
         {spotlights.length > 0 && (
           <section className="space-y-3">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-              {"/// clapping_right_now"}
-            </p>
-            <div className="flex flex-wrap gap-2">
+            <p className="text-xl font-bold text-ink">Clapping right now</p>
+          <div className="flex flex-wrap gap-2">
               {spotlights.map((s) => (
                 <span
                   key={s.id}
-                  className="animate-pulse rounded-full border border-accent-gold/50 bg-accent-gold/10 px-4 py-1.5 font-display text-sm font-bold text-accent-gold-text shadow-[0_0_18px_-6px_rgba(200,169,107,0.8)]"
+                  className="animate-pulse rounded-full border border-accent-gold/50 bg-accent-gold/10 px-4 py-1.5 font-display text-xl font-bold text-accent-gold-text"
                   title={`Clap active until ${s.spotlightUntil?.toISOString()}`}
                 >
                   👏 {s.holder.nickname}
@@ -82,21 +78,19 @@ export default async function ClapsPage() {
 
         {/* The board */}
         <section className="space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// the_clap_board · tokens vest forever"}
-          </p>
-          {holders.length === 0 ? (
-            <p className="rounded-lg border border-border bg-surface/50 px-4 py-8 text-center font-mono text-xs text-text-muted">
+          <p className="text-xl font-bold text-ink">The clap board</p>
+{holders.length === 0 ? (
+            <p className="border-t-2 border-ink pt-4 pb-5 font-mono text-xs text-text-muted">
               No claps yet. Be the first name on the board.
             </p>
           ) : (
-            <ol className="divide-y divide-border rounded-lg border border-border bg-surface/50">
+            <ol className="border-t-2 border-ink divide-y divide-border">
               {holders.map((h, i) => (
                 <li key={h.id} className="flex items-center gap-4 px-4 py-3">
-                  <span className="w-8 shrink-0 text-center font-mono text-sm text-accent-gold-text/80">
+                  <span className="w-8 shrink-0 font-mono text-sm text-accent-gold-text">
                     {MEDAL[i] ?? i + 1}
                   </span>
-                  <span className="min-w-0 flex-1 truncate font-display text-base font-bold text-text-primary">
+                  <span className="min-w-0 flex-1 truncate font-display text-xl font-bold text-text-primary">
                     {h.nickname}
                   </span>
                   <span className="shrink-0 font-mono text-sm text-accent-cyan">

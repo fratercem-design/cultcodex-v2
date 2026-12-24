@@ -86,14 +86,14 @@ function RadarChart({ data, dot }: { data: RadarValues; dot: string }) {
   );
 
   return (
-    <svg viewBox="0 0 160 150" className="w-full max-w-[160px] mx-auto" aria-hidden="true">
+    <svg viewBox="0 0 160 150" className="w-full max-w-[160px]" aria-hidden="true">
       {/* Background rings */}
       {ringPolygons.map((pts, i) => (
         <polygon
           key={i}
           points={pts}
           fill="none"
-          stroke="rgba(255,255,255,0.06)"
+          stroke="rgba(20,20,58,0.25)"
           strokeWidth="0.6"
         />
       ))}
@@ -106,7 +106,7 @@ function RadarChart({ data, dot }: { data: RadarValues; dot: string }) {
             key={a.key}
             x1={CX} y1={CY}
             x2={x2} y2={y2}
-            stroke="rgba(255,255,255,0.07)"
+            stroke="rgba(20,20,58,0.25)"
             strokeWidth="0.6"
           />
         );
@@ -138,9 +138,8 @@ function RadarChart({ data, dot }: { data: RadarValues; dot: string }) {
             x={x} y={y}
             textAnchor="middle"
             dominantBaseline="middle"
-            fill="rgba(255,255,255,0.35)"
+            fill="#14143a"
             fontSize="7"
-            fontFamily="monospace"
           >
             {a.label}
           </text>
@@ -158,9 +157,8 @@ function RadarChart({ data, dot }: { data: RadarValues; dot: string }) {
             x={x} y={y}
             textAnchor="middle"
             dominantBaseline="middle"
-            fill="rgba(255,255,255,0.0)"
+            fill="transparent"
             fontSize="6"
-            fontFamily="monospace"
           />
         );
       })}
@@ -196,19 +194,18 @@ export function ArchetypeCard({
   const theme = getTheme(primaryArchetype);
   const radar = parseRadar(radarData);
   const patterns = behaviorPatterns.slice(0, 5);
-  const statusStyle = STATUS_STYLE[status] ?? STATUS_STYLE.active;
 
   return (
     <div
-      className={`rounded-lg border border-border border-l-4 ${theme.border} bg-surface overflow-hidden`}
+      className="border-t-3 border-ink"
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border px-4 py-2.5 bg-elevated">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+      <div className="flex items-center justify-between py-3">
+        <p className="font-mono text-[12px] uppercase text-text-muted">
           ψ archetype_profile
         </p>
         <span
-          className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[12px] uppercase tracking-widest ${statusStyle}`}
+          className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase inline-flex items-center"
         >
           {status}
         </span>
@@ -218,10 +215,10 @@ export function ArchetypeCard({
         {/* Primary archetype */}
         {primaryArchetype && (
           <div>
-            <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest mb-1">
+            <p className="font-mono text-[12px] text-text-muted uppercase mb-1">
               Primary
             </p>
-            <p className={`font-display text-base font-bold leading-snug ${theme.text}`}>
+            <p className={`font-display text-xl font-bold leading-snug ${theme.text}`}>
               {primaryArchetype}
             </p>
           </div>
@@ -230,7 +227,7 @@ export function ArchetypeCard({
         {/* Radar chart */}
         {radar && (
           <div className="space-y-1">
-            <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest">
+            <p className="font-mono text-[12px] text-text-muted uppercase">
               Behavioral profile
             </p>
             <RadarChart data={radar} dot={theme.dot} />
@@ -261,7 +258,7 @@ export function ArchetypeCard({
         {/* Behavioral patterns */}
         {patterns.length > 0 && (
           <div className="space-y-1.5">
-            <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest">
+            <p className="font-mono text-[12px] text-text-muted uppercase">
               Behavioral patterns
             </p>
             <ul className="space-y-1">
@@ -284,7 +281,6 @@ export function ArchetypeCard({
             className={`inline-flex items-center gap-1.5 font-mono text-[12px] ${theme.text} hover:opacity-80 transition-opacity`}
           >
             Full Psychenomicon entry
-            <span aria-hidden>→</span>
           </Link>
           {archetypeAtlasSlug && (
             <Link

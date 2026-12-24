@@ -6,12 +6,12 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getSubscriptionStatus } from "@/lib/subscription";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { ManageSubscription } from "@/components/subscription/manage-subscription";
 import { DeleteAccount } from "@/components/settings/delete-account";
 import { deleteOwnAccount } from "./actions";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   title: "Account Settings — CultCodex",
@@ -51,19 +51,18 @@ export default async function SettingsPage() {
   return (
     <div>
       <PageHero
-        title="ACCOUNT SETTINGS"
+        cards={SECTION_CARDS.sanctum}
+        title="Account settings"
         subtitle="Profile, notifications and subscription"
-        backgroundImage={SECTION_HEADERS.sanctum}
-        label="settings"
       />
-      <div className="mx-auto max-w-2xl px-4 py-8 space-y-6">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-6 *:max-w-2xl">
         <SectionCard title="Your Account">
           <ul className="space-y-2 py-2">
             {LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="block rounded-lg border border-accent-gold/20 bg-surface px-4 py-3 transition-colors hover:border-accent-gold/50"
+                  className="rounded-[20px] bg-press-pale p-6 sm:p-8 block"
                 >
                   <span className="font-mono text-xs font-bold text-accent-gold-text">
                     {link.label}
@@ -77,7 +76,7 @@ export default async function SettingsPage() {
           </ul>
         </SectionCard>
 
-        <SectionCard title="Subscription" accent="cyan">
+        <SectionCard title="Subscription">
           <div className="py-2">
             {subscription ? (
               <ManageSubscription
@@ -94,7 +93,7 @@ export default async function SettingsPage() {
             {subscription && !subscription.isAdmin && subscription.status !== "active" && (
               <p className="mt-3 font-mono text-[12px] text-text-muted">
                 No active subscription.{" "}
-                <Link href="/premium" className="text-accent-gold-text hover:underline">
+                <Link href="/premium" className="text-accent-gold-text underline underline-offset-4">
                   See membership tiers
                 </Link>
                 .
@@ -111,9 +110,9 @@ export default async function SettingsPage() {
           </SectionCard>
         )}
 
-        <p className="text-center font-mono text-[12px] text-text-muted">
+        <p className="font-mono text-[12px] text-text-muted">
           Need help?{" "}
-          <Link href="/contact" className="text-accent-gold-text hover:underline">
+          <Link href="/contact" className="text-accent-gold-text underline underline-offset-4">
             Contact us
           </Link>
           .

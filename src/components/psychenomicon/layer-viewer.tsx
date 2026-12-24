@@ -177,7 +177,7 @@ export function LayerViewer({
     <div className="space-y-6">
       {/* Layer toggle */}
       <div className="flex flex-wrap gap-2 items-center">
-        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted mr-1">Layer:</span>
+        <span className="font-mono text-[12px] uppercase text-text-muted mr-1">Layer:</span>
         {layers.map((l) => (
           <button
             key={l.id}
@@ -201,8 +201,8 @@ export function LayerViewer({
           {activeLayer === "all" && (
             <div className="flex items-center gap-2 mb-4">
               <div className="h-px flex-1 bg-accent-violet/20" />
-              <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text">{"/// myth — the symbolic layer"}</span>
-              <div className="h-px flex-1 bg-accent-violet/20" />
+              <span className="text-xl font-bold text-ink">Myth — the symbolic layer</span>
+          <div className="h-px flex-1 bg-accent-violet/20" />
             </div>
           )}
           <div className={activeLayer === "all" ? "pl-4 border-l-2 border-accent-violet/30" : ""}>
@@ -220,8 +220,8 @@ export function LayerViewer({
           {activeLayer === "all" && (
             <div className="flex items-center gap-2 mb-3 mt-6">
               <div className="h-px flex-1 bg-accent-cyan/20" />
-              <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan">{"/// record — what happened"}</span>
-              <div className="h-px flex-1 bg-accent-cyan/20" />
+              <span className="text-xl font-bold text-ink">Record — what happened</span>
+          <div className="h-px flex-1 bg-accent-cyan/20" />
             </div>
           )}
           <div className={activeLayer === "all" ? "pl-4 border-l-2 border-accent-cyan/30" : ""}>
@@ -239,8 +239,8 @@ export function LayerViewer({
           {activeLayer === "all" && (
             <div className="flex items-center gap-2 mb-3 mt-6">
               <div className="h-px flex-1 bg-accent-gold/20" />
-              <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">{"/// analysis — beneath the surface"}</span>
-              <div className="h-px flex-1 bg-accent-gold/20" />
+              <span className="text-xl font-bold text-ink">Analysis — beneath the surface</span>
+          <div className="h-px flex-1 bg-accent-gold/20" />
             </div>
           )}
           <div className={activeLayer === "all" ? "pl-4 border-l-2 border-accent-gold/30" : ""}>

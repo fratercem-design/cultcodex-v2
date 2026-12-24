@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { InitiateSignup } from "@/components/marketing/initiate-signup";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 600;
 
@@ -35,19 +35,17 @@ const WHAT_YOU_GET: { glyph: string; title: string; body: string }[] = [
 export default function InitiatePage() {
   return (
     <div className="min-h-screen bg-void">
-      <PageHero
-        title="BECOME AN INITIATE"
+      <PageHero cards={SECTION_CARDS.initiation} tone="play"
+        title="Become an initiate"
         subtitle="Two fields. The gate was never locked."
-        backgroundImage={SECTION_HEADERS.initiation}
-        label="first gate"
       />
 
-      <div className="mx-auto w-full max-w-4xl px-4 py-10 space-y-8">
+      <div className="mx-auto w-full max-w-7xl px-5 py-10 space-y-8">
         <InitiateSignup source="page:initiate" />
 
         <div className="grid gap-4 sm:grid-cols-3">
           {WHAT_YOU_GET.map((item) => (
-            <SectionCard key={item.title} accent="gold">
+            <SectionCard key={item.title}>
               <p className="font-mono text-lg text-accent-gold-text">{item.glyph}</p>
               <p className="mt-1 font-serif text-base font-bold text-text-primary">{item.title}</p>
               <p className="mt-2 font-mono text-xs leading-relaxed text-text-muted">{item.body}</p>
@@ -55,7 +53,7 @@ export default function InitiatePage() {
           ))}
         </div>
 
-        <SectionCard title="What this is not" accent="cyan">
+        <SectionCard title="What this is not">
           <ul className="space-y-2 font-mono text-xs leading-relaxed text-text-muted">
             <li>
               <span className="text-accent-cyan">—</span> Not a paywall. Every episode, person, and
@@ -83,16 +81,16 @@ export default function InitiatePage() {
           </p>
         </SectionCard>
 
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <div className="flex flex-wrap gap-3 pt-2">
           <Link
             href="/start-here"
-            className="rounded border border-border px-5 py-2.5 font-mono text-sm text-text-muted transition hover:border-accent-gold/60 hover:text-accent-gold-text"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale"
           >
-            Skip this and start reading →
+            Skip this and start reading
           </Link>
           <Link
             href="/join"
-            className="rounded border border-border px-5 py-2.5 font-mono text-sm text-text-muted transition hover:border-accent-violet/60 hover:text-accent-violet-text"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale"
           >
             See the paid tiers
           </Link>

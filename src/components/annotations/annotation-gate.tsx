@@ -29,20 +29,20 @@ export function AnnotationGate({ targetType, targetId, returnPath }: Props) {
 
   if (access.canAnnotate) {
     return (
-      <div className="rounded-xl border border-accent-cyan/20 bg-accent-cyan/[0.03] p-4">
+      <div className="rounded-[20px] bg-press-pale p-6 sm:p-8">
         <AnnotationForm targetType={targetType} targetId={targetId} returnPath={returnPath} />
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+    <div className="border-t-2 border-ink pt-4 pb-5 flex items-center justify-between gap-3 flex-wrap">
       <p className="font-mono text-[12px] text-text-muted">
         {access.signedIn ? "Annotating is an Initiate+ feature." : "Sign in as Initiate+ to annotate."}
       </p>
       <Link
         href={access.signedIn ? "/premium" : "/auth/signin"}
-        className="font-mono text-[12px] uppercase tracking-widest rounded border border-accent-gold/30 text-accent-gold-text px-3 py-1.5 hover:bg-accent-gold/5 transition-colors"
+        className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
       >
         {access.signedIn ? "Become Initiate+ →" : "Sign in →"}
       </Link>

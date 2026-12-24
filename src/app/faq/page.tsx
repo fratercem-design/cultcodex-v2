@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { buildMetadata, jsonLdScript } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 
 export const metadata: Metadata = buildMetadata({
@@ -41,7 +41,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
         An ongoing occult-and-drama livestream world spread across three YouTube channels —
         @CultofPsyche, @PsychesNightmares, and @NightmareFrequenciesTV. CultCodex indexes all of
         them into one continuous archive. More on the{" "}
-        <Link href="/about" className="text-accent-gold-text hover:underline">about page</Link>.
+        <Link href="/about" className="text-accent-gold-text underline underline-offset-4">about page</Link>.
       </p>
     ),
   },
@@ -52,7 +52,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
     body: (
       <p>
         Ask the{" "}
-        <Link href="/oracle" className="text-accent-gold-text hover:underline">Oracle</Link> anything
+        <Link href="/oracle" className="text-accent-gold-text underline underline-offset-4">Oracle</Link> anything
         about the archive and it answers using the real episode transcripts — and it cites the
         episodes it pulled from, so you can trace every answer back to a moment that actually aired.
       </p>
@@ -67,7 +67,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
         The Psychenomicon is the archive&apos;s living myth-engine — chapters, entities, and threads
         that map the recurring mythology of the show. It is included with Initiate+. You can also
         purchase{" "}
-        <Link href="/psychenomicon" className="text-accent-gold-text hover:underline">
+        <Link href="/psychenomicon" className="text-accent-gold-text underline underline-offset-4">
           Volume I as a PDF
         </Link>{" "}
         to keep.
@@ -83,7 +83,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
         Treat them as a guide, not gospel. Summaries and character profiles describe what happened
         on stream, not verified real-world facts — and AI can get things wrong. We document exactly
         how content is generated and where it can fail on the{" "}
-        <Link href="/about/methodology" className="text-accent-gold-text hover:underline">
+        <Link href="/about/methodology" className="text-accent-gold-text underline underline-offset-4">
           methodology page
         </Link>.
       </p>
@@ -97,7 +97,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
       <p>
         Browsing and searching the archive is free. Paid tiers add more Oracle questions and
         members-only features. The current tiers and pricing live on the{" "}
-        <Link href="/premium" className="text-accent-gold-text hover:underline">premium page</Link>.
+        <Link href="/premium" className="text-accent-gold-text underline underline-offset-4">premium page</Link>.
       </p>
     ),
   },
@@ -109,7 +109,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
       <p>
         Not yet — gift subscriptions are on the roadmap. For now, you can support the archive by
         upgrading your own account or through the{" "}
-        <Link href="/premium" className="text-accent-gold-text hover:underline">support options</Link>.
+        <Link href="/premium" className="text-accent-gold-text underline underline-offset-4">support options</Link>.
       </p>
     ),
   },
@@ -120,7 +120,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
     body: (
       <p>
         Use the{" "}
-        <Link href="/corrections" className="text-accent-gold-text hover:underline">corrections page</Link>,
+        <Link href="/corrections" className="text-accent-gold-text underline underline-offset-4">corrections page</Link>,
         or the correction link on any episode or person page. Typical turnaround is 1–3 days, and
         urgent removal requests are prioritised.
       </p>
@@ -134,7 +134,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
       <p>
         Yes. Payments are handled entirely by Stripe — CultCodex never sees or stores your card
         number or full payment details. See the{" "}
-        <Link href="/privacy" className="text-accent-gold-text hover:underline">privacy policy</Link> for
+        <Link href="/privacy" className="text-accent-gold-text underline underline-offset-4">privacy policy</Link> for
         how data is handled.
       </p>
     ),
@@ -148,7 +148,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
         If you sign in, we store your email and display name to identify your account, plus
         subscription status from Stripe. Analytics are anonymised and we never sell your data. Full
         detail is in the{" "}
-        <Link href="/privacy" className="text-accent-gold-text hover:underline">privacy policy</Link>.
+        <Link href="/privacy" className="text-accent-gold-text underline underline-offset-4">privacy policy</Link>.
       </p>
     ),
   },
@@ -159,9 +159,9 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
     body: (
       <p>
         Guests and creators can claim and promote their archive pages — start at{" "}
-        <Link href="/appear" className="text-accent-gold-text hover:underline">appear</Link>. Removal
+        <Link href="/appear" className="text-accent-gold-text underline underline-offset-4">appear</Link>. Removal
         requests go through{" "}
-        <Link href="/corrections" className="text-accent-gold-text hover:underline">corrections</Link>.
+        <Link href="/corrections" className="text-accent-gold-text underline underline-offset-4">corrections</Link>.
       </p>
     ),
   },
@@ -173,7 +173,7 @@ const FAQS: { q: string; plain: string; body: ReactNode }[] = [
       <p>
         Metadata from YouTube, transcripts from captions and our own Whisper transcription, and AI
         enrichment from Anthropic Claude. Every source is listed on the{" "}
-        <Link href="/about/methodology" className="text-accent-gold-text hover:underline">
+        <Link href="/about/methodology" className="text-accent-gold-text underline underline-offset-4">
           methodology page
         </Link>.
       </p>
@@ -199,28 +199,27 @@ export default function FaqPage() {
         dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }}
       />
       <PageHero
-        title="FREQUENTLY ASKED QUESTIONS"
+        cards={SECTION_CARDS.colophon}
+        title="Frequently asked questions"
         subtitle="What CultCodex is, and how it works"
-        backgroundImage={SECTION_HEADERS.colophon}
-        label="help"
       />
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-5">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-5">
         {FAQS.map((f) => (
-          <SectionCard key={f.q} title={f.q} accent="gold">
+          <SectionCard key={f.q} title={f.q}>
             <div className="text-sm text-text-primary leading-relaxed">{f.body}</div>
           </SectionCard>
         ))}
 
         <div className="flex items-center justify-center gap-4 text-xs pt-2">
-          <Link href="/about" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/about" className="font-mono text-accent-gold-text underline underline-offset-4">
             About
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/about/methodology" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/about/methodology" className="font-mono text-accent-gold-text underline underline-offset-4">
             Methodology
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/corrections" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/corrections" className="font-mono text-accent-gold-text underline underline-offset-4">
             Corrections
           </Link>
         </div>

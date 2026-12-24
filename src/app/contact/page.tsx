@@ -1,8 +1,8 @@
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
@@ -18,12 +18,11 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        title="CONTACT"
+        cards={SECTION_CARDS.colophon}
+        title="Contact"
         subtitle="Reach the archive maintainers"
-        backgroundImage={SECTION_HEADERS.colophon}
-        label="contact"
       />
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
 
         <SectionCard title="General Inquiries">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
@@ -31,7 +30,7 @@ export default function ContactPage() {
               For questions about the archive, the show, partnerships, or anything else, email us at{" "}
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="text-accent-gold-text hover:underline"
+                className="text-accent-gold-text underline underline-offset-4"
               >
                 {CONTACT_EMAIL}
               </a>
@@ -45,7 +44,7 @@ export default function ContactPage() {
             <p>
               Spotted an error in an episode, transcript, quote, or person profile? Submit it through
               the{" "}
-              <Link href="/corrections" className="text-accent-gold-text hover:underline">
+              <Link href="/corrections" className="text-accent-gold-text underline underline-offset-4">
                 corrections page
               </Link>{" "}
               so we can review and fix it.
@@ -60,16 +59,16 @@ export default function ContactPage() {
               or a charge you believe was made in error, email{" "}
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="text-accent-gold-text hover:underline"
+                className="text-accent-gold-text underline underline-offset-4"
               >
                 {CONTACT_EMAIL}
               </a>{" "}
               or see the{" "}
-              <Link href="/refund" className="text-accent-gold-text hover:underline">
+              <Link href="/refund" className="text-accent-gold-text underline underline-offset-4">
                 refund policy
               </Link>
               . You can manage or cancel an active subscription any time from your{" "}
-              <Link href="/settings" className="text-accent-gold-text hover:underline">
+              <Link href="/settings" className="text-accent-gold-text underline underline-offset-4">
                 account settings
               </Link>
               .

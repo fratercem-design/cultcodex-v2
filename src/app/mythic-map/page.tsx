@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
-import { MysticalDivider, OrnamentalBreak } from "@/components/graphics/mystical-divider";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ArchiveDisclaimer } from "@/components/ui/archive-disclaimer";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/mythic-map" },
@@ -255,12 +254,9 @@ const LORE_TABLE = [
 export default function MythicMapPage() {
   return (
     <>
-      <PageHero
-        title="THE MYTHIC MAP"
+      <PageHero cards={SECTION_CARDS.lore} tone="myth"
+        title="The mythic map"
         subtitle="Archetypes, symbols & narrative currents of the archive"
-        backgroundImage={SECTION_HEADERS.lore}
-      
-      label="mythic_map"
     />
       <Breadcrumbs
         items={[
@@ -270,25 +266,24 @@ export default function MythicMapPage() {
         ]}
       />
 
-      <div className="mx-auto max-w-5xl px-4 py-10 space-y-12">
+      <div className="mx-auto max-w-7xl px-5 py-10 space-y-12">
         {/* ── Intro ── */}
-        <section className="text-center max-w-3xl mx-auto space-y-4">
+        <section className="max-w-3xl space-y-4">
           <p className="text-sm text-text-muted leading-relaxed">
             The Cult of Psyche archive behaves like a mythic-social system with recurring engines:
             divination, myth retelling, livestream community theater,
             psychological transformation, and digital-age spiritual boundary work.
           </p>
-          <p className="font-mono text-xs text-accent-gold-text/80">
+          <p className="font-mono text-xs text-accent-gold-text">
             oracle insight &rarr; public reaction &rarr; projection &rarr; boundary
             formation &rarr; mythic transformation &rarr; codex memory
           </p>
         </section>
 
-        <MysticalDivider />
 
         {/* ── Core Archetypes ── */}
         <section className="space-y-6">
-          <h2 className="font-display text-lg font-bold text-accent-gold-text tracking-tight">
+          <h2 className="font-display text-[34px] font-bold text-ink">
             Core Archetypes
           </h2>
           <p className="text-xs text-text-muted max-w-2xl">
@@ -301,10 +296,10 @@ export default function MythicMapPage() {
             {ARCHETYPES.map((a) => (
               <div
                 key={a.name}
-                className={`rounded-lg border ${a.border} bg-surface p-5 space-y-3 shadow-lg ${a.glow}`}
+                className={`border-t-2 border-ink pt-4 pb-5 space-y-3 ${a.glow}`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className={`font-display text-sm font-bold ${a.color}`}>
+                  <h3 className="font-display text-xl font-bold text-ink">
                     {a.name}
                   </h3>
                   <span className="shrink-0 font-mono text-[12px] text-text-muted">
@@ -318,7 +313,7 @@ export default function MythicMapPage() {
                   {a.conflict}
                 </p>
                 <p className="font-mono text-[12px] text-text-muted">
-                  <span className="text-accent-gold-text/80">see:</span>{" "}
+                  <span className="text-accent-gold-text">see:</span>{" "}
                   {a.examples}
                 </p>
               </div>
@@ -326,11 +321,10 @@ export default function MythicMapPage() {
           </div>
         </section>
 
-        <OrnamentalBreak />
 
         {/* ── Narrative Map ── */}
         <section className="space-y-6">
-          <h2 className="font-display text-lg font-bold text-accent-cyan tracking-tight">
+          <h2 className="font-display text-[34px] font-bold text-ink">
             The Narrative Map
           </h2>
           <p className="text-xs text-text-muted max-w-2xl">
@@ -341,7 +335,7 @@ export default function MythicMapPage() {
           </p>
 
           {/* Constellation */}
-          <div className="relative rounded-xl border border-border bg-void p-6 sm:p-10 overflow-hidden">
+          <div className="border-t-2 border-ink pt-4 pb-5 relative overflow-hidden">
             {/* Faint radial lines */}
             <div className="absolute inset-0 flex items-center justify-center opacity-[0.06]" aria-hidden="true">
               <svg width="500" height="500" viewBox="0 0 500 500" className="text-accent-gold-text">
@@ -363,16 +357,16 @@ export default function MythicMapPage() {
             </div>
 
             {/* Center node */}
-            <div className="relative z-10 flex flex-col items-center text-center mb-8">
+            <div className="relative z-10 flex flex-col items-center mb-8">
               <div className="w-28 h-28 rounded-full border-2 border-accent-gold/40 bg-accent-gold/5 flex items-center justify-center">
-                <div className="text-center">
-                  <p className="font-display text-xs font-bold text-accent-gold-text">
+                <div>
+                  <p className="font-display text-xl font-bold text-accent-gold-text">
                     PSYCHE
                   </p>
                   <p className="font-mono text-[12px] text-text-muted mt-0.5">
                     ritual host node
                   </p>
-                  <p className="font-mono text-[7px] text-accent-gold-text/80 mt-0.5">
+                  <p className="font-mono text-[7px] text-accent-gold-text mt-0.5">
                     oracle &middot; host &middot; witness
                   </p>
                 </div>
@@ -425,14 +419,14 @@ export default function MythicMapPage() {
               ].map((ax) => (
                 <div
                   key={ax.axis}
-                  className={`rounded-lg border ${ax.borderColor} bg-surface/50 p-4 space-y-2`}
+                  className="border-t-2 border-ink pt-4 pb-5 space-y-2"
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-[12px] text-text-muted">
                       AXIS {ax.axis}
                     </span>
                     <h3
-                      className={`font-display text-sm font-bold ${ax.color}`}
+                      className="font-display text-xl font-bold text-ink"
                     >
                       {ax.title}
                     </h3>
@@ -440,7 +434,7 @@ export default function MythicMapPage() {
                   <p className="font-mono text-[12px] text-text-muted leading-relaxed">
                     {ax.path}
                   </p>
-                  <p className="font-mono text-[12px] text-accent-gold-text/80 italic">
+                  <p className="font-mono text-[12px] text-accent-gold-text italic">
                     {ax.verb}
                   </p>
                 </div>
@@ -449,11 +443,10 @@ export default function MythicMapPage() {
           </div>
         </section>
 
-        <MysticalDivider />
 
         {/* ── Recurring Symbols ── */}
         <section className="space-y-6">
-          <h2 className="font-display text-lg font-bold text-accent-violet-text tracking-tight">
+          <h2 className="font-display text-[34px] font-bold text-ink">
             Recurring Symbols
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
@@ -483,18 +476,17 @@ export default function MythicMapPage() {
           </div>
         </section>
 
-        <OrnamentalBreak />
 
         {/* ── Recurring Themes ── */}
         <section className="space-y-6">
-          <h2 className="font-display text-lg font-bold text-accent-crimson-text tracking-tight">
+          <h2 className="font-display text-[34px] font-bold text-ink">
             Recurring Themes
           </h2>
           <div className="space-y-4">
             {THEMES.map((t) => (
               <div
                 key={t.letter}
-                className="flex gap-4 rounded-lg border border-border bg-surface p-4"
+                className="border-t-2 border-ink pt-4 pb-5 flex gap-4"
               >
                 <span
                   className={`font-display text-2xl font-black ${t.color} opacity-40 shrink-0 leading-none`}
@@ -502,7 +494,7 @@ export default function MythicMapPage() {
                   {t.letter}
                 </span>
                 <div className="space-y-1">
-                  <h3 className={`font-display text-sm font-bold ${t.color}`}>
+                  <h3 className="font-display text-xl font-bold text-ink">
                     {t.title}
                   </h3>
                   <p className="text-xs text-text-muted leading-relaxed">
@@ -514,11 +506,10 @@ export default function MythicMapPage() {
           </div>
         </section>
 
-        <MysticalDivider />
 
         {/* ── Timeline Arc ── */}
         <section className="space-y-6">
-          <h2 className="font-display text-lg font-bold text-text-primary tracking-tight">
+          <h2 className="font-display text-[34px] font-bold text-ink">
             Timeline Arc
           </h2>
           <p className="text-xs text-text-muted max-w-2xl">
@@ -529,13 +520,13 @@ export default function MythicMapPage() {
           <div className="relative flex flex-col sm:flex-row gap-4">
             {/* Connecting line */}
             <div
-              className="absolute hidden sm:block top-1/2 left-0 right-0 h-px bg-border -translate-y-1/2 z-0"
+              className="absolute hidden sm:block top-1/2 left-0 right-0 h-px bg-border z-0"
               aria-hidden="true"
             />
             {TIMELINE.map((era) => (
               <div
                 key={era.year}
-                className="relative z-10 flex-1 rounded-lg border border-border bg-surface p-5 space-y-2"
+                className="border-t-2 border-ink pt-4 pb-5 relative z-10 flex-1 space-y-2"
               >
                 <div className="flex items-center gap-2">
                   <span
@@ -546,7 +537,7 @@ export default function MythicMapPage() {
                     {era.year}
                   </span>
                 </div>
-                <h3 className="font-display text-sm font-bold text-text-primary">
+                <h3 className="font-display text-xl font-bold text-ink">
                   {era.label}
                 </h3>
                 <p className="text-xs text-text-muted leading-relaxed">
@@ -557,11 +548,10 @@ export default function MythicMapPage() {
           </div>
         </section>
 
-        <MysticalDivider />
 
         {/* ── Lore Bible Table ── */}
         <section className="space-y-6">
-          <h2 className="font-display text-lg font-bold text-accent-gold-text tracking-tight">
+          <h2 className="font-display text-[34px] font-bold text-ink">
             Lore Bible
           </h2>
           <p className="text-xs text-text-muted max-w-2xl">
@@ -572,19 +562,19 @@ export default function MythicMapPage() {
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-border bg-elevated">
-                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-text-muted">
+                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase text-text-muted">
                     Archetype
                   </th>
-                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-text-muted">
+                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase text-text-muted">
                     Symbol
                   </th>
-                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-text-muted hidden sm:table-cell">
+                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase text-text-muted hidden sm:table-cell">
                     Meaning
                   </th>
-                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-text-muted hidden lg:table-cell">
+                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase text-text-muted hidden lg:table-cell">
                     Example Episodes
                   </th>
-                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-text-muted hidden md:table-cell">
+                  <th className="px-3 py-2 font-mono text-[12px] font-semibold uppercase text-text-muted hidden md:table-cell">
                     Conflict Function
                   </th>
                 </tr>
@@ -597,7 +587,7 @@ export default function MythicMapPage() {
                       i % 2 === 0 ? "bg-surface" : "bg-void"
                     }`}
                   >
-                    <td className="px-3 py-2.5 font-display text-xs font-medium text-text-primary">
+                    <td className="px-3 py-2.5 font-display text-xl font-medium text-text-primary">
                       {row.archetype}
                     </td>
                     <td className="px-3 py-2.5 font-mono text-[12px] text-text-muted">
@@ -606,7 +596,7 @@ export default function MythicMapPage() {
                     <td className="px-3 py-2.5 text-xs text-text-muted hidden sm:table-cell">
                       {row.meaning}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[12px] text-accent-gold-text/80 hidden lg:table-cell">
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-accent-gold-text hidden lg:table-cell">
                       {row.episodes}
                     </td>
                     <td className="px-3 py-2.5 text-xs text-text-muted italic hidden md:table-cell">
@@ -619,11 +609,10 @@ export default function MythicMapPage() {
           </div>
         </section>
 
-        <OrnamentalBreak />
 
         {/* ── Bottom line ── */}
-        <section className="rounded-lg border border-accent-gold/20 bg-accent-gold/5 p-6 text-center space-y-3">
-          <p className="text-sm text-text-primary leading-relaxed max-w-2xl mx-auto">
+        <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+          <p className="text-sm text-text-primary leading-relaxed max-w-2xl">
             The dominant CultCodex story is a recurring drama of{" "}
             <span className="text-accent-gold-text font-medium">revelation</span>,{" "}
             <span className="text-accent-violet-text font-medium">projection</span>,{" "}
@@ -642,9 +631,9 @@ export default function MythicMapPage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <Link
             href="/start-here"
-            className="group rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-gold/30 hover:bg-elevated"
+            className="border-t-2 border-ink pt-4 pb-5 group"
           >
-            <h3 className="font-sans text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors">
+            <h3 className="font-sans text-xl font-medium transition-colors text-ink group-hover:text-evidence">
               Start Here
             </h3>
             <p className="mt-1 text-xs text-text-muted">
@@ -653,9 +642,9 @@ export default function MythicMapPage() {
           </Link>
           <Link
             href="/lore"
-            className="group rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-cyan/30 hover:bg-elevated"
+            className="border-t-2 border-ink pt-4 pb-5 group"
           >
-            <h3 className="font-sans text-sm font-medium text-text-primary group-hover:text-accent-cyan transition-colors">
+            <h3 className="font-sans text-xl font-medium transition-colors text-ink group-hover:text-evidence">
               Lore Archive
             </h3>
             <p className="mt-1 text-xs text-text-muted">
@@ -664,9 +653,9 @@ export default function MythicMapPage() {
           </Link>
           <Link
             href="/topics"
-            className="group rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-violet/30 hover:bg-elevated"
+            className="border-t-2 border-ink pt-4 pb-5 group"
           >
-            <h3 className="font-sans text-sm font-medium text-text-primary group-hover:text-accent-violet-text transition-colors">
+            <h3 className="font-sans text-xl font-medium transition-colors text-ink group-hover:text-evidence">
               Topics
             </h3>
             <p className="mt-1 text-xs text-text-muted">

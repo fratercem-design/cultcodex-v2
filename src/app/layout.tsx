@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { spaceGrotesk, jetbrainsMono, familjenGrotesk, grenzeGotisch } from "@/fonts";
+import { familjenGrotesk, grenzeGotisch, spaceGrotesk, jetbrainsMono } from "@/fonts";
+import { LiveBanner } from "@/components/layout/live-banner";
+import { EntryBanner } from "@/components/layout/entry-banner";
+import { SiteHeader } from "@/components/layout/site-header";
+import { RadialDialNav } from "@/components/layout/radial-dial-nav";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { ConsoleSigil } from "@/components/layout/console-sigil";
-import { SiteHeader } from "@/components/redesign/site-header";
-import { SiteFooter } from "@/components/redesign/site-footer";
 import { ClientOverlays } from "@/components/layout/client-overlays";
 import { SkipLink } from "@/components/ui/skip-link";
 import { SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { CookieConsent } from "@/components/layout/cookie-consent";
 import "./globals.css";
-import "../styles/redesign.css";
 
-// The 2026-12 redesign shell (header, main, footer) reads nothing from the
-// database: live status and the user menu load client-side, so the layout
-// adds no queries to any route. Pages that quote counts compute them.
+// The layout reads nothing from the database: live status and the user menu
+// load client-side, so it adds no queries to any route. Pages that quote
+// counts compute them.
 // revalidate=60 enables Next.js server-side ISR caching for the layout shell.
 
 // No episode count here: this is static and shared by every route without its
@@ -76,22 +78,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const fontVariables = [
-    spaceGrotesk.variable,
-    jetbrainsMono.variable,
     familjenGrotesk.variable,
     grenzeGotisch.variable,
+    spaceGrotesk.variable,
+    jetbrainsMono.variable,
   ].join(" ");
 
   return (
-    <html lang="en" className={`dark ${fontVariables}`}>
+    <html lang="en" className={fontVariables}>
       <head>
-        {/* Apply persisted appearance prefs (ambient visuals / high contrast)
+        {/* Apply persisted appearance prefs (high contrast)
             before first paint to avoid a flash. Mirrors @/lib/appearance. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
               "(function(){try{var r=document.documentElement;" +
-              "if(localStorage.getItem('cc-ambient')==='off')r.classList.add('ambient-off');" +
               "if(localStorage.getItem('cc-contrast')==='high')r.classList.add('high-contrast');" +
               "}catch(e){}})();",
           }}
@@ -118,19 +119,20 @@ export default function RootLayout({
           href="/opensearch.xml"
         />
               </head>
-      <body
-        className={`font-mono antialiased bg-void text-text-primary`}
-        style={{ backgroundColor: "var(--term-bg)" }}
-      >
+      <body className="overflow-x-clip antialiased">
         <SkipLink />
+        <LiveBanner />
         <SiteHeader />
-        {/* The one <main> landmark on every route. Redesigned pages paint
-            their own light `cx` surface; routes not yet redesigned keep the
-            dark terminal ground from <body>. */}
+        <EntryBanner />
+        {/* The one <main> landmark on every route. Pages and loading.tsx
+            skeletons used to render their own; about half the routes had
+            none, and every streamed route shipped two (fallback + page)
+            in its initial HTML. Pages render plain wrappers now. */}
         <main id="main-content" tabIndex={-1} className="outline-none">
           {children}
         </main>
         <SiteFooter />
+        <RadialDialNav />
         <ConsoleSigil />
         <ClientOverlays />
         {/* WebSite + SearchAction JSON-LD — enables sitelinks search box in Google */}

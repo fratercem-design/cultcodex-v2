@@ -126,11 +126,11 @@ export function CommandPalette() {
       onClick={close}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-void/80 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-void/80" />
 
       {/* Panel */}
       <div
-        className="relative w-full max-w-xl bg-surface border border-border rounded-lg shadow-2xl overflow-hidden"
+        className="relative w-full max-w-xl bg-surface border border-border rounded-lg overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search bar */}
@@ -146,7 +146,7 @@ export function CommandPalette() {
             spellCheck={false}
             autoComplete="off"
           />
-          <kbd className="hidden sm:inline-flex items-center gap-1 font-mono text-[12px] text-text-muted border border-border rounded px-1.5 py-0.5">
+          <kbd className="hidden rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold sm:block">
             ESC
           </kbd>
         </div>
@@ -163,7 +163,7 @@ export function CommandPalette() {
                     i === selected ? "bg-elevated" : "hover:bg-elevated"
                   }`}
                 >
-                  <span className="text-base w-5 text-center flex-shrink-0">{TYPE_ICONS[r.type] ?? "·"}</span>
+                  <span className="text-base w-5 flex-shrink-0">{TYPE_ICONS[r.type] ?? "·"}</span>
                   <span className="flex-1 text-sm text-text-primary font-sans truncate">{r.label}</span>
                   <span className={`font-mono text-[12px] uppercase tracking-wider flex-shrink-0 ${TYPE_COLORS[r.type] ?? "text-text-muted"}`}>
                     {TYPE_LABELS[r.type] ?? r.type}
@@ -176,7 +176,7 @@ export function CommandPalette() {
 
         {/* Empty state */}
         {query.length >= 2 && results.length === 0 && (
-          <div className="px-4 py-6 text-center font-mono text-xs text-text-muted">
+          <div className="px-4 py-6 font-mono text-xs text-text-muted">
             No results for &ldquo;{query}&rdquo;
           </div>
         )}
@@ -191,7 +191,7 @@ export function CommandPalette() {
                 selected === results.length ? "bg-elevated" : "hover:bg-elevated"
               }`}
             >
-              <span className="text-base w-5 text-center">🔍</span>
+              <span className="text-base w-5">🔍</span>
               <span className="flex-1 text-sm text-text-muted font-mono">
                 Search all results for &ldquo;{query}&rdquo;
               </span>
@@ -199,7 +199,7 @@ export function CommandPalette() {
             </Link>
           ) : (
             <div className="flex items-center justify-between px-4">
-              <p className="font-mono text-[12px] text-text-muted tracking-wider">{"// SEARCH THE ARCHIVE"}</p>
+              <p className="font-mono text-[12px] text-text-muted">{"// SEARCH THE ARCHIVE"}</p>
               <div className="flex items-center gap-3 font-mono text-[12px] text-text-muted">
                 <span><kbd className="border border-border rounded px-1">↑↓</kbd> navigate</span>
                 <span><kbd className="border border-border rounded px-1">↵</kbd> open</span>

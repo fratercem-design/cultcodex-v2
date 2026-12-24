@@ -2,18 +2,18 @@ import { trustedSummary } from "@/lib/format/speculative-summary";
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import type { Metadata } from "next";
 import { globalSearch } from "@/lib/queries/search";
-import type { GlobalSearchResults, SearchFilters } from "@/lib/queries/search";
-import { fmt } from "@/lib/queries/stats";
+import type { SearchFilters } from "@/lib/queries/search";
+import { EpisodeRow } from "@/components/archive/episode-row";
+import { PERSON_TYPE_LABEL } from "@/lib/people/person-type";
+import type { PersonType } from "@/generated/prisma/client";
 import { formatSeconds } from "@/lib/format/duration";
-import { cleanTitle } from "@/lib/format/clean-title";
-import { SearchBox } from "@/components/redesign/search-box";
-import { Highlight } from "@/components/redesign/highlight";
-import { DateCell } from "@/components/redesign/date-cell";
-import { Pager } from "@/components/redesign/pager";
-import { CardRow } from "@/components/redesign/card-row";
+import { SearchInput } from "@/components/search/search-input";
+import { QuoteShareButton } from "@/components/quotes/share-button";
+import { PaginationControls } from "@/components/ui/pagination-controls";
+import { CardFan } from "@/components/ui/card-fan";
 import { SECTION_CARDS } from "@/lib/card-art";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Search — CultCodex",
@@ -34,289 +34,471 @@ interface SearchPageProps {
   }>;
 }
 
-type Place = "episodes" | "transcripts" | "people" | "quotes" | "lore" | "topics";
-const PLACE_ORDER: Place[] = ["episodes", "transcripts", "people", "quotes", "lore", "topics"];
-
-// "Look in" from the canvas, plus Topics, which search has always returned.
-const PLACES: { value: Place | ""; label: string }[] = [
-  { value: "", label: "Everything" },
-  { value: "episodes", label: "Episodes" },
-  { value: "transcripts", label: "Transcripts" },
-  { value: "people", label: "People" },
-  { value: "quotes", label: "Quotes" },
-  { value: "lore", label: "Lore" },
-  { value: "topics", label: "Topics" },
-];
-
-const TRY = ["tarot", "mythology", "astrology", "Lilith", "Cupid and Psyche", "scary tales"];
-const PAGE_SIZE = 20;
-const EVERYTHING_PREVIEW = 5;
-
-function countFor(results: GlobalSearchResults, place: Place): number {
-  switch (place) {
-    case "episodes": return results.episodeTotalCount;
-    case "transcripts": return results.transcriptsTotalCount;
-    case "people": return results.peopleTotalCount;
-    case "quotes": return results.quotesTotalCount;
-    case "lore": return results.loreTotalCount;
-    case "topics": return results.topicsTotalCount;
-  }
-}
-
-function noun(place: Place, n: number): string {
-  const one = n === 1;
-  switch (place) {
-    case "episodes": return one ? "episode" : "episodes";
-    case "transcripts": return one ? "transcript moment" : "transcript moments";
-    case "people": return one ? "person" : "people";
-    case "quotes": return one ? "quote" : "quotes";
-    case "lore": return one ? "lore entry" : "lore entries";
-    case "topics": return one ? "topic" : "topics";
-  }
-}
-
-function isPlace(v: string): v is Place {
-  return (PLACE_ORDER as string[]).includes(v);
-}
-
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams;
-  const query = (params.q ?? "").trim();
+  const query = params.q ?? "";
 
   const filters: SearchFilters = {};
-  if (params.type) filters.entityTypes = params.type.split(",").filter(Boolean);
-  if (params.contentType) filters.contentType = params.contentType;
-  if (params.series) filters.seriesSlug = params.series;
-  if (params.transcript === "yes") filters.hasTranscript = true;
-  else if (params.transcript === "no") filters.hasTranscript = false;
-  if (params.from) filters.dateFrom = params.from;
-  if (params.to) filters.dateTo = params.to;
+  if (params.type) {
+    filters.entityTypes = params.type.split(",").filter(Boolean);
+  }
+  if (params.contentType) {
+    filters.contentType = params.contentType;
+  }
+  if (params.series) {
+    filters.seriesSlug = params.series;
+  }
+  if (params.transcript === "yes") {
+    filters.hasTranscript = true;
+  } else if (params.transcript === "no") {
+    filters.hasTranscript = false;
+  }
+  if (params.from) {
+    filters.dateFrom = params.from;
+  }
+  if (params.to) {
+    filters.dateTo = params.to;
+  }
   const selectedTypes = params.type?.split(",").filter(Boolean) ?? [];
   const page = /^\d+$/.test(params.page ?? "") ? Math.max(1, Number(params.page)) : 1;
   if (selectedTypes.length === 1) filters.page = page;
-  const place: Place | "" = selectedTypes.length === 1 && isPlace(selectedTypes[0]) ? selectedTypes[0] : "";
 
   const results = query ? await globalSearch(query, filters) : null;
-  const total = results ? (place ? countFor(results, place) : results.totalCount) : 0;
-
-  const href = (next: { type?: string; page?: number }) => {
-    const sp = new URLSearchParams();
-    sp.set("q", query);
-    if (next.type) sp.set("type", next.type);
-    for (const k of ["contentType", "series", "transcript", "from", "to"] as const) {
-      const v = params[k];
-      if (v) sp.set(k, v);
-    }
-    if (next.page && next.page > 1) sp.set("page", String(next.page));
-    return `/search?${sp.toString()}`;
-  };
-
-  const heading = !query
-    ? "Search the archive"
-    : place
-      ? `${fmt(total)} ${noun(place, total)} for ${query}`
-      : `${fmt(total)} ${total === 1 ? "result" : "results"} for ${query}`;
 
   return (
-    <div className="cx">
-      <section className="cx-band-yellow">
-        <div className="cx-wrap" style={{ paddingTop: 44, paddingBottom: 40, display: "flex", flexDirection: "column", gap: 22 }}>
-          <h1 className="cx-display cx-h1-md" style={{ overflowWrap: "anywhere" }}>{heading}</h1>
-          <SearchBox defaultValue={query} hidden={{ type: place || undefined }} />
+    <>
+      <section className="bg-press-yellow text-press-ink">
+        <div className="mx-auto max-w-7xl px-5 pb-10 pt-11">
+          <h1 className="mb-6 break-words text-[clamp(48px,6.4vw,88px)]">
+            {results
+              ? `${results.totalCount.toLocaleString("en-US")} ${results.totalCount === 1 ? "result" : "results"} for ${query}`
+              : "Search the archive"}
+          </h1>
+          <SearchInput key={query} defaultValue={query} />
         </div>
       </section>
 
-      <div className="cx-wrap" style={{ paddingTop: 40, paddingBottom: 96, display: "flex", flexWrap: "wrap", gap: "40px 64px", alignItems: "flex-start" }}>
-        <div style={{ flex: "999 1 560px", minWidth: 0, display: "flex", flexDirection: "column", gap: 56 }}>
-          {!query || !results ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              <p className="cx-lede">
-                Search what anyone said on the show: a word, a guest, a symbol or an exact phrase. Transcript
-                results open at the moment it was said.
-              </p>
-              <p style={{ margin: 0, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0 20px", fontSize: 18 }}>
-                <span>Try</span>
-                {TRY.map((t) => (
-                  <Link key={t} href={`/search?q=${encodeURIComponent(t)}`} style={{ fontWeight: 600, minHeight: 44, display: "inline-flex", alignItems: "center", textUnderlineOffset: 4 }}>
-                    {t}
-                  </Link>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-start gap-x-16 gap-y-10 px-5 pb-24 pt-10">
+        <div className="min-w-0 flex-[999] basis-[560px] space-y-14 max-sm:basis-full">
+          {/* No query yet — somewhere to start */}
+          {!results && (
+            <section aria-labelledby="try-heading">
+              <h2 id="try-heading" className="text-[44px] leading-none">
+                Try one of these
+              </h2>
+              <ul className="mt-5 grid gap-x-10 border-t-3 border-ink sm:grid-cols-2">
+                {SUGGESTED.map((q) => (
+                  <li key={q} className="border-b border-line-strong">
+                    <Link
+                      href={`/search?q=${encodeURIComponent(q)}`}
+                      className="flex min-h-14 items-center text-xl font-semibold hover:text-evidence"
+                    >
+                      {q}
+                    </Link>
+                  </li>
                 ))}
+              </ul>
+              <p className="mt-6 text-lg">
+                Or browse{" "}
+                {BROWSE.map((link, i) => (
+                  <span key={link.href}>
+                    {i > 0 && (i === BROWSE.length - 1 ? " and " : ", ")}
+                    <Link href={link.href} className="press-link font-semibold">
+                      {link.label}
+                    </Link>
+                  </span>
+                ))}
+                .
               </p>
-              <div style={{ paddingTop: 22 }}><CardRow slugs={SECTION_CARDS.search} /></div>
-            </div>
-          ) : total === 0 ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <h2 className="cx-display cx-h2-44">Nothing matches {query}{place ? ` in ${noun(place, 2)}` : ""}</h2>
-              <p className="cx-lede">
-                Check the spelling or try a shorter phrase.{" "}
-                {place ? <Link href={href({})}>Look in everything</Link> : <>The <Link href="/oracle">Oracle</Link> reads for meaning rather than exact words.</>}
+              <CardFan slugs={SECTION_CARDS.search} className="mt-9" />
+            </section>
+          )}
+
+          {results && results.totalCount === 0 && (
+            <section>
+              <h2 className="text-[44px] leading-none">Nobody said that, as far as we can find</h2>
+              <p className="mt-4 text-lg leading-normal">
+                Try fewer words or another spelling.
+                {(selectedTypes.length > 0 || params.contentType || params.transcript) && (
+                  <>
+                    {" "}
+                    You can also{" "}
+                    <Link href={`/search?q=${encodeURIComponent(query)}`} className="press-link font-semibold">
+                      search without filters
+                    </Link>
+                    .
+                  </>
+                )}
               </p>
-            </div>
-          ) : place ? (
+            </section>
+          )}
+
+          {results && results.episodes.length > 0 && (
             <ResultSection
-              results={results}
-              place={place}
-              query={query}
-              limit={PAGE_SIZE}
-              pager={<Pager page={page} totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))} href={(p) => href({ type: place, page: p })} />}
+              id="episodes"
+              title="episodes"
+              singular="episode"
+              total={results.episodeTotalCount}
+              shown={results.episodes.length}
+              allHref={selectedTypes.length !== 1 ? buildSearchUrl(query, { ...params, type: "episodes" }) : undefined}
+            >
+              {results.episodes.map((ep) => (
+                <li key={ep.id}>
+                  <EpisodeRow episode={ep} title={<HighlightMatch text={ep.title} query={query} />}>
+                    {trustedSummary(ep.summaryShort) && (
+                      <HighlightMatch text={trustedSummary(ep.summaryShort) ?? ""} query={query} />
+                    )}
+                  </EpisodeRow>
+                </li>
+              ))}
+            </ResultSection>
+          )}
+          {results && selectedTypes.length === 1 && selectedTypes[0] === "episodes" && (
+            <PaginationControls
+              basePath="/search"
+              meta={{
+                page,
+                pageSize: 20,
+                totalCount: results.episodeTotalCount,
+                totalPages: Math.max(1, Math.ceil(results.episodeTotalCount / 20)),
+              }}
             />
-          ) : (
-            PLACE_ORDER.filter((p) => countFor(results, p) > 0).map((p) => {
-              const n = countFor(results, p);
-              return (
-                <ResultSection
-                  key={p}
-                  results={results}
-                  place={p}
+          )}
+
+          {results && results.transcripts.length > 0 && (
+            <ResultSection
+              id="transcripts"
+              title="transcript moments"
+              singular="transcript moment"
+              total={results.transcriptsTotalCount}
+              shown={results.transcripts.length}
+            >
+              {results.transcripts.map((seg) => (
+                <li key={seg.id}>
+                  <Link
+                    href={`/episodes/${seg.episodeSlug}?tab=transcript&t=${seg.startSeconds}`}
+                    className="group flex flex-wrap items-baseline gap-x-7 gap-y-1 border-b border-line-strong py-4"
+                  >
+                    <span className="w-24 text-lg font-bold underline underline-offset-4">
+                      {formatSeconds(seg.startSeconds)}
+                    </span>
+                    <span className="min-w-0 flex-1 basis-60">
+                      <span className="line-clamp-3 text-lg leading-normal">
+                        {seg.speakerLabel && <strong>{seg.speakerLabel}: </strong>}
+                        <HighlightMatch text={seg.text} query={query} />
+                      </span>
+                      <span className="mt-1 block text-[17px] text-ink-2 group-hover:text-evidence">{seg.episodeTitle}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ResultSection>
+          )}
+
+          {results && results.quotes.length > 0 && (
+            <ResultSection
+              id="quotes"
+              title="quotes"
+              singular="quote"
+              total={results.quotesTotalCount}
+              shown={results.quotes.length}
+            >
+              {results.quotes.map((quote) => (
+                <li key={quote.id} className="border-b border-line-strong py-5">
+                  <blockquote className="font-gothic text-[30px] font-medium leading-[1.12]">
+                    &ldquo;
+                    <HighlightMatch text={quote.text} query={query} />
+                    &rdquo;
+                  </blockquote>
+                  <p className="mt-2 text-[17px]">
+                    {quote.speakerName ?? "Unknown speaker"}
+                    {quote.episodeSlug && quote.episodeTitle && (
+                      <>
+                        , in{" "}
+                        <Link href={`/episodes/${quote.episodeSlug}`} className="press-link font-semibold">
+                          {quote.episodeTitle}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                  <QuoteShareButton quoteId={quote.id} quoteText={quote.text} />
+                </li>
+              ))}
+            </ResultSection>
+          )}
+
+          {results && results.people.length > 0 && (
+            <ResultSection
+              id="people"
+              title="people"
+              singular="person"
+              total={results.peopleTotalCount}
+              shown={results.people.length}
+            >
+              {results.people.map((person) => (
+                <EntityResult
+                  key={person.id}
+                  href={`/people/${person.slug}`}
+                  title={person.displayName}
+                  kind={PERSON_TYPE_LABEL[person.personType as PersonType]}
+                  summary={person.shortBio}
                   query={query}
-                  limit={EVERYTHING_PREVIEW}
-                  more={n > EVERYTHING_PREVIEW ? { href: href({ type: p }), label: `See all ${fmt(n)} ${noun(p, n)}` } : undefined}
                 />
-              );
-            })
+              ))}
+            </ResultSection>
+          )}
+
+          {results && results.lore.length > 0 && (
+            <ResultSection
+              id="lore"
+              title="lore entries"
+              singular="lore entry"
+              total={results.loreTotalCount}
+              shown={results.lore.length}
+            >
+              {results.lore.map((entry) => (
+                <EntityResult
+                  key={entry.id}
+                  href={`/lore/${entry.slug}`}
+                  title={entry.title}
+                  kind={entry.canonStatus.replace("_", " ")}
+                  summary={entry.summary}
+                  query={query}
+                />
+              ))}
+            </ResultSection>
+          )}
+
+          {results && results.topics.length > 0 && (
+            <ResultSection
+              id="topics"
+              title="topics"
+              singular="topic"
+              total={results.topicsTotalCount}
+              shown={results.topics.length}
+            >
+              {results.topics.map((topic) => (
+                <EntityResult
+                  key={topic.id}
+                  href={`/topics/${topic.slug}`}
+                  title={topic.title}
+                  summary={topic.description}
+                  query={query}
+                />
+              ))}
+            </ResultSection>
           )}
         </div>
 
-        <aside style={{ flex: "1 1 280px", display: "flex", flexDirection: "column", gap: 28 }}>
+        <aside className="flex-1 basis-72 space-y-8">
           {query && (
-            <nav aria-labelledby="look-in" style={{ display: "flex", flexDirection: "column" }}>
-              <p id="look-in" style={{ margin: "0 0 6px", fontSize: 18, fontWeight: 700 }}>Look in</p>
-              {PLACES.map((p) => {
-                const on = p.value === place;
-                const n = results && p.value ? countFor(results, p.value) : null;
-                return (
-                  <Link
-                    key={p.label}
-                    href={href({ type: p.value || undefined })}
-                    aria-current={on ? "true" : undefined}
-                    className="cx-check"
-                    style={{ textDecoration: "none", fontWeight: on ? 700 : 400 }}
-                  >
-                    <span
-                      aria-hidden="true"
-                      style={{ width: 22, height: 22, flex: "0 0 22px", borderRadius: "50%", border: "2px solid #14143a", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "#ffffff" }}
-                    >
-                      {on ? <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#2545c4" }} /> : null}
-                    </span>
-                    <span>{p.label}</span>
-                    {n !== null && !place ? <span className="cx-muted" style={{ fontSize: 16 }}>{fmt(n)}</span> : null}
-                  </Link>
-                );
-              })}
-            </nav>
+            <>
+              <FilterList
+                label="Look in"
+                options={[
+                  { label: "Everything", href: buildSearchUrl(query, { ...params, type: undefined }), on: selectedTypes.length === 0 },
+                  ...TYPES.map((t) => ({
+                    label: t.charAt(0).toUpperCase() + t.slice(1),
+                    href: buildSearchUrl(query, { ...params, type: t }),
+                    on: selectedTypes.includes(t),
+                  })),
+                ]}
+              />
+              <FilterList
+                label="Kind of episode"
+                options={["livestream", "original", "short", "clip"].map((ct) => {
+                  const on = params.contentType === ct;
+                  return {
+                    label: ct.charAt(0).toUpperCase() + ct.slice(1),
+                    href: buildSearchUrl(query, { ...params, contentType: on ? undefined : ct }),
+                    on,
+                  };
+                })}
+              />
+              <FilterList
+                label="Transcript"
+                options={(["yes", "no"] as const).map((val) => {
+                  const on = params.transcript === val;
+                  return {
+                    label: val === "yes" ? "Has a transcript" : "No transcript yet",
+                    href: buildSearchUrl(query, { ...params, transcript: on ? undefined : val }),
+                    on,
+                  };
+                })}
+              />
+            </>
           )}
-          <div className="cx-panel cx-on-dark" style={{ background: "#14143a", color: "#ffffff", padding: "28px 26px", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 14 }}>
-            <p className="cx-display" style={{ fontWeight: 600, fontSize: 34, lineHeight: 1 }}>Want one answer instead?</p>
-            <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>The Oracle reads the archive and replies with cited timestamps.</p>
-            <Link href="/oracle" className="cx-btn cx-btn-yellow" style={{ minHeight: 48, padding: "0 22px" }}>Ask the Oracle</Link>
+          <div className="on-dark rounded-[20px] bg-press-ink px-7 py-7 text-white">
+            <h2 className="text-[34px] leading-none">Want one answer instead?</h2>
+            <p className="mt-3 text-[17px] leading-normal">
+              The Oracle reads the archive and replies with cited timestamps.
+            </p>
+            <Link href="/oracle" className="press-btn mt-5 bg-press-yellow text-press-ink hover:bg-white">
+              Ask the Oracle
+            </Link>
           </div>
-          <p className="cx-small" style={{ margin: 0 }}>
-            Looking for a meaning rather than a word? <Link href="/search/deep">Try deep search</Link>.
-          </p>
         </aside>
       </div>
-    </div>
+    </>
   );
 }
 
+const TYPES = ["episodes", "transcripts", "people", "quotes", "lore", "topics"];
+
+const SUGGESTED = ["tarot", "mythology", "quantum", "panel discussion", "astrology", "Lilith", "Cupid and Psyche", "scary tales"];
+
+const BROWSE = [
+  { label: "episodes", href: "/episodes" },
+  { label: "people", href: "/people" },
+  { label: "lore", href: "/lore" },
+  { label: "topics", href: "/topics" },
+];
+
 function ResultSection({
-  results,
-  place,
-  query,
-  limit,
-  more,
-  pager,
+  id,
+  title,
+  singular,
+  total,
+  shown,
+  allHref,
+  children,
 }: {
-  results: GlobalSearchResults;
-  place: Place;
-  query: string;
-  limit: number;
-  more?: { href: string; label: string };
-  pager?: React.ReactNode;
+  id: string;
+  title: string;
+  singular: string;
+  total: number;
+  shown: number;
+  /** Link to every match, shown when this is only the first few. */
+  allHref?: string;
+  children: React.ReactNode;
 }) {
-  const n = countFor(results, place);
   return (
-    <section aria-labelledby={`r-${place}`} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <h2 id={`r-${place}`} className="cx-display cx-h2-44">
-        {fmt(n)} {noun(place, n)}
-      </h2>
-      <div className="cx-rows">
-        {place === "episodes" &&
-          results.episodes.slice(0, limit).map((e) => {
-            const summary = trustedSummary(e.summaryShort);
-            return (
-              <Link key={e.id} href={`/episodes/${e.slug}`} className="cx-result">
-                <DateCell date={e.airDate} />
-                <span className="cx-result-body">
-                  <span className="cx-result-title"><Highlight text={cleanTitle(e.title)} query={query} /></span>
-                  {summary ? <span className="cx-result-sum"><Highlight text={summary} query={query} /></span> : null}
-                </span>
-              </Link>
-            );
-          })}
-        {place === "transcripts" &&
-          results.transcripts.slice(0, limit).map((t) => (
-            <Link key={t.id} href={`/episodes/${t.episodeSlug}?t=${t.startSeconds}`} className="cx-result">
-              <span className="cx-row-date" style={{ fontSize: 30 }}>{formatSeconds(t.startSeconds)}</span>
-              <span className="cx-result-body">
-                <span className="cx-result-sum" style={{ color: "#14143a" }}>
-                  {t.speakerLabel ? <strong>{t.speakerLabel}: </strong> : null}
-                  <Highlight text={t.text} query={query} />
-                </span>
-                <span className="cx-small cx-muted">{cleanTitle(t.episodeTitle)}</span>
-              </span>
+    <section aria-labelledby={`${id}-results`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 id={`${id}-results`} className="text-[44px] leading-none">
+          {total.toLocaleString("en-US")} {total === 1 ? singular : title}
+        </h2>
+        {total > shown &&
+          (allHref ? (
+            <Link href={allHref} className="press-link text-lg font-bold">
+              See all
             </Link>
-          ))}
-        {place === "people" &&
-          results.people.slice(0, limit).map((p) => (
-            <Link key={p.id} href={`/people/${p.slug}`} className="cx-result">
-              <span className="cx-result-body">
-                <span className="cx-result-title"><Highlight text={p.displayName} query={query} /></span>
-                {p.shortBio ? <span className="cx-result-sum">{p.shortBio}</span> : null}
-              </span>
-            </Link>
-          ))}
-        {place === "quotes" &&
-          results.quotes.slice(0, limit).map((q) => {
-            const inner = (
-              <span className="cx-result-body">
-                <span className="cx-result-title" style={{ fontWeight: 500 }}>&ldquo;<Highlight text={q.text} query={query} />&rdquo;</span>
-                <span className="cx-small cx-muted">
-                  {[q.speakerName, q.episodeTitle ? cleanTitle(q.episodeTitle) : null].filter(Boolean).join(", ")}
-                </span>
-              </span>
-            );
-            return q.episodeSlug ? (
-              <Link key={q.id} href={`/episodes/${q.episodeSlug}`} className="cx-result">{inner}</Link>
-            ) : (
-              <div key={q.id} className="cx-result">{inner}</div>
-            );
-          })}
-        {place === "lore" &&
-          results.lore.slice(0, limit).map((l) => (
-            <Link key={l.id} href={`/lore/${l.slug}`} className="cx-result">
-              <span className="cx-result-body">
-                <span className="cx-result-title"><Highlight text={l.title} query={query} /></span>
-                {l.summary ? <span className="cx-result-sum">{l.summary}</span> : null}
-              </span>
-            </Link>
-          ))}
-        {place === "topics" &&
-          results.topics.slice(0, limit).map((t) => (
-            <Link key={t.id} href={`/topics/${t.slug}`} className="cx-result">
-              <span className="cx-result-body">
-                <span className="cx-result-title"><Highlight text={t.title} query={query} /></span>
-                {t.description ? <span className="cx-result-sum">{t.description}</span> : null}
-              </span>
-            </Link>
+          ) : (
+            <p className="text-[17px] text-ink-2">Showing {shown.toLocaleString("en-US")}</p>
           ))}
       </div>
-      {more ? (
-        <Link href={more.href} style={{ fontWeight: 700, fontSize: 18, textUnderlineOffset: 4, alignSelf: "flex-start", minHeight: 44, display: "inline-flex", alignItems: "center" }}>
-          {more.label}
-        </Link>
-      ) : null}
-      {pager}
+      <ul className="mt-4 border-t-3 border-ink">{children}</ul>
     </section>
+  );
+}
+
+function EntityResult({
+  href,
+  title,
+  kind,
+  summary,
+  query,
+}: {
+  href: string;
+  title: string;
+  kind?: string;
+  summary?: string | null;
+  query: string;
+}) {
+  return (
+    <li>
+      <Link href={href} className="group block border-b border-line-strong py-4">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-6">
+          <span className="text-xl font-semibold group-hover:text-evidence">
+            <HighlightMatch text={title} query={query} />
+          </span>
+          {kind && <span className="text-[17px] text-ink-2 first-letter:uppercase">{kind}</span>}
+        </span>
+        {summary && (
+          <span className="mt-1 line-clamp-2 text-[17px] leading-normal text-ink-2">
+            <HighlightMatch text={summary} query={query} />
+          </span>
+        )}
+      </Link>
+    </li>
+  );
+}
+
+function FilterList({ label, options }: { label: string; options: { label: string; href: string; on: boolean }[] }) {
+  return (
+    <nav aria-label={label}>
+      <h2 className="font-sans text-lg font-bold">{label}</h2>
+      <ul className="mt-1">
+        {options.map((o) => (
+          <li key={o.label}>
+            <Link
+              href={o.href}
+              aria-current={o.on ? "true" : undefined}
+              className="group flex min-h-11 items-center gap-3 text-lg hover:text-evidence aria-[current=true]:font-bold"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full border-2 border-ink group-aria-[current=true]:border-evidence"
+              >
+                <span className="h-3 w-3 rounded-full group-aria-[current=true]:bg-evidence" />
+              </span>
+              {o.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+// ── URL builder ─────────────────────────────────────────────────────
+
+function buildSearchUrl(
+  query: string,
+  params: Record<string, string | undefined>,
+) {
+  const sp = new URLSearchParams();
+  sp.set("q", query);
+  if (params.type) sp.set("type", params.type);
+  if (params.contentType) sp.set("contentType", params.contentType);
+  if (params.series) sp.set("series", params.series);
+  if (params.transcript) sp.set("transcript", params.transcript);
+  if (params.from) sp.set("from", params.from);
+  if (params.to) sp.set("to", params.to);
+  return `/search?${sp.toString()}`;
+}
+
+// ── Highlight component ─────────────────────────────────────────────
+// Wraps matched substrings in a <mark>
+
+function HighlightMatch({
+  text,
+  query,
+}: {
+  text: string;
+  query: string;
+}) {
+  if (!query || query.length === 0) return <>{text}</>;
+
+  // Escape regex specials in the query
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`(${escaped})`, "gi");
+  const parts = text.split(regex);
+
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <mark
+            key={i}
+            className="bg-press-yellow px-0.5 text-press-ink"
+          >
+            {part}
+          </mark>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
   );
 }

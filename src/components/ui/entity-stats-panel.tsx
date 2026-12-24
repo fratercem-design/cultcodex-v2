@@ -1,7 +1,7 @@
+import { MetaRow } from "@/components/ui/meta-row";
 import { SectionCard } from "@/components/ui/section-card";
 
 interface StatItem {
-  icon: string;
   label: string;
   value: number;
   suffix?: string;
@@ -21,22 +21,11 @@ export function EntityStatsPanel({
 
   return (
     <SectionCard title={title}>
-      <div className="space-y-2">
-        {stats.map((stat) => {
-          if (stat.value === 0) return null;
-          return (
-            <div key={stat.label} className="flex items-center justify-between">
-              <span className="flex items-center gap-2 font-mono text-xs text-text-muted">
-                <span className="text-sm">{stat.icon}</span>
-                {stat.label}
-              </span>
-              <span className="font-mono text-xs font-semibold text-text-primary">
-                {stat.value}{stat.suffix ?? ""}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      {stats
+        .filter((stat) => stat.value > 0)
+        .map((stat) => (
+          <MetaRow key={stat.label} label={stat.label} value={`${stat.value}${stat.suffix ?? ""}`} />
+        ))}
     </SectionCard>
   );
 }

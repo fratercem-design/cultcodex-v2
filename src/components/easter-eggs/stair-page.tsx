@@ -22,14 +22,14 @@ export function StairPage({
   prompt?: string;
 }) {
   return (
-    <div className="min-h-screen bg-void flex items-center justify-center px-4 py-20">
+    <div className="night min-h-screen bg-void flex items-center justify-center px-4 py-20">
       <div className="w-full max-w-lg space-y-8 text-center">
-        <p className="font-mono text-[12px] uppercase tracking-[0.3em] text-amber-300/50">{`▼ ${level}`}</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.3em] text-amber-300/80">{`▼ ${level}`}</p>
         <h1 className="font-display text-2xl font-bold text-text-primary">{heading}</h1>
         <div className="font-mono text-[13px] leading-relaxed text-text-muted space-y-3">{children}</div>
         {base && (
           <>
-            <p className="font-mono text-[12px] text-text-muted/70">{prompt}</p>
+            <p className="font-mono text-[12px] text-text-muted">{prompt}</p>
             <StairForm base={base} />
           </>
         )}

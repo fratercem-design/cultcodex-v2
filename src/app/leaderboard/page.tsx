@@ -2,10 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { RankBadge } from "@/components/rank/rank-badge";
 import { getLeaderboard } from "@/lib/rankings/leaderboard";
 import { buildMetadata } from "@/lib/seo";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 300;
 
@@ -16,61 +16,42 @@ export const metadata: Metadata = buildMetadata({
   path: "/leaderboard",
 });
 
-const MEDAL = ["①", "②", "③"];
-
 export default async function LeaderboardPage() {
   const entries = await getLeaderboard(50).catch(() => []);
 
   return (
     <>
-      <PageHero
-        title="THE ASCENDANT"
+      <PageHero cards={SECTION_CARDS.trials} tone="play"
+        title="The ascendant"
         subtitle="Who has gone deepest into the archive."
-        backgroundImage={SECTION_HEADERS.trials}
-        label="leaderboard"
       />
 
-      <div className="mx-auto max-w-3xl px-4 py-12 space-y-8">
-        <section className="text-center max-w-xl mx-auto space-y-2">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-8 *:max-w-3xl">
+        <section className="max-w-xl space-y-2">
           <p className="text-sm text-text-muted leading-relaxed">
-            Ranked by <Link href="/rank" className="text-accent-gold-text hover:underline">codex score</Link> —
+            Ranked by <Link href="/rank" className="text-accent-gold-text underline underline-offset-4">codex score</Link> —
             earned through contribution, collection, and time in the cult. Only members who&apos;ve
             joined the Member Roll appear here.
           </p>
         </section>
 
         {entries.length === 0 ? (
-          <div className="py-16 text-center space-y-3">
-            <p className="text-4xl text-accent-gold/20">▲</p>
+          <div className="space-y-3">
             <p className="font-mono text-sm text-text-muted">
               The leaderboard is empty. Be the first to ascend.
             </p>
-            <Link href="/rank" className="inline-block font-mono text-xs text-accent-gold-text hover:underline">
-              See your rank →
+            <Link href="/rank" className="inline-block font-mono text-xs text-accent-gold-text underline underline-offset-4">
+              See your rank
             </Link>
           </div>
         ) : (
-          <ol className="space-y-2">
+          <ol className="border-t-3 border-ink">
             {entries.map((e, i) => {
-              const top3 = i < 3;
               const Row = (
                 <div
-                  className={`flex items-center gap-4 rounded-xl border p-4 transition-all ${
-                    top3
-                      ? "border-accent-gold/30 bg-gradient-to-r from-accent-gold/5 to-surface"
-                      : "border-border bg-surface"
-                  } ${e.hasPage ? "hover:border-accent-gold/40 hover:-translate-y-0.5" : ""}`}
+                  className="group flex items-center gap-4 border-b border-line-strong py-4"
                 >
-                  {/* Position */}
-                  <div className="w-8 shrink-0 text-center">
-                    {top3 ? (
-                      <span className="text-2xl text-accent-gold" style={{ textShadow: "0 0 12px rgba(200, 57, 46,0.5)" }}>
-                        {MEDAL[i]}
-                      </span>
-                    ) : (
-                      <span className="font-mono text-sm text-text-muted">{i + 1}</span>
-                    )}
-                  </div>
+                  <span className="w-12 shrink-0 font-gothic text-[32px] font-semibold leading-none">{i + 1}</span>
 
                   {/* Avatar */}
                   {e.avatarUrl ? (
@@ -85,9 +66,9 @@ export default async function LeaderboardPage() {
 
                   {/* Name + title */}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-mono text-sm font-bold text-text-primary">{e.displayName}</p>
+                    <p className="truncate text-lg font-semibold group-hover:text-evidence">{e.displayName}</p>
                     {e.memberTitle && (
-                      <p className="truncate font-mono text-[12px] italic text-accent-gold-text/80">{e.memberTitle}</p>
+                      <p className="truncate font-mono text-[12px] italic text-accent-gold-text">{e.memberTitle}</p>
                     )}
                   </div>
 
@@ -114,13 +95,13 @@ export default async function LeaderboardPage() {
           </ol>
         )}
 
-        <section className="rounded-2xl border border-accent-violet/30 bg-gradient-to-b from-accent-violet/5 to-surface p-6 text-center space-y-3">
-          <h2 className="font-display text-lg font-bold text-text-primary">Climb the ranks.</h2>
-          <p className="font-mono text-[12px] text-text-muted max-w-md mx-auto leading-relaxed">
+        <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+          <h2 className="font-display text-[34px] font-bold text-ink">Climb the ranks.</h2>
+          <p className="font-mono text-[12px] text-text-muted max-w-md leading-relaxed">
             Your rank rises with every contribution. Check where you stand and what it takes to ascend.
           </p>
-          <Link href="/rank" className="inline-flex items-center gap-2 rounded-lg border border-accent-violet bg-accent-violet/15 px-6 py-3 font-mono text-xs font-bold text-accent-violet-text transition-all hover:bg-accent-violet/25">
-            See your rank →
+          <Link href="/rank" className="press-btn border-2 border-ink text-ink hover:bg-press-pale gap-2">
+            See your rank
           </Link>
         </section>
       </div>

@@ -163,13 +163,11 @@ export default async function CultLivePage() {
   const liveCount = allVideos.filter((v) => v.isLive).length;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 space-y-8">
+    <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
 
-      {/* Header */}
-      <div className="space-y-1">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">{"/// cult_live"}</p>
-        <div className="flex items-center gap-3">
-          <h1 className="font-display text-2xl font-bold text-white">Cult Live</h1>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="text-[clamp(44px,6.4vw,92px)] leading-[0.92]!">Cult live</h1>
           {liveCount > 0 && (
             <span className="flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1 font-mono text-[12px] font-bold text-white animate-pulse">
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
@@ -223,7 +221,7 @@ export default async function CultLivePage() {
               href={`https://www.youtube.com/watch?v=${v.videoId}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col rounded-xl border border-border bg-surface overflow-hidden hover:border-accent-gold/40 transition-colors"
+              className="border-t-3 border-ink group flex flex-col transition-colors"
             >
               {/* Thumbnail */}
               <div className="relative w-full overflow-hidden" style={{ paddingBottom: "56.25%" }}>
@@ -236,10 +234,10 @@ export default async function CultLivePage() {
                     className="object-cover group-hover:opacity-90 transition-opacity"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-accent-gold/10 to-void" />
+                  <div className="absolute inset-0" />
                 )}
                 {v.isLive && (
-                  <span className="absolute top-2 left-2 flex items-center gap-1 rounded bg-red-600 px-2 py-0.5 font-mono text-[12px] font-bold text-white uppercase tracking-wider">
+                  <span className="absolute top-2 left-2 flex items-center gap-1 rounded bg-red-600 px-2 py-0.5 font-mono text-[12px] font-bold text-white uppercase">
                     <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
                     LIVE
                   </span>
@@ -252,7 +250,7 @@ export default async function CultLivePage() {
               </div>
               {/* Info */}
               <div className="p-3 space-y-1 flex-1">
-                <p className="font-mono text-[12px] font-bold uppercase tracking-wider">
+                <p className="font-mono text-[12px] font-bold uppercase">
                   <span className={channelColor}>{v.channelTitle}</span>
                 </p>
                 <p className="text-xs font-medium text-text-primary leading-snug line-clamp-2 group-hover:text-accent-gold-text transition-colors">

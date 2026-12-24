@@ -28,13 +28,13 @@ export default async function WorkbookDownloadPage({
 
   if (!valid) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
-        <h1 className="font-display text-2xl font-bold text-accent-gold">That link didn&rsquo;t work</h1>
+      <div className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-center justify-center px-5 *:max-w-2xl">
+        <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)]">That link didn&rsquo;t work</h1>
         <p className="mt-3 text-sm leading-relaxed text-text-muted">
           It may have been cut short by your email app. Ask for a fresh one and it&rsquo;ll arrive in a minute.
         </p>
-        <Link href="/initiation" className="mt-6 font-mono text-xs text-accent-gold-text hover:underline">
-          Send me a new link →
+        <Link href="/initiation" className="mt-6 font-mono text-xs text-accent-gold-text underline underline-offset-4">
+          Send me a new link
         </Link>
       </div>
     );
@@ -44,16 +44,16 @@ export default async function WorkbookDownloadPage({
   const fileHref = `/api/workbook/download?${new URLSearchParams({ e: e!, t: t! })}`;
 
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
-      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">{"// "}the first gate</p>
-      <h1 className="mt-3 font-display text-3xl font-bold text-text-primary">Your workbook is ready, darling.</h1>
+    <div className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-center justify-center px-5 *:max-w-2xl">
+      <p className="font-mono text-[12px] uppercase text-accent-gold-text">{"// "}the first gate</p>
+      <h1 className="mt-3 font-display font-bold text-[clamp(44px,6.4vw,92px)]">Your workbook is ready, darling.</h1>
       <p className="mt-3 text-sm leading-relaxed text-text-muted">
         44 pages, US Letter. Print it or fill it in on a tablet. This link keeps working, so you can come back for
         another copy.
       </p>
       <a
         href={fileHref}
-        className="mt-6 rounded border border-accent-gold bg-accent-gold/15 px-6 py-3 font-mono text-sm font-bold text-accent-gold-text transition hover:bg-accent-gold/25"
+        className="press-btn bg-press-ink text-white hover:bg-press-blue mt-6"
       >
         Download the PDF
       </a>
@@ -62,9 +62,9 @@ export default async function WorkbookDownloadPage({
           <li key={s.href}>
             <Link
               href={s.href}
-              className="flex justify-between rounded border border-border px-4 py-3 font-mono text-xs text-text-primary transition hover:border-accent-gold/60"
+              className="border-t-2 border-ink pt-4 pb-5 flex justify-between font-mono text-xs text-text-primary"
             >
-              <span>{s.label} →</span>
+              <span>{s.label}</span>
               <span className="text-text-muted">{s.note}</span>
             </Link>
           </li>

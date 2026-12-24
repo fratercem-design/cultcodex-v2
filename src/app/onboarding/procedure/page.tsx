@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 3600;
 
@@ -240,27 +240,27 @@ function StageRow({ stage }: { stage: Stage }) {
   return (
     <div className="border-b border-border py-4 last:border-b-0 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-6">
       <div className="mb-2 sm:mb-0">
-        <p className="font-mono text-[12px] tracking-[0.12em] text-accent-gold-text">{stage.id}</p>
+        <p className="font-mono text-[12px] text-accent-gold-text">{stage.id}</p>
         <p className="font-serif text-base font-bold text-text-primary">{stage.name}</p>
-        <p className="mt-0.5 font-mono text-[12px] uppercase tracking-[0.14em] text-text-muted">
+        <p className="mt-0.5 font-mono text-[12px] uppercase text-text-muted">
           Owner &middot; {stage.owner}
         </p>
       </div>
       <dl className="space-y-1.5 font-mono text-xs leading-relaxed">
         <div className="sm:grid sm:grid-cols-[5.5rem_1fr] sm:gap-3">
-          <dt className="text-[12px] uppercase tracking-[0.16em] text-text-muted sm:pt-0.5">Trigger</dt>
+          <dt className="text-[12px] uppercase text-text-muted sm:pt-0.5">Trigger</dt>
           <dd className="text-text-muted">{stage.trigger}</dd>
         </div>
         <div className="sm:grid sm:grid-cols-[5.5rem_1fr] sm:gap-3">
-          <dt className="text-[12px] uppercase tracking-[0.16em] text-text-muted sm:pt-0.5">Action</dt>
+          <dt className="text-[12px] uppercase text-text-muted sm:pt-0.5">Action</dt>
           <dd className="text-text-muted">{stage.action}</dd>
         </div>
         <div className="sm:grid sm:grid-cols-[5.5rem_1fr] sm:gap-3">
-          <dt className="text-[12px] uppercase tracking-[0.16em] text-text-muted sm:pt-0.5">Hand-off</dt>
+          <dt className="text-[12px] uppercase text-text-muted sm:pt-0.5">Hand-off</dt>
           <dd className="text-text-muted">{stage.handoff}</dd>
         </div>
         <div className="sm:grid sm:grid-cols-[5.5rem_1fr] sm:gap-3">
-          <dt className="text-[12px] uppercase tracking-[0.16em] text-text-muted sm:pt-0.5">Done when</dt>
+          <dt className="text-[12px] uppercase text-text-muted sm:pt-0.5">Done when</dt>
           <dd className="text-accent-cyan">{stage.done}</dd>
         </div>
       </dl>
@@ -272,14 +272,13 @@ export default function OnboardingProcedurePage() {
   return (
     <div className="min-h-screen bg-void">
       <PageHero
-        title="THE FIRST GATE PROCEDURE"
+        cards={SECTION_CARDS.initiation}
+        title="The first gate procedure"
         subtitle="How a stranger becomes a fellow traveler — written down, so it happens the same way every time"
-        backgroundImage={SECTION_HEADERS.initiation}
-        label="procedure"
       />
 
-      <div className="mx-auto w-full max-w-4xl px-4 py-10 space-y-8">
-        <SectionCard accent="gold">
+      <div className="mx-auto w-full max-w-7xl px-5 py-10 space-y-8">
+        <SectionCard>
           <p className="font-serif text-lg italic text-accent-gold-text">
             &ldquo;I do not ask for worship. I ask for awakening.&rdquo;
           </p>
@@ -293,17 +292,17 @@ export default function OnboardingProcedurePage() {
             can hold us to it. Everything below is voluntary at every stage, for everyone,
             permanently.
           </p>
-          <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+          <p className="mt-3 font-mono text-[12px] uppercase text-text-muted">
             Owner &middot; Cult Master &nbsp;&bull;&nbsp; Automation &middot; Nyx &nbsp;&bull;&nbsp;
             Reviewed quarterly
           </p>
         </SectionCard>
 
         <section>
-          <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-accent-gold-text">
+          <h2 className="mb-3 text-[34px] font-semibold">
             00 &nbsp;The five rules that govern every track
           </h2>
-          <SectionCard accent="muted">
+          <SectionCard>
             <p className="mb-4 font-mono text-xs leading-relaxed text-text-muted">
               These are our stated values, converted from adjectives into operating constraints. If
               a step below ever conflicts with one of these, the rule wins and the step is wrong.
@@ -313,7 +312,7 @@ export default function OnboardingProcedurePage() {
                 <li key={p.value} className="py-3 sm:grid sm:grid-cols-[10rem_1fr] sm:gap-5">
                   <div className="mb-1 sm:mb-0">
                     <p className="font-serif text-base text-accent-gold-text">{p.value}</p>
-                    <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-text-muted">
+                    <p className="font-mono text-[12px] uppercase text-text-muted">
                       {p.counter}
                     </p>
                   </div>
@@ -324,7 +323,7 @@ export default function OnboardingProcedurePage() {
           </SectionCard>
         </section>
 
-        <SectionCard title="How to read this" accent="cyan">
+        <SectionCard title="How to read this">
           <p className="font-mono text-xs leading-relaxed text-text-muted">
             Three tracks run independently, and a person can be on more than one. Each stage states
             its <span className="text-text-primary">trigger</span> (what starts it), the{" "}
@@ -337,10 +336,10 @@ export default function OnboardingProcedurePage() {
         </SectionCard>
 
         <section>
-          <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-accent-gold-text">
+          <h2 className="mb-3 text-[34px] font-semibold">
             A &nbsp;Track A — The Traveler
           </h2>
-          <SectionCard accent="gold">
+          <SectionCard>
             <p className="mb-2 font-mono text-xs leading-relaxed text-text-muted">
               First contact through to a regular presence. Five stages, no gates in the coercive
               sense — every one is a door that only opens from the newcomer&rsquo;s side.
@@ -352,10 +351,10 @@ export default function OnboardingProcedurePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-accent-violet-text">
+          <h2 className="mb-3 text-[34px] font-semibold">
             B &nbsp;Track B — The Gatekeeper
           </h2>
-          <SectionCard accent="violet">
+          <SectionCard>
             <p className="mb-2 font-mono text-xs leading-relaxed text-text-muted">
               Moderators. The only track with real screening, because it is the only one that hands
               someone power over other people&rsquo;s participation.
@@ -367,10 +366,10 @@ export default function OnboardingProcedurePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-accent-cyan">
+          <h2 className="mb-3 text-[34px] font-semibold">
             C &nbsp;Track C — The Panel Guest
           </h2>
-          <SectionCard accent="cyan">
+          <SectionCard>
             <p className="mb-2 font-mono text-xs leading-relaxed text-text-muted">
               Anyone appearing on the Open Panel. Short track, high stakes: this is the one where a
               mistake goes out live and stays online.
@@ -382,10 +381,10 @@ export default function OnboardingProcedurePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-accent-gold-text">
+          <h2 className="mb-3 text-[34px] font-semibold">
             02 &nbsp;Shadow protocol — the escalation ladder
           </h2>
-          <SectionCard accent="muted">
+          <SectionCard>
             <p className="mb-3 font-mono text-xs leading-relaxed text-text-muted">
               Referenced by stage B3. Start at the lowest rung that fits. Move down freely; move up
               only with a stated reason. Nyx handles mechanical patterns before any of this begins,
@@ -412,10 +411,10 @@ export default function OnboardingProcedurePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-red-400">
+          <h2 className="mb-3 text-[34px] font-semibold">
             03 &nbsp;Red lines — never, in any track, for any reason
           </h2>
-          <SectionCard accent="red">
+          <SectionCard>
             <ul className="space-y-3">
               {RED_LINES.map((r) => (
                 <li key={r.title} className="font-mono text-xs leading-relaxed">
@@ -427,22 +426,22 @@ export default function OnboardingProcedurePage() {
           </SectionCard>
         </section>
 
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <div className="flex flex-wrap gap-3 pt-2">
           <Link
             href="/initiate"
-            className="rounded border border-accent-gold bg-accent-gold/15 px-5 py-2.5 font-mono text-sm font-bold text-accent-gold-text transition hover:bg-accent-gold/25"
+            className="press-btn bg-press-ink text-white hover:bg-press-blue"
           >
-            Walk through the first gate →
+            Walk through the first gate
           </Link>
           <Link
             href="/guide"
-            className="rounded border border-border px-5 py-2.5 font-mono text-sm text-text-muted transition hover:border-accent-cyan/60 hover:text-accent-cyan"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale"
           >
             Read the doctrine behind it
           </Link>
         </div>
 
-        <p className="pb-6 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+        <p className="pb-6 font-mono text-[12px] uppercase text-text-muted">
           No followers. Only fellow travelers.
         </p>
       </div>

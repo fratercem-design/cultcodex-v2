@@ -19,7 +19,7 @@ export function CardFan({ slugs, className, eager }: { slugs: readonly string[];
           sizes="128px"
           loading={eager ? "eager" : "lazy"}
           className={cn(
-            "relative h-14 w-14 rounded-md border border-white/25 object-cover shadow-lg shadow-black/60 transition-transform motion-safe:group-hover:-translate-y-1 sm:h-24 sm:w-24 lg:h-32 lg:w-32",
+            "relative h-20 w-20 rounded-[12px] border-3 border-press-ink object-cover transition-transform motion-safe:group-hover:-translate-y-1 sm:h-24 sm:w-24 lg:h-32 lg:w-32",
             i > 0 && "-ml-4 sm:-ml-5",
             TILT[i],
           )}

@@ -15,14 +15,7 @@ interface Props {
   topics: Array<{ id: string; title: string; slug: string }>;
 }
 
-const TOPIC_COLORS = [
-  "#C8392E", // gold
-  "#a855f7", // violet
-  "#00d9ff", // cyan
-  "#ef4444", // crimson
-  "#10b981", // emerald
-  "#f97316", // orange
-];
+const TOPIC_COLORS = ["#2545c4", "#c42a1b", "#8a6700", "#14143a", "#3a6fb8", "#8a4f9e"];
 
 function formatMonth(m: string) {
   const [year, month] = m.split("-");
@@ -34,7 +27,7 @@ function formatMonth(m: string) {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-surface border border-border rounded px-3 py-2 font-mono text-xs shadow-lg space-y-1">
+    <div className="bg-surface border border-border rounded px-3 py-2 font-mono text-xs space-y-1">
       <div className="text-text-muted text-[12px]">{formatMonth(label as string)}</div>
       {payload.map((p: { name: string; value: number; color: string }) => (
         <div key={p.name} className="flex items-center gap-2">
@@ -49,7 +42,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export function TopicPulseChart({ months, topics }: Props) {
   if (months.length === 0) return (
-    <p className="text-center font-mono text-xs text-text-muted py-8">No data yet</p>
+    <p className="font-mono text-xs text-text-muted py-8">No data yet</p>
   );
 
   return (
@@ -59,26 +52,26 @@ export function TopicPulseChart({ months, topics }: Props) {
           <defs>
             {topics.map((t, i) => (
               <linearGradient key={t.id} id={`grad-${i}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={TOPIC_COLORS[i] ?? "#6b7280"} stopOpacity={0.4} />
-                <stop offset="95%" stopColor={TOPIC_COLORS[i] ?? "#6b7280"} stopOpacity={0.05} />
+                <stop offset="5%" stopColor={TOPIC_COLORS[i] ?? "#45466a"} stopOpacity={0.4} />
+                <stop offset="95%" stopColor={TOPIC_COLORS[i] ?? "#45466a"} stopOpacity={0.05} />
               </linearGradient>
             ))}
           </defs>
           <XAxis
             dataKey="month"
             tickFormatter={formatMonth}
-            tick={{ fontSize: 9, fontFamily: "monospace", fill: "#6b7280" }}
-            axisLine={{ stroke: "#2a2a3e" }}
+            tick={{ fontSize: 14, fontFamily: "inherit", fill: "#45466a" }}
+            axisLine={{ stroke: "#a9adc4" }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fontSize: 9, fontFamily: "monospace", fill: "#6b7280" }}
+            tick={{ fontSize: 14, fontFamily: "inherit", fill: "#45466a" }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip content={<CustomTooltip />} />
           <Legend
-            wrapperStyle={{ fontSize: "9px", fontFamily: "monospace", color: "#6b7280" }}
+            wrapperStyle={{ fontSize: "15px", fontFamily: "inherit", color: "#45466a" }}
           />
           {topics.map((t, i) => (
             <Area
@@ -86,7 +79,7 @@ export function TopicPulseChart({ months, topics }: Props) {
               type="monotone"
               dataKey={t.title}
               stackId="1"
-              stroke={TOPIC_COLORS[i] ?? "#6b7280"}
+              stroke={TOPIC_COLORS[i] ?? "#45466a"}
               strokeWidth={1.5}
               fill={`url(#grad-${i})`}
             />

@@ -9,7 +9,6 @@ interface TierCheckoutButtonProps {
   role: string;
   priceMonthly: number;
   priceAnnual: number;
-  accent?: "gold" | "violet";
   /** Set true if the user isn't signed in — button routes to sign-in first. */
   requireSignIn?: boolean;
   /** Override the leading verb in the CTA (defaults to "Become"). */
@@ -27,7 +26,6 @@ export function TierCheckoutButton({
   role,
   priceMonthly,
   priceAnnual,
-  accent = "gold",
   requireSignIn = false,
   verb = "Become",
 }: TierCheckoutButtonProps) {
@@ -37,10 +35,7 @@ export function TierCheckoutButton({
   // the discount cost. Monthly stays one tap away.
   const [interval, setInterval] = useState<BillingInterval>("year");
 
-  // "Months free" framing ("get 12, pay for 10") converts better than flat
-  // dollar savings.
-  const annualIfMonthly = priceMonthly * 12;
-  const monthsFree = priceMonthly > 0 ? Math.round((annualIfMonthly - priceAnnual) / priceMonthly) : 0;
+  const annualSaving = priceMonthly * 12 - priceAnnual;
   const displayPrice = interval === "year" ? `$${priceAnnual}/yr` : `$${priceMonthly}/mo`;
 
   async function handleClick() {
@@ -71,51 +66,34 @@ export function TierCheckoutButton({
     }
   }
 
-  const accentClasses =
-    accent === "violet"
-      ? "border-accent-violet bg-accent-violet/15 text-accent-violet-text hover:bg-accent-violet/25 hover:shadow-accent-violet/20"
-      : "border-accent-gold bg-accent-gold/15 text-accent-gold-text hover:bg-accent-gold/25 hover:shadow-accent-gold/20";
-
-  const activeToggle =
-    accent === "violet"
-      ? "bg-accent-violet/20 text-accent-violet-text border-accent-violet/50"
-      : "bg-accent-gold/20 text-accent-gold-text border-accent-gold/50";
-
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-center gap-1 rounded-lg border border-border bg-void/40 p-1">
-        <button
-          type="button"
-          onClick={() => setInterval("month")}
-          className={`flex-1 rounded-md border px-3 py-1.5 font-mono text-[12px] uppercase tracking-widest transition-colors ${
-            interval === "month" ? activeToggle : "border-transparent text-text-muted hover:text-text-primary"
-          }`}
-        >
-          Monthly
-        </button>
-        <button
-          type="button"
-          onClick={() => setInterval("year")}
-          className={`flex-1 rounded-md border px-3 py-1.5 font-mono text-[12px] uppercase tracking-widest transition-colors ${
-            interval === "year" ? activeToggle : "border-transparent text-text-muted hover:text-text-primary"
-          }`}
-        >
-          Annual{monthsFree > 0 ? ` · ${monthsFree} months free` : ""}
-        </button>
+      <div role="group" aria-label="Billing" className="flex gap-1 rounded-xl border-3 border-current p-1">
+        {(["month", "year"] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setInterval(value)}
+            aria-pressed={interval === value}
+            className="min-h-11 flex-1 rounded-[7px] px-3 text-[17px] font-bold aria-pressed:bg-press-ink aria-pressed:text-white"
+          >
+            {value === "month" ? "Monthly" : `Annual${annualSaving > 0 ? `, save $${annualSaving}` : ""}`}
+          </button>
+        ))}
       </div>
 
       <button
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className={`w-full rounded-lg border px-6 py-3 font-mono text-sm font-bold transition-all hover:shadow-lg disabled:opacity-50 ${accentClasses}`}
+        className="press-btn min-h-15 w-full bg-white text-xl text-press-ink hover:bg-press-ink hover:text-white disabled:opacity-60"
       >
         {loading
-          ? "Redirecting to checkout…"
-          : `${requireSignIn ? "Sign in to become" : verb} ${role} — ${displayPrice}`}
+          ? "Redirecting to checkout"
+          : `${requireSignIn ? "Sign in to become" : verb} ${role}, ${displayPrice}`}
       </button>
       {error && (
-        <p className="font-mono text-[12px] text-red-400 text-center">
+        <p role="alert" className="rounded-[10px] bg-white px-4 py-3 text-base font-semibold text-error">
           {error}
         </p>
       )}

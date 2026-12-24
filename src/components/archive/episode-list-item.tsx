@@ -39,10 +39,10 @@ export function EpisodeListItem({
   return (
     <Link
       href={`/episodes/${slug}`}
-      className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-3 transition-colors hover:border-accent-gold/30 hover:bg-elevated"
+      className="group flex items-start gap-4 border-b border-line-strong py-4"
     >
       {/* 16:9 thumbnail */}
-      <div className="relative h-[47px] w-[84px] flex-shrink-0 rounded overflow-hidden bg-gradient-to-br from-accent-gold/10 to-accent-violet/10">
+      <div className="relative h-[47px] w-[84px] flex-shrink-0 overflow-hidden rounded-md bg-press-pale">
         {thumbnailUrl && (
           <Image
             src={thumbnailUrl}
@@ -57,7 +57,7 @@ export function EpisodeListItem({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 mb-0.5">
           {epNum && (
-            <span className="font-mono text-[12px] text-accent-gold-text font-bold">
+            <span className="text-base font-bold text-accent-gold-text">
               {epNum}
             </span>
           )}
@@ -65,7 +65,7 @@ export function EpisodeListItem({
             <span className="text-text-muted" aria-hidden="true">·</span>
           )}
           {airDate && (
-            <time dateTime={airDate.toISOString()} className="font-mono text-[12px] text-text-muted">
+            <time dateTime={airDate.toISOString()} className="text-base text-ink-2">
               {formatDate(airDate)}
             </time>
           )}
@@ -73,11 +73,11 @@ export function EpisodeListItem({
             <TranscriptBadge segmentCount={segmentCount} />
           )}
         </div>
-        <Heading className="text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors line-clamp-2">
+        <Heading className="line-clamp-2 font-sans text-lg font-semibold leading-tight group-hover:text-evidence">
           {title}
         </Heading>
         {trustedSummary(summaryShort) && (
-          <p className="mt-1 text-xs text-text-muted line-clamp-2">
+          <p className="mt-1 line-clamp-2 text-base leading-snug text-ink-2">
             {trustedSummary(summaryShort)}
           </p>
         )}

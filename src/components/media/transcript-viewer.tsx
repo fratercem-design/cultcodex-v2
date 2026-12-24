@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { formatSeconds } from "@/lib/format/duration";
 import type { TranscriptBlock } from "@/lib/transcript/group-segments";
@@ -21,13 +22,6 @@ interface TranscriptViewerProps {
   episodeSlug?: string;
 }
 
-const SPEAKER_COLORS = [
-  "text-accent-gold-text",
-  "text-accent-gold-text",
-  "text-accent-cyan",
-  "text-accent-violet-text",
-];
-
 export function TranscriptViewer({
   blocks,
   hasVideoEmbed,
@@ -43,18 +37,7 @@ export function TranscriptViewer({
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
 
   const hasSignalData = signalMap && Object.keys(signalMap).length > 0;
-  const containerRef = useRef<HTMLDivElement>(null);
   const segmentRefs = useRef<Map<number, HTMLDivElement>>(new Map());
-
-  // Build speaker color map
-  const speakerColorMap = useMemo(() => {
-    const map = new Map<string, string>();
-    const uniqueSpeakers = [...new Set(blocks.map((b) => b.speakerLabel).filter(Boolean))] as string[];
-    uniqueSpeakers.forEach((speaker, i) => {
-      map.set(speaker, SPEAKER_COLORS[i % SPEAKER_COLORS.length]);
-    });
-    return map;
-  }, [blocks]);
 
   // A block covers several cues, so it counts as signal if any cue in it does.
   const classifyBlock = useCallback(
@@ -179,7 +162,7 @@ export function TranscriptViewer({
     const parts = text.split(regex);
     return parts.map((part, i) =>
       regex.test(part) ? (
-        <mark key={i} className="bg-accent-gold/20 text-accent-gold-text rounded-sm px-0.5">
+        <mark key={i} className="bg-press-yellow px-0.5 text-press-ink">
           {part}
         </mark>
       ) : (
@@ -189,67 +172,56 @@ export function TranscriptViewer({
   }
 
   return (
-    <div onKeyDown={handleKeyDown} tabIndex={0} className="outline-none">
-      {/* Signal/Noise filter bar */}
-      {hasSignalData && (
-        <div className="mb-3 flex items-center gap-1.5">
-          <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted mr-1">Filter:</span>
-          {(["all", "signal", "highlighted"] as FilterMode[]).map((mode) => (
-            <button
-              key={mode}
-              onClick={() => setFilterMode(mode)}
-              className={`px-2.5 py-1 rounded font-mono text-[12px] uppercase tracking-wider transition-colors border ${
-                filterMode === mode
-                  ? mode === "signal"
-                    ? "border-green-500/60 bg-green-500/15 text-green-400"
-                    : "border-accent-gold/50 bg-accent-gold/10 text-accent-gold-text"
-                  : "border-border text-text-muted hover:text-text-primary hover:border-border/60"
-              }`}
-            >
-              {mode === "all" ? "Raw" : mode === "signal" ? "Signal only" : "Highlighted"}
-            </button>
-          ))}
-          {filterMode === "signal" && (
-            <span className="font-mono text-[12px] text-text-muted ml-1">
-              {filtered.length} signal moment{filtered.length !== 1 ? "s" : ""}
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Search bar */}
-      <div className="mb-3 flex items-center gap-2">
+    <div onKeyDown={handleKeyDown} tabIndex={0}>
+      <label className="grid gap-2 text-[17px] font-bold">
+        Find in this episode
         <input
-          type="text"
+          type="search"
           value={searchQuery}
           onChange={(e) => {
             setSearchQuery(e.target.value);
             setActiveIndex(-1);
           }}
-          placeholder="Search transcript..."
-          className="flex-1 rounded border border-border bg-elevated px-3 py-1.5 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent-gold focus:outline-none"
+          className="press-field h-14 w-full text-lg"
         />
-        {searchQuery && (
-          <span className="font-mono text-[12px] text-text-muted whitespace-nowrap">
-            {filtered.length} of {blocks.length}
-          </span>
-        )}
-      </div>
+      </label>
+
+      {/* Signal/Noise filter bar */}
+      {hasSignalData && (
+        <div role="group" aria-label="Filter" className="mt-3 flex flex-wrap items-center gap-x-5">
+          {(["all", "signal", "highlighted"] as FilterMode[]).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setFilterMode(mode)}
+              aria-pressed={filterMode === mode}
+              className="min-h-11 text-[17px] font-semibold decoration-press-red decoration-3 underline-offset-8 hover:text-evidence aria-pressed:underline"
+            >
+              {mode === "all" ? "Everything" : mode === "signal" ? "Signal only" : "Highlight signal"}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <p role="status" className="mt-2 min-h-6 text-base text-ink-2">
+        {(searchQuery.trim() || filterMode === "signal") &&
+          `${filtered.length.toLocaleString("en-US")} of ${blocks.length.toLocaleString("en-US")} passages`}
+      </p>
 
       {/* Segment list */}
-      <div ref={containerRef} className="space-y-1 max-h-[600px] overflow-y-auto pr-1">
+      <div className="mt-2 max-h-[680px] overflow-y-auto border-t-3 border-ink">
         {filtered.map((seg, idx) => {
           const isActive = idx === activeIndex;
           const signalClass = classifyBlock(seg);
           const showHighlight = filterMode === "highlighted" && hasSignalData;
 
-          const borderCls = isActive
-            ? "border-accent-gold bg-accent-gold/5"
+          const tone = isActive
+            ? "bg-[#fbe38d] text-press-ink"
             : showHighlight && signalClass === "signal"
-            ? "border-green-500/60 bg-green-500/5 hover:bg-green-500/8"
-            : showHighlight && signalClass === "noise"
-            ? "border-red-500/30 opacity-50 hover:opacity-70"
-            : "border-transparent hover:bg-elevated";
+              ? "bg-press-pale text-press-ink"
+              : showHighlight && signalClass === "noise"
+                ? "opacity-60"
+                : "";
 
           return (
             <div
@@ -257,76 +229,69 @@ export function TranscriptViewer({
               ref={(el) => {
                 if (el) segmentRefs.current.set(idx, el);
               }}
-              className={`group flex gap-3 rounded px-2 py-1.5 transition-colors border-l-2 ${borderCls}`}
+              className={`flex gap-4 border-b border-line px-2 py-4 ${tone}`}
               onClick={() => setActiveIndex(idx)}
             >
               {/* Timestamp */}
               {hasVideoEmbed ? (
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     seekTo(seg.startSeconds);
                   }}
-                  className="shrink-0 font-mono text-[12px] text-accent-gold-text/80 w-14 text-right pt-0.5 hover:text-accent-gold-text transition-colors cursor-pointer"
+                  className="-my-2 min-h-11 w-17 shrink-0 self-start text-left text-[17px] font-bold underline underline-offset-4 hover:text-evidence"
                   title={`Jump to ${formatSeconds(seg.startSeconds)}`}
                 >
                   {formatSeconds(seg.startSeconds)}
                 </button>
               ) : (
-                <span className="shrink-0 font-mono text-[12px] text-accent-gold-text/80 w-14 text-right pt-0.5">
-                  {formatSeconds(seg.startSeconds)}
-                </span>
+                <span className="w-17 shrink-0 text-[17px] font-bold">{formatSeconds(seg.startSeconds)}</span>
               )}
 
               {/* Content */}
               <div className="min-w-0 flex-1">
-                {seg.speakerLabel && (
-                  <span
-                    className={`font-mono text-[12px] font-bold uppercase ${
-                      speakerColorMap.get(seg.speakerLabel) ?? "text-accent-violet-text"
-                    }`}
-                  >
-                    {seg.speakerLabel}
-                  </span>
-                )}
-                <p className="text-sm text-text-primary">
+                <p className="text-lg leading-relaxed">
+                  {seg.speakerLabel && <strong>{seg.speakerLabel}: </strong>}
                   {searchQuery ? highlightText(seg.text, searchQuery) : seg.text}
                 </p>
-              </div>
-
-              {/* Share + copy buttons */}
-              <div className="shrink-0 self-start flex items-center gap-1.5 pt-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                {episodeSlug && (
-                  <button
-                    onClick={(e) => { e.stopPropagation(); shareSegment(seg); }}
-                    title="Share a link to this moment"
-                    className="font-mono text-[12px] text-text-muted hover:text-accent-cyan transition-colors"
-                  >
-                    {sharedId === seg.id ? "✓ link" : "🔗"}
-                  </button>
+                {isActive && (
+                  <div className="mt-1 flex gap-5 text-base font-semibold">
+                    {episodeSlug && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); shareSegment(seg); }}
+                        className="min-h-11 underline underline-offset-4"
+                      >
+                        {sharedId === seg.id ? "Link copied" : "Share this moment"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); copySegment(seg); }}
+                      className="min-h-11 underline underline-offset-4"
+                    >
+                      {copiedId === seg.id ? "Copied" : "Copy text"}
+                    </button>
+                  </div>
                 )}
-                <button
-                  onClick={(e) => { e.stopPropagation(); copySegment(seg); }}
-                  title="Copy segment text"
-                  className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors"
-                >
-                  {copiedId === seg.id ? "✓" : "⎘"}
-                </button>
               </div>
             </div>
           );
         })}
 
         {filtered.length === 0 && searchQuery && (
-          <p className="py-4 text-center font-mono text-xs text-text-muted">
-            No segments match &ldquo;{searchQuery}&rdquo;
+          <p className="py-5 text-lg">
+            No one says that in this episode.{" "}
+            <Link href={`/search?q=${encodeURIComponent(searchQuery.trim())}`} className="press-link font-semibold">
+              Search every episode
+            </Link>
           </p>
         )}
       </div>
 
-      {/* Keyboard hint */}
-      <p className="mt-2 font-mono text-[12px] text-text-muted">
-        ↑↓ navigate{hasVideoEmbed ? " · Enter seek" : ""} · Click to select
+      <p className="mt-3 text-base text-ink-2">
+        Select a passage to share or copy it. Arrow keys move between passages{hasVideoEmbed ? ", and Enter plays one" : ""}.
       </p>
     </div>
   );

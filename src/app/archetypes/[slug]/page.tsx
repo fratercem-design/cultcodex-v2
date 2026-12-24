@@ -58,17 +58,17 @@ export default async function ArchetypePage({ params }: Props) {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-2xl px-4 pt-16 pb-20">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-16 pb-20 *:max-w-2xl">
         {/* Back */}
         <Link
           href="/archetypes"
-          className="mb-10 inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted transition-colors hover:text-text-muted"
+          className="mb-10 inline-flex items-center gap-1.5 font-mono text-[12px] uppercase text-text-muted transition-colors hover:text-text-muted"
         >
           ← All archetypes
         </Link>
 
         {/* Header */}
-        <header className="mb-10 text-center">
+        <header className="mb-10">
           <div
             className="mb-5 text-7xl leading-none"
             style={{ color: archetype.color }}
@@ -77,30 +77,30 @@ export default async function ArchetypePage({ params }: Props) {
           </div>
 
           <p
-            className="mb-3 font-mono text-[12px] uppercase tracking-[0.12em]"
+            className="mb-3 font-mono text-[12px] uppercase"
             style={{ color: archetype.color, opacity: 0.7 }}
           >
             Archetype
           </p>
 
-          <h1 className="font-display text-4xl font-bold italic text-text-primary">
+          <h1 className="font-display font-bold italic text-[clamp(44px,6.4vw,92px)] text-ink">
             {archetype.name}
           </h1>
 
           <div
-            className="mx-auto mt-5 w-16 h-px"
+            className="mt-5 w-16 h-px"
             style={{ backgroundColor: archetype.color, opacity: 0.4 }}
           />
         </header>
 
         {/* Summary */}
-        <p className="mb-8 text-center font-serif text-lg italic leading-relaxed text-text-primary">
+        <p className="mb-8 font-serif text-lg italic leading-relaxed text-text-primary">
           {archetype.summary}
         </p>
 
         {/* Extended description */}
         <div
-          className="mb-10 rounded-xl border p-6"
+          className="border-t-2 border-ink pt-4 pb-5 mb-10"
           style={{ borderColor: `${archetype.color}25`, backgroundColor: `${archetype.color}08` }}
         >
           <p className="font-serif text-sm leading-relaxed text-text-muted">
@@ -110,10 +110,8 @@ export default async function ArchetypePage({ params }: Props) {
 
         {/* Shareable card */}
         <div className="mb-12 space-y-3">
-          <p className="text-center font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// share_your_archetype"}
-          </p>
-          <ShareArchetypeCard
+          <p className="text-xl font-bold text-ink">Share your archetype</p>
+<ShareArchetypeCard
             slug={archetype.slug}
             color={archetype.color}
             name={archetype.name}
@@ -125,7 +123,7 @@ export default async function ArchetypePage({ params }: Props) {
           {prev ? (
             <Link
               href={`/archetypes/${prev.slug}`}
-              className="group flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted transition-colors hover:text-text-muted"
+              className="group flex items-center gap-2 font-mono text-[12px] uppercase text-text-muted transition-colors hover:text-text-muted"
             >
               <span className="text-base" style={{ color: prev.color }}>
                 {prev.glyph}
@@ -138,9 +136,9 @@ export default async function ArchetypePage({ params }: Props) {
           {next ? (
             <Link
               href={`/archetypes/${next.slug}`}
-              className="group flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted transition-colors hover:text-text-muted"
+              className="group flex items-center gap-2 font-mono text-[12px] uppercase text-text-muted transition-colors hover:text-text-muted"
             >
-              <span>{next.name} →</span>
+              <span>{next.name}</span>
               <span className="text-base" style={{ color: next.color }}>
                 {next.glyph}
               </span>

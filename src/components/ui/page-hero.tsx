@@ -1,48 +1,33 @@
-import Image from "next/image";
+import type { ReactNode } from "react";
 import { CardFan } from "@/components/ui/card-fan";
-import { SacredGeometryOverlay, FloatingParticles } from "@/components/graphics/sacred-geometry";
-import { cardsForHeader } from "@/lib/card-art";
+
+/* Band color says which part of the site a page belongs to, in the footer's
+   groups: archive is yellow, myth is blue, play is red, help stays on paper. */
+const TONES = {
+  paper: { band: "", sub: "text-ink-2", pad: "pb-6 pt-12" },
+  archive: { band: "bg-press-yellow text-press-ink", sub: "", pad: "py-12" },
+  myth: { band: "on-dark bg-press-blue text-white", sub: "", pad: "py-12" },
+  play: { band: "on-dark bg-press-red text-white", sub: "", pad: "py-12" },
+};
 
 interface PageHeroProps {
   title: string;
-  subtitle?: string;
-  backgroundImage: string;
-  label?: string;
+  subtitle?: ReactNode;
+  tone?: keyof typeof TONES;
+  /** Three card paintings to show beside the title. */
+  cards?: readonly string[];
 }
 
-export function PageHero({ title, subtitle, backgroundImage, label }: PageHeroProps) {
-  const cards = cardsForHeader(backgroundImage);
+export function PageHero({ title, subtitle, tone = "paper", cards }: PageHeroProps) {
+  const t = TONES[tone];
   return (
-    <section className="relative flex min-h-[160px] sm:min-h-[200px] items-end overflow-hidden">
-      <Image
-        src={backgroundImage}
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-void via-black/60 to-black/40" />
-      <SacredGeometryOverlay />
-      <FloatingParticles count={8} />
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col-reverse gap-3 px-4 pb-6 pt-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+    <section className={t.band}>
+      <div className={`mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-12 gap-y-7 px-5 ${t.pad}`}>
         <div className="min-w-0">
-          {label && (
-            <p
-              className="mb-1.5 font-mono text-[12px] uppercase tracking-[0.12em]"
-              style={{ color: "var(--neon)", textShadow: "var(--glow-neon)" }}
-            >
-              {"// "}{label}
-            </p>
-          )}
-          <h1 className="font-serif text-2xl sm:text-3xl font-black tracking-tight text-accent-gold drop-shadow-md">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="mt-1 font-mono text-sm text-accent-cyan">{subtitle}</p>
-          )}
+          <h1 className="text-[clamp(44px,6.4vw,92px)] leading-[0.92]!">{title}</h1>
+          {subtitle && <p className={`mt-5 max-w-[56ch] text-xl leading-normal ${t.sub}`}>{subtitle}</p>}
         </div>
-        {cards.length > 0 && <CardFan slugs={cards} eager className="shrink-0 self-end sm:pr-2" />}
+        {cards && <CardFan slugs={cards} eager className="shrink-0" />}
       </div>
     </section>
   );

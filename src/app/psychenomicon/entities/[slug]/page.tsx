@@ -44,11 +44,11 @@ export default async function EntityPage({ params }: PageProps) {
   if (!canRead) {
     return (
       <div className="min-h-screen bg-void flex items-center justify-center">
-        <div className="text-center space-y-4 px-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text">{"/// initiate_only"}</p>
+        <div className="space-y-4 px-4">
+          <p className="text-xl font-bold text-ink">Initiate only</p>
           <p className="font-display text-xl font-bold text-text-primary">Entity sealed.</p>
-          <Link href="/premium#access" className="inline-flex items-center gap-2 rounded border border-accent-violet/50 bg-accent-violet/10 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/20 transition-colors">
-            Become Initiate+ →
+          <Link href="/premium#access" className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2">
+            Become Initiate+
           </Link>
         </div>
       </div>
@@ -134,14 +134,14 @@ export default async function EntityPage({ params }: PageProps) {
   return (
     <div className="min-h-screen bg-void">
       {/* Header */}
-      <header className="border-b border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void py-12 px-4">
-        <div className="mx-auto max-w-4xl space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
+      <header className="border-b border-accent-violet/20 py-12 px-4">
+        <div className="max-w-4xl space-y-3">
+          <p className="font-mono text-[12px] uppercase text-accent-violet-text">
             ψ PSYCHENOMICON · ENTITY ψ
           </p>
           <div className="flex flex-wrap items-start gap-4">
             <div className="flex-1 min-w-0">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-text-primary">{entity.name}</h1>
+              <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">{entity.name}</h1>
               {entity.primaryArchetype && (
                 <p className="font-mono text-sm text-accent-violet-text mt-1">{entity.primaryArchetype}</p>
               )}
@@ -160,7 +160,7 @@ export default async function EntityPage({ params }: PageProps) {
                 {entity.appearances.length} chapter{entity.appearances.length !== 1 ? "s" : ""}
               </span>
               {shifts.length > 0 && (
-                <span className="inline-flex items-center gap-1 rounded border border-accent-gold/40 bg-accent-gold/10 px-2 py-0.5 font-mono text-[12px] text-accent-gold-text">
+                <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase inline-flex items-center gap-1">
                   ⚠ {shifts.length} shift{shifts.length !== 1 ? "s" : ""} detected
                 </span>
               )}
@@ -170,7 +170,7 @@ export default async function EntityPage({ params }: PageProps) {
           {entity.behaviorPatterns.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-2">
               {entity.behaviorPatterns.map((p) => (
-                <span key={p} className="inline-flex items-center rounded border border-border px-2 py-0.5 font-mono text-[12px] text-text-muted">
+                <span key={p} className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase inline-flex items-center">
                   {p}
                 </span>
               ))}
@@ -179,7 +179,7 @@ export default async function EntityPage({ params }: PageProps) {
         </div>
       </header>
 
-      <div className="mx-auto max-w-4xl px-4 py-10 grid gap-8 lg:grid-cols-3">
+      <div className="mx-auto max-w-7xl px-5 py-10 grid gap-8 lg:grid-cols-3">
         {/* Main */}
         <div className="lg:col-span-2 space-y-8">
 
@@ -194,9 +194,9 @@ export default async function EntityPage({ params }: PageProps) {
           {/* Archetype shift alerts */}
           {shifts.length > 0 && (
             <div className="space-y-2">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">{"/// shift_alerts"}</p>
-              {shifts.map((s, i) => (
-                <div key={i} className="rounded border border-accent-gold/20 bg-accent-gold/5 px-4 py-3 space-y-1">
+              <p className="text-xl font-bold text-ink">Shift alerts</p>
+{shifts.map((s, i) => (
+                <div key={i} className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-[12px] text-accent-gold-text">⚠ CH.{String(s.chapterNumber).padStart(3, "0")}</span>
                     <span className="font-mono text-[12px] text-text-muted">{s.from}</span>
@@ -212,11 +212,11 @@ export default async function EntityPage({ params }: PageProps) {
           {/* Pattern detection */}
           {patterns.length > 0 && (
             <div className="space-y-2">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// behavioral_patterns"}</p>
-              <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
+              <p className="text-xl font-bold text-ink">Behavioral patterns</p>
+          <div className="border-t-2 border-ink pt-4 pb-5 space-y-2">
                 {patterns.map((p, i) => (
                   <div key={i} className="flex items-start gap-2.5">
-                    <span className="font-mono text-[12px] text-accent-violet-text/70 flex-shrink-0 mt-0.5">▸</span>
+                    <span className="font-mono text-[12px] text-accent-violet-text flex-shrink-0 mt-0.5">▸</span>
                     <p className="text-xs text-text-muted leading-relaxed">{p}</p>
                   </div>
                 ))}
@@ -226,8 +226,8 @@ export default async function EntityPage({ params }: PageProps) {
 
           {/* Chapter appearances timeline */}
           <section className="space-y-4">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// chapter_appearances"}</p>
-            {entity.appearances.length > 0 ? (
+            <p className="text-xl font-bold text-ink">Chapter appearances</p>
+{entity.appearances.length > 0 ? (
               <div className="relative pl-6">
                 <div className="absolute left-[9px] top-2 bottom-2 w-px bg-border" />
                 <div className="space-y-4">
@@ -240,16 +240,16 @@ export default async function EntityPage({ params }: PageProps) {
                         <div className={`absolute -left-6 top-1.5 h-3 w-3 rounded-full border-2 border-void ${
                           ap.chapter.isMajorEvent ? "bg-accent-gold" : isLast ? "bg-accent-violet" : "bg-border"
                         }`} />
-                        <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
+                        <div className="border-t-2 border-ink pt-4 pb-5 space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <Link
                               href={`/psychenomicon/chapters/${ap.chapter.slug}`}
-                              className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors"
+                              className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4"
                             >
                               CH.{String(ap.chapter.chapterNumber).padStart(3, "0")}
                             </Link>
                             {ap.archetypeAt && (
-                              <span className="inline-flex items-center rounded border border-accent-violet/30 bg-accent-violet/10 px-2 py-0.5 font-mono text-[12px] text-accent-violet-text">
+                              <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase inline-flex items-center">
                                 {ap.archetypeAt}
                               </span>
                             )}
@@ -261,7 +261,7 @@ export default async function EntityPage({ params }: PageProps) {
                           </div>
                           <Link
                             href={`/psychenomicon/chapters/${ap.chapter.slug}`}
-                            className="font-mono text-xs text-text-primary hover:text-accent-violet-text transition-colors line-clamp-2"
+                            className="font-mono text-xs text-text-primary hover:text-accent-violet-text transition-colors line-clamp-2 underline underline-offset-4"
                           >
                             {ap.chapter.title}
                           </Link>
@@ -282,14 +282,14 @@ export default async function EntityPage({ params }: PageProps) {
           {/* Archetype history detail */}
           {archetypeHistory.length > 1 && (
             <section className="space-y-3">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// known_transitions"}</p>
-              <div className="space-y-2">
+              <p className="text-xl font-bold text-ink">Known transitions</p>
+          <div className="space-y-2">
                 {archetypeHistory.map((h, i) => (
                   <div key={i} className="flex items-start gap-3 text-xs">
                     <span className="font-mono text-[12px] text-text-muted w-16 flex-shrink-0 pt-0.5">
                       CH.{String(h.chapterNumber).padStart(3, "0")}
                     </span>
-                    <span className="inline-flex items-center rounded border border-accent-violet/20 bg-accent-violet/5 px-2 py-0.5 font-mono text-[12px] text-accent-violet-text flex-shrink-0">
+                    <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase inline-flex items-center flex-shrink-0">
                       {h.archetype}
                     </span>
                     {h.reason && <span className="text-text-muted leading-relaxed">{h.reason}</span>}
@@ -304,9 +304,9 @@ export default async function EntityPage({ params }: PageProps) {
         <aside className="space-y-6">
           {/* Radar chart */}
           {hasRadar && (
-            <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// trait_profile"}</p>
-              <ArchetypeRadarChart radarData={radarData} />
+            <div className="border-t-2 border-ink pt-4 pb-5 space-y-3">
+              <p className="text-xl font-bold text-ink">Trait profile</p>
+<ArchetypeRadarChart radarData={radarData} />
               <div className="space-y-1.5 pt-1">
                 {(["influence", "volatility", "manipulation", "control", "emotionalIntensity"] as const).map((key) => {
                   const labels: Record<string, string> = {
@@ -329,7 +329,7 @@ export default async function EntityPage({ params }: PageProps) {
                   return (
                     <div key={key} className="space-y-0.5">
                       <div className="flex justify-between">
-                        <span className="font-mono text-[12px] uppercase tracking-widest text-text-muted">{labels[key]}</span>
+                        <span className="font-mono text-[12px] uppercase text-text-muted">{labels[key]}</span>
                         <span className="font-mono text-[12px] text-text-muted">{val}/10</span>
                       </div>
                       <div className="h-1 rounded-full bg-border overflow-hidden">
@@ -345,9 +345,9 @@ export default async function EntityPage({ params }: PageProps) {
           {entity.personSlug && (
             <Link
               href={`/people/${entity.personSlug}`}
-              className="block rounded border border-border bg-surface px-4 py-3 font-mono text-[12px] text-text-muted hover:text-accent-cyan hover:border-accent-cyan/30 transition-all"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
             >
-              View archive profile →
+              View archive profile
             </Link>
           )}
 

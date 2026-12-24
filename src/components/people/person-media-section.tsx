@@ -42,19 +42,17 @@ function WikiCard({ item }: { item: PersonMediaItem }) {
   const hasMore = text.length > 400;
 
   return (
-    <div className="rounded-lg border border-accent-cyan/20 bg-accent-cyan/5 p-4 space-y-3">
+    <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/70 mb-1">
-            {"/// ip2wiki.info"}
-          </p>
+          <p className="text-xl font-bold text-ink">Ip2wiki.info</p>
           <p className="font-mono text-xs font-bold text-text-primary">{item.title}</p>
         </div>
         <a
           href={item.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-shrink-0 flex items-center gap-1 rounded border border-accent-cyan/30 bg-accent-cyan/10 px-2 py-1 font-mono text-[12px] text-accent-cyan hover:bg-accent-cyan/20 transition-colors"
+          className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase hover:bg-press-pale flex-shrink-0 items-center gap-1"
         >
           Full article ↗
         </a>
@@ -89,7 +87,7 @@ function VideoCard({ item }: { item: PersonMediaItem }) {
       href={youtubeUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col rounded-lg border border-border bg-surface hover:border-red-800/50 hover:bg-red-950/20 transition-all overflow-hidden"
+      className="border-t-3 border-ink group flex flex-col transition-all"
     >
       {/* Thumbnail */}
       <div className="relative aspect-video bg-void overflow-hidden">
@@ -99,7 +97,7 @@ function VideoCard({ item }: { item: PersonMediaItem }) {
             alt=""
             fill
             unoptimized
-            className="object-cover group-hover:scale-105 transition-transform duration-300"
+            className="object-cover transition-transform duration-300"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (
@@ -170,7 +168,7 @@ function VideoChannelSection({
     <SectionCard title={`${label} (${videos.length} videos)`}>
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded border border-red-800/50 bg-red-950/30 px-2.5 py-1 font-mono text-[12px] text-red-400">
+          <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase inline-flex items-center gap-1.5">
             <span>▶</span>
             <a href={channelUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
               {handle}
@@ -190,7 +188,7 @@ function VideoChannelSection({
             <button
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="rounded border border-border px-3 py-1.5 font-mono text-[12px] text-text-muted hover:text-text-primary hover:border-accent-violet/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale disabled:opacity-30 disabled:cursor-not-allowed"
             >
               ← Previous
             </button>
@@ -200,9 +198,9 @@ function VideoChannelSection({
             <button
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={page === totalPages - 1}
-              className="rounded border border-border px-3 py-1.5 font-mono text-[12px] text-text-muted hover:text-text-primary hover:border-accent-violet/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              Next →
+              Next
             </button>
           </div>
         )}
@@ -223,7 +221,7 @@ function channelMeta(handle: string | null): { label: string; url: string } {
 export function PersonMediaSection({ personName, videos, wiki }: Props) {
   if (videos.length === 0 && !wiki) {
     return (
-      <p className="text-xs text-text-muted italic text-center py-6">
+      <p className="text-xs text-text-muted italic py-6">
         No external content imported yet. Run the sync workflow.
       </p>
     );
@@ -252,7 +250,7 @@ export function PersonMediaSection({ personName, videos, wiki }: Props) {
       {/* Section header */}
       <div className="flex items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+        <p className="font-mono text-[12px] uppercase text-text-muted">
           {personName} — external content
         </p>
         <div className="h-px flex-1 bg-border" />
@@ -261,10 +259,8 @@ export function PersonMediaSection({ personName, videos, wiki }: Props) {
       {/* ip2wiki card */}
       {wiki && (
         <div>
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted mb-2">
-            {"/// wiki_profile"}
-          </p>
-          <WikiCard item={wiki} />
+          <p className="text-xl font-bold text-ink">Wiki profile</p>
+<WikiCard item={wiki} />
         </div>
       )}
 

@@ -8,13 +8,13 @@ interface EmptyStateProps {
 
 export function EmptyState({ message, suggestion }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
+    <div className="my-8 flex flex-wrap items-center gap-6 border-t-3 border-ink pt-5">
       {/* 300 Glow: one small light in an empty hall */}
-      <Image src={cardArtUrl("stream-link300")} alt="" width={256} height={256} sizes="128px" className="mb-4 h-32 w-32 rounded-lg opacity-80" />
-      <p className="font-mono text-sm text-text-muted">{message}</p>
-      {suggestion && (
-        <p className="mt-2 font-mono text-xs text-text-muted">{suggestion}</p>
-      )}
+      <Image src={cardArtUrl("stream-link300")} alt="" width={256} height={256} sizes="112px" className="h-28 w-28 rounded-[20px]" />
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="text-xl font-bold">{message}</p>
+        {suggestion && <p className="mt-2 text-lg text-ink-2">{suggestion}</p>}
+      </div>
     </div>
   );
 }

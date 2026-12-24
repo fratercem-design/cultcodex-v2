@@ -1,13 +1,12 @@
 
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
-import { CodexSigil } from "@/components/graphics/codex-sigil";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { getCounts } from "@/lib/queries/stats";
 import { buildMetadata } from "@/lib/seo";
 import { CommunityEmailSignup } from "@/components/join/community-email-signup";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 600;
 
@@ -43,20 +42,25 @@ export default async function JoinPage() {
 
   return (
     <>
-      <PageHero
-        title="JOIN THE CULT"
+      <PageHero cards={SECTION_CARDS.initiation} tone="play"
+        title="Join the cult"
         subtitle="There's no membership card. Only a door."
-        backgroundImage={SECTION_HEADERS.initiation}
-        label="join"
       />
 
-      <div className="mx-auto max-w-5xl px-4 py-12 space-y-16">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-16">
 
         {/* Intro */}
-        <section className="max-w-2xl mx-auto text-center space-y-5">
-          <div className="flex justify-center text-accent-gold-text">
-            <CodexSigil size={56} glow />
-          </div>
+        <section className="grid items-center gap-x-12 gap-y-8 lg:grid-cols-[3fr_2fr]">
+          <Image
+            src="/images/art/red-door.webp"
+            alt="Woodcut print: a red door stands open in a desert under a sleeping sun, with candles leading a robed figure to the sea and stars inside."
+            width={2048}
+            height={1152}
+            sizes="(max-width: 1024px) 100vw, 740px"
+            priority
+            className="h-auto w-full rounded-[20px]"
+          />
+          <div className="space-y-5">
           <p className="text-sm text-text-muted leading-relaxed">
             <span className="text-text-primary font-semibold">Cult of Psyche</span> is a live,
             unscripted internet show — tarot, consciousness, spirituality, open-panel debates, and
@@ -70,34 +74,33 @@ export default async function JoinPage() {
           <div className="pt-2">
             <Link
               href="/cult-live"
-              className="inline-flex items-center justify-center rounded-lg border border-accent-gold bg-accent-gold/15 px-7 py-3 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25"
+              className="press-btn bg-press-ink text-white hover:bg-press-blue"
             >
-              Watch the next transmission →
+              Watch the next transmission
             </Link>
+          </div>
           </div>
         </section>
 
         {/* Ways to join */}
         <section className="space-y-6">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/60 text-center">
-            {"/// ways_in"}
-          </p>
+          <p className="text-xl font-bold text-ink">Ways in</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {WAYS.map((w) => (
               <Link
                 key={w.title}
                 href={w.href}
-                className="group rounded-xl border border-border bg-surface p-6 space-y-3 transition-all hover:border-accent-gold/40 hover:bg-elevated"
+                className="border-t-2 border-ink pt-4 pb-5 group space-y-3"
               >
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-xl text-accent-gold-text/80">{w.glyph}</span>
-                  <h2 className="font-display text-lg font-bold text-text-primary group-hover:text-accent-gold-text transition-colors">
+                  <span className="font-mono text-xl text-accent-gold-text">{w.glyph}</span>
+                  <h2 className="font-display text-[34px] font-bold transition-colors group-hover:text-evidence">
                     {w.title}
                   </h2>
                 </div>
                 <p className="text-sm text-text-muted leading-relaxed">{w.body}</p>
-                <p className="font-mono text-[12px] uppercase tracking-widest text-accent-gold-text/80 group-hover:text-accent-gold-text transition-colors">
-                  {w.cta} →
+                <p className="font-mono text-[12px] uppercase text-accent-gold-text group-hover:text-accent-gold-text transition-colors">
+                  {w.cta}
                 </p>
               </Link>
             ))}
@@ -105,35 +108,33 @@ export default async function JoinPage() {
           </div>
         </section>
 
-        <MysticalDivider />
 
-        <section className="mx-auto max-w-2xl rounded-xl border border-border bg-surface p-6 text-center space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// looking_for_membership"}</p>
+        <section className="border-t-2 border-ink pt-4 pb-5 max-w-2xl space-y-3">
+          <p className="text-xl font-bold text-ink">Looking for membership</p>
           <p className="text-sm leading-relaxed text-text-muted">
             Observer access opens the public index and samples. Initiate+ opens the sealed transcript and intelligence layer.
           </p>
-          <Link href="/premium" className="font-mono text-xs text-accent-gold-text hover:underline">
-            Compare Initiate+ and Oracle on the single membership page →
+          <Link href="/premium" className="font-mono text-xs text-accent-gold-text underline underline-offset-4">
+            Compare Initiate+ and Oracle on the single membership page
           </Link>
           <p className="text-sm leading-relaxed text-text-muted">
             Supporting the show on YouTube instead?
           </p>
-          <Link href="/youtube-members" className="font-mono text-xs text-accent-violet-text hover:underline">
-            See the $5 and $10 channel memberships and member emojis →
+          <Link href="/youtube-members" className="font-mono text-xs text-accent-violet-text underline underline-offset-4">
+            See the $5 and $10 channel memberships and member emojis
           </Link>
         </section>
 
-        <MysticalDivider />
 
         {/* Close */}
-        <section className="text-center space-y-3">
+        <section className="space-y-3">
           <p className="font-serif text-sm italic text-text-muted">What is remembered, lives.</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/start-here" className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-accent-gold/30 text-accent-gold-text hover:bg-accent-gold/5 transition-colors">
-              Start here →
+          <div className="flex flex-wrap gap-3">
+            <Link href="/start-here" className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale">
+              Start here
             </Link>
-            <Link href="/appear" className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-accent-violet/30 text-accent-violet-text hover:bg-accent-violet/5 transition-colors">
-              Appear on the show →
+            <Link href="/appear" className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale">
+              Appear on the show
             </Link>
           </div>
         </section>

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { LivePlayer } from "./live-player";
 import { LiveChat } from "@/components/live/live-chat";
 import { SubscribeForm } from "@/components/live/subscribe-form";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/live" },
@@ -44,14 +44,12 @@ export default async function LivePage() {
 
   return (
     <>
-      <PageHero
-        title={isLive ? "🔴 LIVE NOW" : "LIVE STREAM"}
-        subtitle={isLive ? title : "Next stream coming soon..."}
-        backgroundImage={SECTION_HEADERS.broadcast}
-      label="live_feed"
+      <PageHero cards={SECTION_CARDS.broadcast} tone="archive"
+        title={isLive ? "Live now" : "Live stream"}
+        subtitle={isLive ? title : "The next stream is not scheduled yet."}
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-6">
+      <div className="mx-auto max-w-7xl px-5 py-6">
         {isLive && videoId ? (
           <div className="space-y-6">
             <LivePlayer videoId={videoId} />
@@ -64,7 +62,7 @@ export default async function LivePage() {
         ) : videoId ? (
           /* Offline but has a last-played video — show replay */
           <div className="space-y-6">
-            <div className="rounded-lg border border-border bg-surface p-4">
+            <div className="border-t-2 border-ink pt-4 pb-5">
               <p className="mb-3 font-mono text-xs text-text-muted">
                 LAST STREAM REPLAY
               </p>
@@ -82,8 +80,8 @@ export default async function LivePage() {
         ) : (
           /* No video at all */
           <div className="space-y-6">
-            <div className="rounded-lg border border-border bg-surface p-8 text-center">
-              <p className="font-mono text-lg text-accent-gold-text">
+            <div className="border-t-2 border-ink pt-4 pb-5">
+              <p className="text-2xl font-bold">
                 No stream scheduled yet
               </p>
               <p className="mt-2 font-mono text-xs text-text-muted">

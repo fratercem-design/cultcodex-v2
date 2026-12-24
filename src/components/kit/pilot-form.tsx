@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 const INPUT =
-  "w-full rounded-md border border-border bg-void px-3 py-2.5 text-text-primary placeholder:text-text-muted/60 focus:border-accent-gold focus:outline-none";
+  "press-input w-full";
 const LABEL = "font-mono text-xs uppercase tracking-wider text-text-muted";
 
 export function PilotForm() {
@@ -39,7 +39,7 @@ export function PilotForm() {
 
   if (state === "done") {
     return (
-      <p role="status" className="rounded-md border border-accent-cyan/50 bg-accent-cyan-dim p-4 text-text-primary">
+      <p role="status" className="rounded-[20px] bg-press-pale p-6 sm:p-8 text-text-primary">
         Got it. We&rsquo;ll reply by email within a day or two. If you&rsquo;re one of the 5, we&rsquo;ll ask for your
         replay link if you didn&rsquo;t include it.
       </p>

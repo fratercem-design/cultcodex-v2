@@ -3,17 +3,10 @@
 export const revalidate = 60;
 
 import Link from "next/link";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
-import {
-  IconCrystalBall,
-  IconTransmission,
-  IconTarot,
-  IconPerson,
-  IconMicrophone,
-  IconScroll,
-} from "@/components/graphics/codex-icons";
+import { PageHero } from "@/components/ui/page-hero";
 import { ArchiveDisclaimer } from "@/components/ui/archive-disclaimer";
 import { getCounts } from "@/lib/queries/stats";
+import { DOORWAYS } from "@/lib/doorways";
 import type { Metadata } from "next";
 import { getTier, INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
 
@@ -26,112 +19,6 @@ export const metadata: Metadata = {
     "New to Cult of Psyche, the live tarot and open-panel YouTube show? Six doorways into the archive: pick a theme and start with the episodes that define it.",
 };
 
-const DOORWAYS = [
-  {
-    icon: <IconCrystalBall size={36} />,
-    title: "Consciousness & Reality",
-    question: "What is the self, really?",
-    description:
-      "Non-duality, the hard problem, simulation theory, psychedelics, death, dreams. The episodes where Psyche wrestles with what it means to be aware.",
-    href: "/collections/consciousness-and-reality",
-    accent: "violet" as const,
-  },
-  {
-    icon: <IconTransmission size={36} />,
-    title: "AI & The Future",
-    question: "What's coming for us?",
-    description:
-      "AI awakening, machine gods, post-human futures, the intelligence explosion. Transmissions from the edge of what's arriving.",
-    href: "/collections/ai-and-the-future",
-    accent: "cyan" as const,
-  },
-  {
-    icon: <IconTarot size={36} />,
-    title: "Occult & Hidden Knowledge",
-    question: "What's been buried on purpose?",
-    description:
-      "Tarot, alchemy, Mahavidyas, hermeticism, chaos magick, astrology. The esoteric lineages the cult keeps returning to.",
-    href: "/collections/occult-and-hidden-knowledge",
-    accent: "gold" as const,
-  },
-  {
-    icon: <IconPerson size={36} />,
-    title: "Human Behavior",
-    question: "Why do people do what they do?",
-    description:
-      "Narcissism, shadow work, relationships, addiction, identity. Psychological autopsies with zero polish.",
-    href: "/collections/human-behavior",
-    accent: "crimson" as const,
-  },
-  {
-    icon: <IconMicrophone size={36} />,
-    title: "Wild Conversations",
-    question: "What happens when the filter dies?",
-    description:
-      "Open panels, Troll Tribunal, legendary guests, chaos streams. Where the script gets thrown out and the cult does what it does best.",
-    href: "/collections/wild-conversations",
-    accent: "gold" as const,
-  },
-  {
-    icon: <IconScroll size={36} />,
-    title: "Lore Archive",
-    question: "What keeps getting referenced?",
-    description:
-      "Running myths, recurring entities, cult in-jokes, and the growing mythology the archive has catalogued since the show's return.",
-    href: "/lore",
-    accent: "cyan" as const,
-  },
-] as const;
-
-const accentMap = {
-  gold: {
-    icon: "text-accent-gold-text",
-    title: "text-accent-gold-text",
-    border: "border-accent-gold/20",
-    hover: "group-hover:border-accent-gold/60 group-hover:bg-accent-gold-dim",
-    question: "text-accent-gold-text",
-  },
-  cyan: {
-    icon: "text-accent-cyan",
-    title: "text-accent-cyan",
-    border: "border-accent-cyan/20",
-    hover: "group-hover:border-accent-cyan/60 group-hover:bg-accent-cyan-dim",
-    question: "text-accent-cyan",
-  },
-  violet: {
-    icon: "text-accent-violet-text",
-    title: "text-accent-violet-text",
-    border: "border-accent-violet/20",
-    hover: "group-hover:border-accent-violet/60 group-hover:bg-accent-violet-dim",
-    question: "text-accent-violet-text",
-  },
-  crimson: {
-    icon: "text-accent-crimson-text",
-    title: "text-accent-crimson-text",
-    border: "border-accent-crimson/20",
-    hover: "group-hover:border-accent-crimson/60 group-hover:bg-red-950/30",
-    question: "text-accent-crimson-text",
-  },
-};
-
-const colorMapFull = {
-  gold: {
-    title: "text-accent-gold-text",
-    border: "border-accent-gold/10",
-    hover: "hover:border-accent-gold/40 hover:bg-accent-gold-dim",
-  },
-  cyan: {
-    title: "text-accent-cyan",
-    border: "border-accent-cyan/10",
-    hover: "hover:border-accent-cyan/40 hover:bg-accent-cyan-dim",
-  },
-  violet: {
-    title: "text-accent-violet-text",
-    border: "border-accent-violet/10",
-    hover: "hover:border-accent-violet/40 hover:bg-accent-violet-dim",
-  },
-};
-
 export default async function StartHerePage() {
   // Falls back to zeros so the build (and CI, which has no database) can prerender it.
   const stats = await getCounts().catch(() => ({
@@ -139,346 +26,208 @@ export default async function StartHerePage() {
     lore: 0, quotes: 0, totalHours: 0,
     transcribedEpisodes: 0, transcribedPct: 0,
   }));
+  const n = (value: number) => value.toLocaleString("en-US");
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 space-y-20">
+    <>
+      <PageHero
+        tone="archive"
+        title="Start here"
+        subtitle="Cult of Psyche is a live streaming show: unscripted panels between a host and rotating guests on consciousness, the occult, AI, human psychology, and whatever was happening that day."
+      />
 
-      {/* ── 0. What is this? ── */}
-      <section className="max-w-3xl mx-auto space-y-8 text-center">
-        <div className="space-y-2">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            ✦ &nbsp; CultCodex &nbsp; ✦
+      <div className="mx-auto max-w-7xl px-5 pb-22 pt-14">
+        <div className="grid gap-x-16 gap-y-6 text-xl leading-normal lg:grid-cols-2">
+          <p className="max-w-[56ch]">
+            The show went dark for years. It came back in October 2024 with the same format and a
+            different frequency. Guests became recurring figures, dynamics became lore, conflicts
+            became mythology.
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-text-primary leading-tight">
-            Start Here
-          </h1>
-          <p className="font-mono text-xs text-text-muted tracking-wide">
-            What Cult of Psyche is · What this archive captures · Where to begin
+          <p className="max-w-[56ch]">
+            <strong>CultCodex is what that became.</strong> Every episode indexed, every figure
+            profiled, every recurring pattern extracted into an archive you can search.
           </p>
         </div>
-
-        <div className="space-y-4 text-left rounded-2xl border border-border bg-surface p-7">
-          <p className="text-sm text-text-muted leading-relaxed">
-            <span className="text-text-primary font-semibold">Cult of Psyche is a live streaming show.</span>{" "}
-            Unscripted, unfiltered panels between a host and rotating guests — exploring consciousness,
-            the occult, AI, human psychology, and whatever was happening that day. No script.
-            No editorial filter. Just the conversation and wherever it went.
-          </p>
-          <p className="text-sm text-text-muted leading-relaxed">
-            The show went dark for years. It came back in October 2024 — live streaming, rotating
-            guests, the same format, a different frequency. Guests became recurring figures, dynamics
-            became lore, conflicts became mythology.
-          </p>
-          <p className="text-sm text-text-muted leading-relaxed">
-            <span className="text-accent-gold-text font-semibold">CultCodex is what that became.</span>{" "}
-            Every transmission indexed. Every figure profiled. Every recurring pattern extracted.
-            The chaos turned into a searchable, navigable archive — with an AI layer that keeps
-            building the mythology from the inside.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+        <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-t-3 border-ink pt-6 sm:grid-cols-3 lg:grid-cols-6">
           {[
-            { n: stats.episodes.toLocaleString("en-US"), label: "Transmissions" },
-            { n: `${stats.totalHours.toLocaleString("en-US")}+`, label: "Hours" },
-            { n: stats.people.toLocaleString("en-US"), label: "Voices" },
-            { n: stats.segments.toLocaleString("en-US"), label: "Moments indexed" },
-            { n: stats.quotes.toLocaleString("en-US"), label: "Quotes" },
-            { n: stats.lore.toLocaleString("en-US"), label: "Lore entries" },
+            { value: n(stats.episodes), label: "Episodes" },
+            { value: `${n(stats.totalHours)}+`, label: "Hours" },
+            { value: n(stats.people), label: "People" },
+            { value: n(stats.segments), label: "Moments indexed" },
+            { value: n(stats.quotes), label: "Quotes" },
+            { value: n(stats.lore), label: "Lore entries" },
           ].map((s) => (
-            <div key={s.label} className="rounded-lg border border-border bg-surface p-3 text-center">
-              <p className="font-mono text-lg font-bold text-accent-gold-text">{s.n}</p>
-              <p className="mt-0.5 font-mono text-[12px] text-text-muted">{s.label}</p>
+            <div key={s.label} className="flex flex-col-reverse justify-end">
+              <dt className="mt-1 text-[17px] text-ink-2">{s.label}</dt>
+              <dd className="font-gothic text-5xl font-bold leading-none">{s.value}</dd>
             </div>
           ))}
-        </div>
-      </section>
+        </dl>
+      </div>
 
-      <MysticalDivider />
-
-      {/* ── 1. Six doorways (primary entry) ── */}
-      <section className="space-y-6">
-        <div className="text-center space-y-1">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// enter_the_archive"}
+      {/* ── Six doorways, the primary way in ───────────────────────── */}
+      <section aria-labelledby="doorways-heading" className="on-dark bg-press-red text-white">
+        <div className="mx-auto max-w-7xl px-5 py-22">
+          <h2 id="doorways-heading" className="heading-2">
+            Start with what&rsquo;s pulling on you
+          </h2>
+          <p className="mt-4 max-w-[48ch] text-xl leading-normal">
+            The archive keeps returning to these six territories. Pick the one that resonates right now.
           </p>
-          <p className="font-display text-lg text-text-primary">Start with what&apos;s pulling on you.</p>
-          <p className="font-mono text-xs text-text-muted max-w-md mx-auto">
-            These are the six territories the archive keeps returning to.
-            Pick the one that resonates right now.
-          </p>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {DOORWAYS.map((d) => {
-            const a = accentMap[d.accent];
-            return (
-              <Link
-                key={d.title}
-                href={d.href}
-                className={`group relative flex flex-col gap-4 rounded-lg border ${a.border} bg-surface p-6 transition-all ${a.hover} hover:-translate-y-0.5`}
-              >
-                <div className={`${a.icon} transition-transform group-hover:scale-110`}>{d.icon}</div>
-                <div className="space-y-1">
-                  <h2 className={`font-display text-lg font-bold ${a.title}`}>{d.title}</h2>
-                  <p className={`font-mono text-xs italic ${a.question}`}>&ldquo;{d.question}&rdquo;</p>
-                </div>
-                <p className="text-xs text-text-muted leading-relaxed flex-1">{d.description}</p>
-                <span className={`font-mono text-[12px] uppercase tracking-widest ${a.question} inline-flex items-center gap-2 group-hover:gap-3 transition-all`}>
-                  Enter this doorway <span aria-hidden>→</span>
-                </span>
+          <ul className="mt-10 grid gap-x-14 border-t-3 border-white lg:grid-cols-2">
+            {DOORWAYS.map((d) => (
+              <li key={d.href} className="border-b border-white">
+                <Link href={d.href} className="group block py-6">
+                  <h3 className="font-gothic text-[clamp(30px,3.2vw,42px)] font-medium leading-tight group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
+                    {d.question}
+                  </h3>
+                  <p className="mt-1 text-lg font-semibold">{d.title}</p>
+                  <p className="mt-2 max-w-[54ch] text-[17px] leading-normal">{d.description}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 flex flex-wrap gap-x-8 text-lg font-semibold">
+            {[
+              { href: "/episodes", label: "All episodes" },
+              { href: "/topics", label: "All topics" },
+              { href: "/search", label: "Search instead" },
+            ].map((l) => (
+              <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                {l.label}
               </Link>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap gap-3 justify-center pt-2">
-          <Link
-            href="/episodes"
-            className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-accent-violet/30 text-accent-violet-text hover:bg-accent-violet-dim transition-colors"
-          >
-            Full archive →
-          </Link>
-          <Link
-            href="/topics"
-            className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-accent-cyan/30 text-accent-cyan hover:bg-accent-cyan-dim transition-colors"
-          >
-            Browse all signals →
-          </Link>
-          <Link
-            href="/search"
-            className="font-mono text-[12px] uppercase tracking-widest px-4 py-2 rounded border border-accent-gold/30 text-accent-gold-text hover:bg-accent-gold-dim transition-colors"
-          >
-            Search directly →
-          </Link>
+            ))}
+          </p>
         </div>
       </section>
 
-      <MysticalDivider />
-
-      {/* ── 2. Three things worth understanding ── */}
-      <section className="space-y-6 max-w-4xl mx-auto">
-        <div className="text-center space-y-1">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// before_you_go_further"}
-          </p>
-          <p className="font-display text-lg text-text-primary">Three things worth knowing.</p>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
+      {/* ── Worth knowing first ────────────────────────────────────── */}
+      <section aria-labelledby="knowing-heading" className="mx-auto max-w-7xl px-5 py-22">
+        <h2 id="knowing-heading" className="heading-2">
+          Three things worth knowing
+        </h2>
+        <div className="mt-9 grid gap-x-10 gap-y-10 md:grid-cols-3">
           {[
             {
-              num: "I",
-              title: "The archive captures behavior.",
-              body: "\"Who said what\" is the surface. CultCodex tracks what happened underneath — recurring tactics, shifting dynamics, behavioral signatures across hundreds of appearances. That's what separates this from a YouTube playlist.",
-              color: "border-accent-gold/20 text-accent-gold-text",
+              title: "The archive captures behavior",
+              body: "“Who said what” is the surface. CultCodex tracks what happened underneath: recurring tactics, shifting dynamics, and behavioral signatures across hundreds of appearances.",
             },
             {
-              num: "II",
-              title: "The chaos had structure.",
-              body: "From outside, livestream panels look random. Inside the archive, the same dynamics repeat — different guests, different eras, same underlying patterns. The Psychenomicon is the system that maps what keeps recurring and what it means.",
-              color: "border-accent-violet/20 text-accent-violet-text",
+              title: "The chaos had structure",
+              body: "From outside, livestream panels look random. Inside the archive, the same dynamics repeat with different guests in different eras. The Psychenomicon maps what keeps recurring and what it means.",
             },
             {
-              num: "III",
-              title: "This is a living record.",
-              body: "The archive is still growing. New transmissions enter. Patterns are extracted. The mythology builds in real time, so what you see today is a snapshot, not a finished work.",
-              color: "border-accent-cyan/20 text-accent-cyan",
+              title: "The record is still being written",
+              body: "New episodes enter and new patterns are extracted, so what you see today is a snapshot and not a finished work.",
             },
           ].map((c) => (
-            <div key={c.num} className={`rounded-xl border ${c.color.split(" ")[0]} bg-surface p-6 space-y-3`}>
-              <p className={`font-mono text-xs font-bold ${c.color.split(" ")[1]}`}>
-                {c.num}
-              </p>
-              <h3 className="font-display text-sm font-bold text-text-primary leading-snug">{c.title}</h3>
-              <p className="font-mono text-[12px] text-text-muted leading-relaxed">{c.body}</p>
+            <div key={c.title} className="border-t-3 border-ink pt-5">
+              <h3 className="font-gothic text-[34px] font-semibold leading-none">{c.title}</h3>
+              <p className="mt-4 text-lg leading-normal text-ink-2">{c.body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <MysticalDivider />
+      {/* ── Quiz, Oracle, membership ───────────────────────────────── */}
+      <div className="mx-auto grid max-w-7xl gap-6 px-5 pb-22 lg:grid-cols-3">
+        <section className="flex flex-col rounded-[20px] bg-press-yellow p-7 text-press-ink">
+          <h2 className="text-[40px]">Let the archive find you</h2>
+          <p className="mb-7 mt-4 text-lg leading-normal">
+            Three questions, about 30 seconds. You get five episodes, three people and two Oracle prompts
+            chosen from your answers.
+          </p>
+          <Link href="/start-here/quiz" className="press-btn mt-auto self-start bg-press-ink text-white">
+            Find your path
+          </Link>
+        </section>
+        <section className="on-dark flex flex-col rounded-[20px] bg-press-ink p-7 text-white">
+          <h2 className="text-[40px]">Ask the Oracle anything</h2>
+          <p className="mb-7 mt-4 text-lg leading-normal">
+            An AI that answers from the archive and cites it. Ask about a person, a pattern or an episode.
+            Try &ldquo;What patterns repeat across every major conflict?&rdquo;
+          </p>
+          <Link href="/oracle" className="press-btn mt-auto self-start bg-press-yellow text-press-ink">
+            Open the Oracle
+          </Link>
+        </section>
+        <section className="on-dark flex flex-col rounded-[20px] bg-press-blue p-7 text-white">
+          <h2 className="text-[40px]">Initiate+ opens the rest</h2>
+          <ul className="mb-7 mt-4 space-y-2 text-lg leading-snug">
+            {[
+              "Behavioral patterns from every panel",
+              "Your own file of saved signals and quotes",
+              "The whole Psychenomicon",
+              `${INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions a month`,
+            ].map((item) => (
+              <li key={item} className="border-b border-white/50 pb-2">
+                {item}
+              </li>
+            ))}
+          </ul>
+          <Link href="/premium" className="press-btn mt-auto self-start bg-white text-press-ink">
+            See plans from ${initiateTier.priceMonthly} a month
+          </Link>
+        </section>
+      </div>
 
-      {/* ── 3. Personalized path CTA (quiz) ── */}
-      <section className="max-w-2xl mx-auto">
-        <div className="rounded-2xl border border-accent-violet/30 bg-gradient-to-b from-accent-violet/5 to-surface overflow-hidden">
-          <div className="p-7 space-y-3">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-              {"/// not sure where to start?"}
-            </p>
-            <h2 className="font-display text-xl font-bold text-text-primary">
-              Let the archive find you.
-            </h2>
-            <p className="font-mono text-[12px] text-text-muted leading-relaxed">
-              Three questions. The archive calibrates around your answers and
-              gives you five episodes, three people, and two Oracle prompts
-              tailored to where you are right now.
-            </p>
-          </div>
-          <div className="border-t border-accent-violet/20 bg-accent-violet/5 px-7 py-4 flex items-center justify-between gap-3">
-            <p className="font-mono text-[12px] text-text-muted">Takes 30 seconds.</p>
-            <Link
-              href="/start-here/quiz"
-              className="inline-flex items-center gap-2 rounded-lg border border-accent-violet bg-accent-violet/15 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text transition-all hover:bg-accent-violet/25"
-            >
-              Find your path →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <MysticalDivider />
-
-      {/* ── 4. Ask the Oracle ── */}
-      <section className="max-w-3xl mx-auto">
-        <div className="rounded-2xl border border-accent-violet/30 bg-gradient-to-b from-accent-violet/5 to-surface overflow-hidden">
-          <div className="p-7 space-y-4">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-              {"/// not_sure_where_to_start"}
-            </p>
-            <h2 className="font-display text-xl font-bold text-text-primary">
-              Ask the Oracle anything.
-            </h2>
-            <p className="font-mono text-[12px] text-text-muted leading-relaxed">
-              The Oracle is an AI trained on the full archive — every transcript, every lore entry,
-              every behavioral profile. Ask it about a person, a pattern, a specific episode,
-              a recurring dynamic, or a concept the archive keeps returning to.
-              It synthesizes rather than searches.
-            </p>
-            <p className="font-mono text-[12px] text-text-muted leading-relaxed">
-              Try: <span className="text-accent-violet-text italic">&ldquo;What patterns repeat across every major conflict?&rdquo;</span>{" "}
-              or <span className="text-accent-violet-text italic">&ldquo;Who keeps showing up and why?&rdquo;</span>{" "}
-              or just the name of someone you&apos;ve seen.
-            </p>
-          </div>
-          <div className="border-t border-accent-violet/20 bg-accent-violet/5 px-7 py-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-xs text-text-muted">
-              Full Oracle access requires{" "}
-              <Link href="/premium" className="text-accent-gold-text underline hover:text-accent-gold-text/80">
-                Initiate+
-              </Link>
-              {" "}· $10/month
-            </p>
-            <Link
-              href="/oracle"
-              className="inline-flex items-center gap-2 rounded-lg border border-accent-violet bg-accent-violet/15 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text transition-all hover:bg-accent-violet/25"
-            >
-              Open the Oracle →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 5. What opens as Initiate+ ── */}
-      <section className="max-w-3xl mx-auto space-y-5">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted text-center">
-          {"/// the_intelligence_layer"}
-        </p>
-        <div className="rounded-2xl border border-accent-gold/20 bg-gradient-to-b from-accent-gold/5 to-surface overflow-hidden">
-          <div className="p-7 space-y-4">
-            <p className="font-mono text-[12px] text-text-muted leading-relaxed">
-              <span className="text-text-primary font-bold">Observer</span> opens the public index and
-              every transcript. <span className="text-accent-gold-text font-bold">Initiate+</span> opens the
-              intelligence layer.
-            </p>
-            <p className="font-mono text-[12px] text-text-muted leading-relaxed">
-              <span className="text-accent-gold-text font-bold">Initiate+</span> is where the archive
-              becomes a tool you can actually use:
-            </p>
-            <ul className="space-y-2.5">
-              {[
-                "AI-extracted behavioral patterns from every panel",
-                "Build your own intelligence file — save signals, quotes, observations",
-                "The Psychenomicon — full access to the living myth-engine",
-                `${INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions every month, cited to the archive`,
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2 font-mono text-[12px] text-text-muted">
-                  <span className="text-accent-gold-text mt-0.5 shrink-0">✦</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="border-t border-accent-gold/20 bg-accent-gold/5 px-7 py-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-xs text-text-muted">
-              Initiate+ opens for{" "}
-              <span className="text-accent-gold-text font-bold">${initiateTier.priceMonthly}/month</span>. Cancel any time.
-            </p>
-            <Link
-              href="/premium"
-              className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-5 py-2 font-mono text-xs font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25"
-            >
-              See what opens →
-            </Link>
+      {/* ── Full map ───────────────────────────────────────────────── */}
+      <section aria-labelledby="map-heading" className="mx-auto max-w-7xl px-5 pb-24">
+        <div className="border-t-3 border-ink pt-8">
+          <h2 id="map-heading" className="heading-2">
+            The full map
+          </h2>
+          <div className="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                label: "Voices and moments",
+                items: [
+                  { href: "/people", label: "People", desc: `${n(stats.people)} hosts and guests` },
+                  { href: "/quotes", label: "Quotes", desc: `${n(stats.quotes)} memorable moments` },
+                  { href: "/lore", label: "Lore", desc: "The show's mythology, entry by entry" },
+                  { href: "/members", label: "Members", desc: "The community" },
+                  { href: "/timeline", label: "Timeline", desc: "All episodes in order" },
+                ],
+              },
+              {
+                label: "Discovery",
+                items: [
+                  { href: "/search", label: "Search", desc: "Full text across the archive" },
+                  { href: "/graph", label: "Relationship map", desc: "Who appeared with whom" },
+                  { href: "/topics", label: "Topics", desc: "Every theme and concept" },
+                  { href: "/collections", label: "Collections", desc: "Episodes grouped by theme" },
+                  { href: "/episodes", label: "Episodes", desc: `${n(stats.episodes)} episodes` },
+                ],
+              },
+              {
+                label: "Going deeper",
+                items: [
+                  { href: "/oracle", label: "Oracle", desc: "AI answers from the full archive" },
+                  { href: "/psychenomicon", label: "Psychenomicon", desc: "Chapters, entities and threads" },
+                  { href: "/psychenomicon/entities", label: "Entities", desc: "Tracked figures across the archive" },
+                  { href: "/lexicon", label: "Lexicon", desc: "Panelverse terms defined" },
+                  { href: "/premium", label: "Initiate+", desc: `$${initiateTier.priceMonthly} a month` },
+                ],
+              },
+            ].map((group) => (
+              <nav key={group.label} aria-label={group.label}>
+                <h3 className="mb-3 font-gothic text-3xl font-semibold leading-none">{group.label}</h3>
+                <ul className="border-t border-line-strong">
+                  {group.items.map((item) => (
+                    <li key={item.href} className="border-b border-line-strong">
+                      <Link href={item.href} className="group block py-3">
+                        <span className="text-lg font-semibold group-hover:text-evidence">{item.label}</span>
+                        <span className="block text-base leading-snug text-ink-2">{item.desc}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </div>
+        <ArchiveDisclaimer variant="full" />
       </section>
-
-      <MysticalDivider />
-
-      {/* ── 6. Full map ── */}
-      <section className="space-y-6">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted text-center">
-          {"/// full_map — every surface in the codex"}
-        </p>
-
-        {[
-          {
-            label: "Voices & Moments",
-            color: "gold" as const,
-            items: [
-              { href: "/people", label: "People", desc: `${stats.people.toLocaleString("en-US")} voices, hosts, guests` },
-              { href: "/quotes", label: "Quotes", desc: `${stats.quotes.toLocaleString("en-US")} memorable moments` },
-              { href: "/lore", label: "Lore", desc: "Deep mythology entries" },
-              { href: "/members", label: "Members", desc: "The cult community" },
-              { href: "/timeline", label: "Timeline", desc: "All episodes, chronological" },
-            ],
-          },
-          {
-            label: "Discovery",
-            color: "cyan" as const,
-            items: [
-              { href: "/search", label: "Search", desc: "Full-text across the archive" },
-              { href: "/graph", label: "Relationship Map", desc: "Who appeared with whom — as a live network" },
-              { href: "/topics", label: "Signals", desc: "Every theme and concept" },
-              { href: "/collections", label: "Collections", desc: "Episodes grouped by theme" },
-              { href: "/episodes", label: "Episodes", desc: `${stats.episodes.toLocaleString("en-US")} transmissions` },
-            ],
-          },
-          {
-            label: "Intelligence Layer",
-            color: "violet" as const,
-            items: [
-              { href: "/oracle", label: "Oracle — Ask AI", desc: "Ask anything · AI answers from the full archive" },
-              { href: "/psychenomicon", label: "Psychenomicon", desc: "Living myth-engine — chapters, entities, threads" },
-              { href: "/psychenomicon/entities", label: "Entities", desc: "Tracked archetypes across the archive" },
-              { href: "/lexicon", label: "Lexicon", desc: "Panelverse terms defined" },
-              { href: "/premium", label: "Initiate+", desc: `$${initiateTier.priceMonthly}/mo · Sealed archive access` },
-            ],
-          },
-        ].map((group) => {
-          const c = colorMapFull[group.color];
-          return (
-            <div key={group.label} className="space-y-2">
-              <h3 className={`font-mono text-[12px] uppercase tracking-[0.12em] ${c.title}`}>{group.label}</h3>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {group.items.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`group rounded-lg border ${c.border} bg-surface p-4 transition-colors ${c.hover}`}
-                  >
-                    <h4 className={`font-mono text-xs font-bold ${c.title}`}>{item.label}</h4>
-                    <p className="mt-1 text-xs text-text-muted">{item.desc}</p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      <ArchiveDisclaimer variant="full" />
-    </div>
+    </>
   );
 }

@@ -36,7 +36,7 @@ export function CollectionEpisodeCard({
   return (
     <Link
       href={`/episodes/${episode.slug}`}
-      className={`group flex items-start gap-4 rounded-lg border ${a.border} bg-surface p-4 transition-all ${a.hoverBorder} ${a.hoverBg} hover:-translate-y-0.5`}
+      className="border-t-2 border-ink pt-4 pb-5 group flex items-start gap-4"
     >
       {episode.thumbnailUrl ? (
         <Image
@@ -57,9 +57,9 @@ export function CollectionEpisodeCard({
         <div className="flex items-center gap-2 flex-wrap">
           {pinned && (
             <span
-              className={`font-mono text-[12px] uppercase tracking-widest ${a.eyebrow}`}
+              className={`font-mono text-[12px] uppercase ${a.eyebrow}`}
             >
-              {"/// pinned"}
+              {"Pinned"}
             </span>
           )}
           {epNum && (

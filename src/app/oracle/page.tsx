@@ -1,14 +1,14 @@
-import Link from "next/link";
+import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { isSubscribed } from "@/lib/subscription";
+import { OracleRoom } from "@/components/oracle/oracle-room";
 import { OracleExampleExchanges } from "@/components/oracle/oracle-example-exchanges";
-import { getCounts, getCountsOrNull, fmt, fmtEpisodeCount } from "@/lib/queries/stats";
+import { CardFan } from "@/components/ui/card-fan";
+import { SECTION_CARDS } from "@/lib/card-art";
+import Link from "next/link";
+import { getCounts, getCountsOrNull, fmtEpisodeCount } from "@/lib/queries/stats";
 import { socialMetadata } from "@/lib/seo";
 import { FREE_ORACLE_MONTHLY_LIMIT, getTier, INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
-import { OracleStage } from "@/components/redesign/oracle-stage";
-import { NyxCardArt } from "@/components/redesign/art";
-import { CardRow } from "@/components/redesign/card-row";
-import { SECTION_CARDS } from "@/lib/card-art";
 
 const initiateTier = getTier("access");
 
@@ -31,58 +31,140 @@ export async function generateMetadata() {
 
 export default async function OraclePage() {
   const user = await getCurrentUser();
-  const canAccess = user ? user.role === "admin" || (await isSubscribed(user.id)) : false;
+  const canAccess = user
+    ? user.role === "admin" || (await isSubscribed(user.id))
+    : false;
+
+  // Quality quote: speaker + context + 60+ chars, no boilerplate
+  const BOILERPLATE = ["vidIQ", "future initiate", "Hello,", "subscribe", "like and share"];
+  const qualityPool = await prisma.quote.findMany({
+    where: {
+      speakerPersonId: { not: null },
+      context: { not: null },
+      AND: BOILERPLATE.map((phrase) => ({ text: { not: { contains: phrase } } })),
+    },
+    select: { id: true, text: true },
+    take: 500,
+    orderBy: { createdAt: "desc" },
+  });
+  const meaningful = qualityPool.filter((q) => q.text.length >= 60);
+  const pool = meaningful.length > 0 ? meaningful : qualityPool;
+  // eslint-disable-next-line react-hooks/purity -- server component: runs once per request, no re-render risk
+  const pick = pool[Date.now() % pool.length] ?? pool[0];
+  const quotes = pick
+    ? await prisma.quote.findMany({
+        where: { id: pick.id },
+        take: 1,
+        include: { speaker: true, episode: true },
+      })
+    : [];
+  const quote = quotes[0] ?? null;
+
   // Same guarded, cached counts as the rest of the site: null when the archive
-  // can't be read, so the page never claims to search "0 moments".
+  // can't be read, so the page never claims to search "0 archive moments".
   const archiveSize = (await getCountsOrNull())?.segments ?? null;
 
   return (
-    <div className="cx">
-      <OracleStage
-        art={<NyxCardArt />}
+    <>
+      <OracleRoom
         intro={
-          <p style={{ margin: 0, maxWidth: "54ch", fontSize: 20, lineHeight: 1.5 }}>
-            Nyx, the High Priestess, sits between the pillars with the scroll in her lap. Ask, and she answers
-            from the archive with citations back to the source. Choose <strong>Draw a card</strong> and she reads
-            one card from the Cult Codex deck against your question instead.
-          </p>
+          archiveSize !== null ? (
+            <p className="max-w-[54ch] text-xl leading-normal">
+              Nyx, the High Priestess, sits between the pillars with the scroll in her lap. Ask, and she answers from the
+              archive with citations back to the source.
+            </p>
+          ) : (
+            <p role="status" className="max-w-[54ch] text-xl leading-normal">
+              The archive can&apos;t be read right now, so the Oracle has nothing to search. Try again in a few minutes.
+            </p>
+          )
         }
-        afterConsole={
+        terms={
           canAccess ? null : (
-            <p style={{ margin: 0, fontSize: 17 }}>
-              {FREE_ORACLE_MONTHLY_LIMIT} questions free. {initiateTier.name} gives you {INITIATE_ORACLE_MONTHLY_LIMIT} a month for{" "}
-              <Link href="/premium" style={{ color: "#f6c61c", fontWeight: 700 }}>${initiateTier.priceMonthly} a month</Link>.
+            <p className="text-[17px] leading-normal">
+              {FREE_ORACLE_MONTHLY_LIMIT} questions free every month, no account needed. Initiate+ gives you{" "}
+              {INITIATE_ORACLE_MONTHLY_LIMIT} a month for{" "}
+              <Link href="/premium" className="font-bold underline underline-offset-4">
+                ${initiateTier.priceMonthly}
+              </Link>
+              .
             </p>
           )
         }
         aside={
-          <>
-            <h2 className="cx-display cx-h2-52">What it can see</h2>
-            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
+          // What it knows, what it doesn't, how it cites (2026-09 audit, OR-01).
+          <section aria-labelledby="sight-heading" className="space-y-5 text-lg leading-relaxed">
+            <h2 id="sight-heading" className="text-[52px]">
+              What it can see
+            </h2>
+            <p>
               <strong>It reads</strong> transcripts, lore and profiles in this archive
-              {archiveSize ? `, ${fmt(archiveSize)} moments in all` : ""}.
+              {archiveSize !== null && `, ${archiveSize.toLocaleString("en-US")} moments in all`}.
             </p>
-            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
-              <strong>It doesn&rsquo;t read</strong> anything outside the archive, or episodes still waiting on a transcript.
+            <p>
+              <strong>It doesn&apos;t read</strong> anything outside the archive, or episodes still waiting on a transcript.
             </p>
-            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
+            <p>
               <strong>It can be wrong.</strong> Every answer cites the episode and timestamp, so you can check.
             </p>
-            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
-              Want a full spread instead of one card? <Link href="/tarot" style={{ fontWeight: 700 }}>Lay out the tarot table</Link>.
-            </p>
-            <CardRow slugs={SECTION_CARDS.oracle} />
-          </>
+            <CardFan slugs={SECTION_CARDS.oracle} className="pt-3" />
+          </section>
         }
       />
-      {!canAccess && (
-        <section aria-labelledby="examples-heading" className="cx-legacy-band">
-          <div className="cx-wrap" style={{ paddingTop: 56, paddingBottom: 72, display: "flex", flexDirection: "column", gap: 24, maxWidth: 880 }}>
-            <h2 id="examples-heading" className="cx-display cx-h2-44" style={{ color: "#f4f5f7" }}>What an answer looks like</h2>
-            <OracleExampleExchanges />
-          </div>
-        </section>
-      )}
-    </div>
+
+      <div className="mx-auto max-w-7xl space-y-20 px-5 pb-24">
+        {!canAccess && <OracleExampleExchanges />}
+
+        {/* ── A line from the show (quality-filtered random quote) ── */}
+        {quote && (
+          <figure className="border-t-3 border-ink pt-8">
+            <blockquote className="max-w-[28ch] text-balance font-gothic text-[clamp(36px,4.4vw,56px)] font-medium leading-[1.05]">
+              &ldquo;{quote.text}&rdquo;
+            </blockquote>
+            <figcaption className="mt-5 max-w-[68ch] text-lg leading-normal">
+              {quote.speaker && (
+                <Link href={`/people/${quote.speaker.slug}`} className="press-link font-semibold">
+                  {quote.speaker.displayName}
+                </Link>
+              )}
+              {quote.episode && (
+                <>
+                  , in{" "}
+                  <Link href={`/episodes/${quote.episode.slug}`} className="press-link font-semibold">
+                    {quote.episode.title}
+                  </Link>
+                </>
+              )}
+              . {quote.context}
+            </figcaption>
+          </figure>
+        )}
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          {!canAccess && (
+            <section className="on-dark flex flex-col items-start gap-4 rounded-[20px] bg-press-blue px-7 py-10 text-white sm:px-9">
+              <h2 className="text-[52px] leading-[0.95]">Keep asking</h2>
+              <p className="text-lg leading-relaxed">
+                Initiate+ gives you {INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions each month, Decode Mode on every
+                episode and the Psychenomicon. Instant access, cancel any time.
+              </p>
+              <Link href="/premium" className="press-btn mt-auto bg-press-yellow text-press-ink hover:bg-white">
+                Join for ${initiateTier.priceMonthly} a month
+              </Link>
+            </section>
+          )}
+          {/* Sibling divination tool — the Tarot reading is a distinct mode from AI Q&A */}
+          <section className="flex flex-col items-start gap-4 rounded-[20px] bg-press-yellow px-7 py-10 text-press-ink sm:px-9">
+            <h2 className="text-[52px] leading-[0.95]">Prefer symbols?</h2>
+            <p className="text-lg leading-relaxed">
+              The Cult of Psyche Tarot pulls a reading from the same archive: 80 cards of its archetypes and recurring forces.
+            </p>
+            <Link href="/tarot" className="press-btn mt-auto bg-press-ink text-white hover:bg-press-blue">
+              Pull a tarot reading
+            </Link>
+          </section>
+        </div>
+      </div>
+    </>
   );
 }

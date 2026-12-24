@@ -24,15 +24,13 @@ export default async function AuthErrorPage({ searchParams }: PageProps) {
 
   return (
     <div className="min-h-screen bg-void flex items-center justify-center px-4">
-      <div className="text-center space-y-5 max-w-sm">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-crimson-text">
-          {"/// auth_error"}
-        </p>
-        <p className="font-display text-xl font-bold text-text-primary">
+      <div className="space-y-5 max-w-sm">
+        <p className="text-xl font-bold text-ink">Auth error</p>
+          <p className="font-display text-xl font-bold text-text-primary">
           Sign-in failed
         </p>
         {error && (
-          <p className="font-mono text-[12px] text-text-muted uppercase tracking-wider">
+          <p className="font-mono text-[12px] text-text-muted uppercase">
             code: {error}
           </p>
         )}
@@ -40,13 +38,13 @@ export default async function AuthErrorPage({ searchParams }: PageProps) {
         <div className="flex items-center justify-center gap-4 pt-2">
           <Link
             href="/auth/signin"
-            className="inline-flex items-center gap-2 rounded border border-accent-violet/50 bg-accent-violet/10 px-4 py-2 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/20 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            Try again →
+            Try again
           </Link>
           <Link
             href="/"
-            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors"
+            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4"
           >
             ← Home
           </Link>

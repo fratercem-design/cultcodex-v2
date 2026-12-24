@@ -25,8 +25,8 @@ export function TimelineStrip({ chapters, currentSlug }: TimelineStripProps) {
   return (
     <div className="relative">
       {/* Fade edges */}
-      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-void to-transparent z-10" />
-      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-void to-transparent z-10" />
+      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 z-10" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10" />
 
       <div
         ref={scrollRef}
@@ -34,7 +34,7 @@ export function TimelineStrip({ chapters, currentSlug }: TimelineStripProps) {
         style={{ scrollbarWidth: "none" }}
       >
         {/* Timeline line */}
-        <div className="absolute left-0 right-0 top-1/2 h-px bg-border -translate-y-1/2 pointer-events-none" />
+        <div className="absolute left-0 right-0 top-1/2 h-px bg-border pointer-events-none" />
 
         {chapters.map((ch, i) => {
           const isCurrent = ch.slug === currentSlug;
@@ -55,9 +55,9 @@ export function TimelineStrip({ chapters, currentSlug }: TimelineStripProps) {
                 className="group relative flex flex-col items-center gap-1.5"
                 title={ch.title}
               >
-                <div className={`relative z-10 rounded-full transition-all ${dotCls} group-hover:scale-125`} />
+                <div className={`relative z-10 rounded-full transition-all ${dotCls}`} />
                 <div className="flex flex-col items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity absolute top-6 w-32 -translate-x-1/2 left-1/2 pointer-events-none z-20">
-                  <div className="rounded border border-border bg-void/95 px-2 py-1.5 shadow-lg text-center">
+                  <div className="rounded border border-border bg-void/95 px-2 py-1.5">
                     <p className="font-mono text-[12px] text-text-muted">CH.{String(ch.chapterNumber).padStart(3, "0")}</p>
                     <p className="font-mono text-[12px] text-text-primary leading-tight line-clamp-2">{ch.title}</p>
                   </div>

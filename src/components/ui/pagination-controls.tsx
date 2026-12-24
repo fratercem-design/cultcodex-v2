@@ -41,22 +41,22 @@ export function PaginationControls({
       className="mt-8 flex flex-col items-center gap-3"
       aria-label="Pagination"
     >
-      <p className="font-mono text-[12px] text-text-muted">
+      <p className="text-[17px] text-ink-2">
         Showing {start}–{end} of {totalCount}
       </p>
 
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         {/* Previous */}
         {page > 1 ? (
           <Link
             href={href(page - 1)}
-            className="rounded border border-border px-3 py-1 font-mono text-[12px] text-text-muted hover:text-accent-gold-text hover:border-accent-gold/30 transition-colors"
+            className="press-page border-ink"
           >
-            ← Prev
+            Previous
           </Link>
         ) : (
-          <span className="rounded border border-border/50 px-3 py-1 font-mono text-[12px] text-text-muted cursor-not-allowed">
-            ← Prev
+          <span className="press-page cursor-not-allowed border-line text-ink-3">
+            Previous
           </span>
         )}
 
@@ -65,7 +65,7 @@ export function PaginationControls({
           n === null ? (
             <span
               key={`gap-${i}`}
-              className="px-1 font-mono text-[12px] text-text-muted"
+              className="px-1 text-ink-2"
             >
               …
             </span>
@@ -73,10 +73,11 @@ export function PaginationControls({
             <Link
               key={n}
               href={href(n)}
-              className={`rounded border px-2.5 py-1 font-mono text-[12px] transition-colors ${
+              aria-current={n === page ? "page" : undefined}
+              className={`press-page ${
                 n === page
-                  ? "border-accent-gold/50 bg-accent-gold/10 text-accent-gold-text"
-                  : "border-border text-text-muted hover:text-accent-gold-text hover:border-accent-gold/30"
+                  ? "border-ink bg-ink text-void"
+                  : "border-line-strong hover:border-ink"
               }`}
             >
               {n}
@@ -88,13 +89,13 @@ export function PaginationControls({
         {page < totalPages ? (
           <Link
             href={href(page + 1)}
-            className="rounded border border-border px-3 py-1 font-mono text-[12px] text-text-muted hover:text-accent-gold-text hover:border-accent-gold/30 transition-colors"
+            className="press-page border-ink"
           >
-            Next →
+            Next
           </Link>
         ) : (
-          <span className="rounded border border-border/50 px-3 py-1 font-mono text-[12px] text-text-muted cursor-not-allowed">
-            Next →
+          <span className="press-page cursor-not-allowed border-line text-ink-3">
+            Next
           </span>
         )}
       </div>
