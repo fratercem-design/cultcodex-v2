@@ -150,7 +150,7 @@ implied, so it is spelled out per feature:
 | Comment moderation | `src/lib/moderation.ts` | AWS trio (Bedrock, no Groq path) |
 | Psychenomicon chapters | `/api/admin/psychenomicon/...` | AWS trio (Bedrock) |
 | Semantic search | `src/lib/embeddings.ts` | `OPENAI_API_KEY` |
-| Admin enrichment | `/api/admin/enrich-episodes` | any of `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, or the AWS trio |
+| Admin enrichment | `/api/admin/enrich-episodes` | any of `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `HUGGINGFACE_API_KEY`, or the AWS trio |
 
 `src/lib/anthropic.ts` exports an `AnthropicBedrock` client, so every
 Claude-backed feature except admin enrichment authenticates with **AWS
