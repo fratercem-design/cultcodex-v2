@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getPeopleCards, getPersonCount } from "@/lib/queries/people";
 import { getPeopleAggregates, fmt } from "@/lib/queries/stats";
@@ -6,6 +7,8 @@ import { collectionPageJsonLd, jsonLdScript, socialMetadata } from "@/lib/seo";
 import { RegularsList } from "@/components/redesign/regulars-list";
 import { PeopleMapArt } from "@/components/redesign/art";
 import { Pager } from "@/components/redesign/pager";
+import { cardArtUrl } from "@/lib/card-art";
+import { cardsForPerson } from "@/lib/cards/person-cards";
 
 export const revalidate = 3600;
 
@@ -78,6 +81,9 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: "48px 64px", alignItems: "flex-start" }}>
           {host && (
             <div className="cx-panel cx-on-dark" style={{ flex: "1 1 320px", background: "#d62f1f", color: "#ffffff", padding: "36px 32px", display: "flex", flexDirection: "column", gap: 14 }}>
+              {cardsForPerson(host.slug).slice(0, 1).map((c) => (
+                <Image key={c.slug} src={cardArtUrl(c.slug)} alt="" width={800} height={800} sizes="(max-width: 860px) 90vw, 380px" loading="eager" style={{ width: "100%", height: "auto", borderRadius: 14, marginBottom: 10 }} />
+              ))}
               <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>The host</p>
               <h2 className="cx-display" style={{ fontSize: "clamp(72px, 8vw, 104px)", lineHeight: 0.8 }}>{host.displayName}</h2>
               {host.shortBio ? <p style={{ margin: "14px 0 0", fontSize: 19, lineHeight: 1.5 }}>{host.shortBio}</p> : null}
@@ -98,7 +104,7 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
           <section aria-labelledby="regulars-heading" style={{ flex: "2 1 520px", minWidth: 0, display: "flex", flexDirection: "column", gap: 16 }}>
             <h2 id="regulars-heading" className="cx-display cx-h2-52">Regulars, by appearances</h2>
             <RegularsList
-              rows={regulars.map((r) => ({ slug: r.slug, name: r.displayName, appearances: appearances(r) }))}
+              rows={regulars.map((r) => ({ slug: r.slug, name: r.displayName, appearances: appearances(r), cardSlug: cardsForPerson(r.slug)[0]?.slug }))}
               totalPeople={fmt(aggregates.total)}
             />
           </section>

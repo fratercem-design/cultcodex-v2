@@ -12,6 +12,8 @@ import { SearchBox } from "@/components/redesign/search-box";
 import { Highlight } from "@/components/redesign/highlight";
 import { DateCell } from "@/components/redesign/date-cell";
 import { Pager } from "@/components/redesign/pager";
+import { CardRow } from "@/components/redesign/card-row";
+import { SECTION_CARDS } from "@/lib/card-art";
 
 export const metadata: Metadata = {
   title: "Search — CultCodex",
@@ -140,6 +142,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   </Link>
                 ))}
               </p>
+              <div style={{ paddingTop: 22 }}><CardRow slugs={SECTION_CARDS.search} /></div>
             </div>
           ) : total === 0 ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

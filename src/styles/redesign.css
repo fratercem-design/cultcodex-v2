@@ -394,11 +394,20 @@
 /* ── Regulars bars ────────────────────────────────────── */
 
 .cx-bar-row { display: flex; align-items: center; gap: 20px; min-height: 58px; border-bottom: 1px solid var(--cx-rule); text-decoration: none; }
-.cx-bar-name { flex: 0 0 42%; font-size: 21px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.cx-bar-name { display: flex; align-items: center; gap: 12px; flex: 0 0 42%; font-size: 21px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .cx-bar-track { flex: 1 1 auto; min-width: 0; }
 .cx-bar { display: block; height: 18px; background: var(--cx-blue); border-radius: 3px; min-width: 4px; }
 .cx-bar-n { flex: 0 0 52px; text-align: right; font-family: var(--cx-font-display); font-weight: 600; font-size: 32px; line-height: 1; }
 .cx-bar-row:hover .cx-bar-name { color: var(--cx-blue); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── Card paintings ───────────────────────────────────── */
+
+.cx-head-cards { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 48px; }
+.cx-head-cards > :first-child { flex: 1 1 480px; min-width: 0; }
+.cx-card-row { display: flex; gap: 12px; flex: 0 1 auto; max-width: 100%; }
+.cx-card-row img { flex: 0 1 148px; width: 148px; min-width: 0; height: auto; aspect-ratio: 1; object-fit: cover; box-sizing: border-box; border: 3px solid var(--cx-ink); border-radius: 14px; }
+.cx-card-row:hover img { border-color: var(--cx-blue); }
+.cx-bar-thumb { flex: 0 0 44px; width: 44px; height: 44px; object-fit: cover; box-sizing: border-box; border: 2px solid var(--cx-ink); border-radius: 8px; }
 
 /* ── Pagination ───────────────────────────────────────── */
 
