@@ -3,7 +3,7 @@ import { anthropic as client, bedrockModelId } from "@/lib/anthropic";
 import { rateLimit, sharedRateLimit, clientKey } from "@/lib/rate-limit";
 import { consumeLlmBudget } from "@/lib/llm-budget";
 import { groqChat, groqConfigured } from "@/lib/free-llm";
-import { hasPaidFallback, paidFallbackComplete } from "@/lib/enrichment-llm";
+import { hasHuggingFace, hasPaidFallback, paidFallbackComplete, viaHuggingFace } from "@/lib/enrichment-llm";
 import { getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -158,11 +158,14 @@ export async function POST(req: NextRequest) {
 
   const prompt = buildPrompt(body);
 
-  // Prefer free Groq for this single-shot creative-JSON task; fall back to
-  // Bedrock (Opus), then Anthropic/OpenRouter, if Groq is unset, errors, or
-  // returns unparseable output.
+  // Prefer free Groq for this single-shot creative-JSON task; fall back to the
+  // same open model on Hugging Face (cents), then Bedrock (Opus), then
+  // Anthropic/OpenRouter, if Groq is unset, errors, or returns unparseable output.
   async function viaGroq(): Promise<string> {
     return groqChat({ system: SYSTEM, user: prompt, maxTokens: 1024, json: true });
+  }
+  async function viaHF(): Promise<string> {
+    return viaHuggingFace({ system: SYSTEM, user: prompt, maxTokens: 1024 });
   }
   async function viaBedrock(): Promise<string> {
     const response = await client.messages.create({
@@ -193,6 +196,7 @@ export async function POST(req: NextRequest) {
   // Try providers in order; each may throw (API error) or return unparseable JSON.
   const providers: Array<{ name: string; run: () => Promise<string>; enabled: boolean }> = [
     { name: "groq", run: viaGroq, enabled: groqConfigured() },
+    { name: "huggingface", run: viaHF, enabled: hasHuggingFace() },
     { name: "bedrock", run: viaBedrock, enabled: hasBedrock },
     { name: "paid-fallback", run: viaPaidFallback, enabled: hasPaidFallback() },
   ];

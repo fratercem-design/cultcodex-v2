@@ -89,7 +89,11 @@ const viaMistral = (args: EnrichArgs) =>
 // PRO plan's monthly credits applied first. Defaults to the same gpt-oss-120b
 // the Groq tier serves, so a Groq rate limit lands on the same model for cents
 // instead of on Claude.
-const viaHuggingFace = (args: EnrichArgs) =>
+export function hasHuggingFace(): boolean {
+  return Boolean(process.env.HUGGINGFACE_API_KEY || process.env.HF_TOKEN);
+}
+
+export const viaHuggingFace = (args: EnrichArgs) =>
   viaOpenAICompatible(args, {
     apiKey: process.env.HUGGINGFACE_API_KEY || process.env.HF_TOKEN,
     baseURL: "https://router.huggingface.co/v1",
@@ -194,8 +198,7 @@ export function hasEnrichmentProvider(): boolean {
       process.env.OPENROUTER_API_KEY ||
       process.env.GROQ_API_KEY ||
       process.env.MISTRAL_API_KEY ||
-      process.env.HUGGINGFACE_API_KEY ||
-      process.env.HF_TOKEN,
+      hasHuggingFace(),
   );
 }
 
@@ -214,8 +217,7 @@ export async function enrichComplete(args: EnrichArgs): Promise<string> {
  */
 export function hasPaidFallback(): boolean {
   return Boolean(
-    process.env.HUGGINGFACE_API_KEY ||
-      process.env.HF_TOKEN ||
+    hasHuggingFace() ||
       process.env.ANTHROPIC_API_KEY ||
       process.env.ANTHROPIC_AUTH_TOKEN ||
       process.env.OPENROUTER_API_KEY,
