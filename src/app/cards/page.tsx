@@ -6,11 +6,12 @@ import { prisma } from "@/lib/db";
 import { clueFor, codexStats, currentSeason, seasonDaysLeft } from "@/lib/cards/codex/catalog";
 import { TRIAL_BY_ID } from "@/lib/cards/codex/trials";
 import { checkTrials, type GrantedCard, type TrialProgress } from "@/lib/cards/codex/codex";
-import { CodexApp, type CodexEntry } from "./codex-app";
+import { CodexApp, type CodexEntry, type RosterCard } from "./codex-app";
 import type { CodexCardData } from "@/components/cards/codex/codex-card";
 import fs from "fs";
 import path from "path";
-import { PANEL, panelStats } from "@/lib/cards/panel";
+import { PANEL, panelStats, type PanelCard } from "@/lib/cards/panel";
+import { STREAMER, type StreamerCard } from "@/lib/cards/streamer";
 
 export const metadata: Metadata = {
   title: "The Codex — CultCodex Cards",
@@ -106,7 +107,8 @@ export default async function CodexPage() {
       }}
       entries={entries}
       legacy={legacy}
-      panel={panelRoster()}
+      panel={roster(PANEL)}
+      streamer={roster(STREAMER)}
       signedIn={!!user}
       initiationClaimed={initiationClaimed}
       balance={balance}
@@ -115,15 +117,16 @@ export default async function CodexPage() {
   );
 }
 
-/** The Panel roster from code, with painted art where it exists on disk. */
-function panelRoster(): CodexCardData[] {
-  return PANEL.map((c, i) => {
+/** A character set from code, with painted art where it exists on disk. */
+function roster(cards: (PanelCard | StreamerCard)[]): RosterCard[] {
+  return cards.map((c, i) => {
     const [statA, statB, statC] = panelStats(c);
     const painted = fs.existsSync(path.join(process.cwd(), "public", "cards", "art", `${c.slug}.webp`));
     return {
       slug: c.slug, title: c.title, subtitle: c.subtitle, cardType: c.cardType, rarity: c.rarity,
       flavourText: c.flavourText, abilities: [...c.abilities], statA, statB, statC,
       artUrl: painted ? `/cards/art/${c.slug}.webp` : null, season: 0, collectorNo: i + 1, obtainMethod: "pack",
+      personSlug: c.personSlug, lore: "lore" in c ? c.lore : undefined,
     };
   });
 }
