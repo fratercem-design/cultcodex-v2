@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { IconTarot, IconScroll, IconFlame, IconMicrophone, IconCrystalBall, IconMask, IconQuote, IconTransmission } from "@/components/graphics/codex-icons";
 import { prisma } from "@/lib/db";
 import { THEMED_COLLECTIONS } from "@/lib/collections/themed-collections";
@@ -144,7 +145,7 @@ export default async function CollectionsPage() {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.codex} tone="archive"
         title="Collections"
         subtitle={`${totalCollectionEpisodes} episodes, grouped into paths`}
     />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { prisma } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 import { ClapPurchase } from "@/components/claps/clap-purchase";
@@ -47,7 +48,7 @@ export default async function ClapsPage() {
 
   return (
     <>
-      <PageHero tone="play"
+      <PageHero cards={SECTION_CARDS.broadcast} tone="play"
         title="Clap tokens"
         subtitle="#cultofpsyche — put your hands together, permanently."
       />

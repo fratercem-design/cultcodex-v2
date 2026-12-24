@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { InitiateSignup } from "@/components/marketing/initiate-signup";
 
@@ -34,7 +35,7 @@ const WHAT_YOU_GET: { glyph: string; title: string; body: string }[] = [
 export default function InitiatePage() {
   return (
     <div className="min-h-screen bg-void">
-      <PageHero tone="play"
+      <PageHero cards={SECTION_CARDS.initiation} tone="play"
         title="Become an initiate"
         subtitle="Two fields. The gate was never locked."
       />

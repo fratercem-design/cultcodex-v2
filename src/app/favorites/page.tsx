@@ -7,6 +7,7 @@ import { fixThumbnailUrl } from "@/lib/format/thumbnail";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate } from "@/lib/format/date";
 import Link from "next/link";
@@ -44,6 +45,7 @@ export default async function FavoritesPage() {
   return (
     <div>
       <PageHero
+        cards={SECTION_CARDS.sanctum}
         title="My favorites"
         subtitle={`${publishedFavorites.length} saved episode${publishedFavorites.length !== 1 ? "s" : ""}`}
       />

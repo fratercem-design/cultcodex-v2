@@ -40,6 +40,8 @@ import {
 } from "@/lib/people/person-type";
 import type { Metadata } from "next";
 import { isIndexablePerson } from "@/lib/people/noise-slugs";
+import { cardArtUrl } from "@/lib/card-art";
+import { cardsForPerson } from "@/lib/cards/person-cards";
 
 // ── Lore Summary renderer ─────────────────────────────────────────────────────
 // Handles two formats:
@@ -511,6 +513,17 @@ export default async function PersonDetailPage({ params }: PageProps) {
 
           {/* Sidebar */}
           <div className="space-y-6">
+            {cardsForPerson(person.slug).map((c) => (
+              <Link key={c.slug} href="/cards" className="group block overflow-hidden rounded-[20px] bg-press-pale text-press-ink">
+                <Image src={cardArtUrl(c.slug)} alt="" width={800} height={800} sizes="(max-width: 1024px) 100vw, 400px" className="aspect-square w-full object-cover" />
+                <div className="space-y-1 p-5">
+                  <p className="text-[15px] font-semibold">Trading card</p>
+                  <h2 className="text-[34px] leading-none group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{c.title}</h2>
+                  <p className="text-[17px]">{c.subtitle}</p>
+                  <p className="pt-1 text-[17px] italic">{c.flavourText}</p>
+                </div>
+              </Link>
+            ))}
             <EntityStatsPanel
               stats={[
                 { label: "Appearances", value: person._count.guestAppearances },

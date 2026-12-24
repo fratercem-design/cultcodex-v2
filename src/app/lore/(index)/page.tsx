@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EntityGlanceBar } from "@/components/ui/entity-glance-bar";
 import { LoreCard } from "@/components/archive/lore-card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -99,7 +100,7 @@ export default async function LorePage({ searchParams }: LorePageProps) {
         }}
       />
     )}
-    <PageHero tone="myth"
+    <PageHero cards={SECTION_CARDS.lore} tone="myth"
       title="Lore archive"
       subtitle="Concepts, doctrines, myths, and memes"
     />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { RankBadge } from "@/components/rank/rank-badge";
 import { RankUpToast } from "@/components/rank/rank-up-toast";
 import { getCurrentUser } from "@/lib/auth";
@@ -29,7 +30,7 @@ export default async function RankPage() {
   return (
     <>
       {data && <RankUpToast currentRankId={data.progress.current.id} />}
-      <PageHero tone="play"
+      <PageHero cards={SECTION_CARDS.trials} tone="play"
         title="The ranks"
         subtitle="Initiate · Adept · Oracle · Archivist"
       />

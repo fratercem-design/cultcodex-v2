@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 
 export const revalidate = 3600;
@@ -271,6 +272,7 @@ export default function OnboardingProcedurePage() {
   return (
     <div className="min-h-screen bg-void">
       <PageHero
+        cards={SECTION_CARDS.initiation}
         title="The first gate procedure"
         subtitle="How a stranger becomes a fellow traveler — written down, so it happens the same way every time"
       />

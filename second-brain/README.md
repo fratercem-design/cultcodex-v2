@@ -9,6 +9,7 @@ What's in this kit:
 | `vault/` | A ready-to-open Obsidian vault: folders, templates, starter context files, Obsidian settings |
 | `vault/.claude/commands/` | 13 slash commands: `/context`, `/today`, `/close-day`, `/ghost`, `/challenge`, `/emerge`, `/drift`, `/ideas`, `/trace`, `/connect`, `/schedule`, `/graduate`, `/level-up` |
 | `vault/_system/scripts/vault.py` | Gives Claude the link graph (backlinks, orphans, dead ends, unresolved links, tags, neighbourhoods, bridges, timelines). Standard-library Python, and Obsidian doesn't need to be running |
+| `vault/_system/scripts/explorer.py` | **Vault Explorer**: your vault as a searchable database in the browser: dashboard, full-text search, a sortable table of note properties, link graph, timeline, health checks and quick capture. Runs locally, nothing to install |
 | `vault/.claude/hooks/guard_writes.py` | Enforces the core rule: **Claude only writes to `_agent/`, never into your notes** |
 | `vault/CLAUDE.md` | The rules Claude follows inside the vault |
 | `install.sh` | Creates a new vault, or adds the kit to a vault you already have |
@@ -66,6 +67,7 @@ This also installs the commands as `/vault:context`, `/vault:trace` and so on in
 1. Obsidian → **Open folder as vault** → choose the folder.
 2. Terminal: `cd ~/SecondBrain && claude`
 3. Type `/` and you should see the commands listed. Run `/context`.
+4. Optional: in a second terminal, `cd ~/SecondBrain && python3 _system/scripts/explorer.py` to browse the vault in your web browser ([Vault Explorer](#vault-explorer-your-vault-as-a-database)).
 
 > Running Claude inside Obsidian (optional): install a terminal plugin from Community plugins (search "Terminal"), open it in a side pane, and run `claude` there. Then your notes and the agent sit side by side, which is how the setup in the video looks. Any terminal works the same way.
 
@@ -177,6 +179,37 @@ python3 _system/scripts/vault.py ideas --days 14          # idea-shaped lines in
 
 Add `--vault <path>` (or set `VAULT_PATH`) to run it from elsewhere, and `--include-agent` to include `_agent/`.
 
+### Vault Explorer: your vault as a database
+
+A point-and-click way to see what `vault.py` sees. It reads every note into a SQLite database (full-text search, tags, frontmatter properties, links) and opens a web page on your own machine:
+
+```bash
+cd ~/SecondBrain
+python3 _system/scripts/explorer.py          # opens http://127.0.0.1:8765
+```
+
+| Page | What it shows |
+|---|---|
+| **Dashboard** | Notes, words, links, daily-note streak, notes per month, recently changed notes, hubs, tags, folders. **Quick capture** adds a timestamped line under `## Log` in today's daily note (created from your template if it doesn't exist yet) |
+| **Search** | Full-text search as you type, ranked, with highlighted snippets. Word stems match (`run` finds `running`); filter by folder or tag |
+| **Note** | The note rendered, with clickable `[[links]]` (aliases work), backlinks with the lines that link, outgoing links, links to notes you haven't written yet, properties, and an **Open in Obsidian** button |
+| **Database** | Every note as a row. Columns are the frontmatter properties you use most (`status`, `confidence`, `type`…). Sort, filter, export CSV |
+| **Graph** | The most connected notes, or the 1–3 hop neighbourhood of one note, coloured by folder. Click a dot to open it |
+| **Timeline** | When you wrote about a word or idea, month by month, and where it first appears. It's the chart version of `/trace` |
+| **Vault health** | Unwritten links, orphans, notes nothing links to, near-empty notes, duplicate names, hypotheses whose `confidence:` hasn't been revisited in 30+ days |
+| **Claude commands** | The slash commands in this vault and what each one does |
+
+Things to know:
+
+- **It's local.** The server listens on `127.0.0.1` only, refuses requests addressed to any other host name, and only accepts writes sent by its own page, so other websites can't read or change your vault.
+- **It only writes one thing:** quick capture, which is *you* writing into your own daily note. Claude's rule is unchanged. Start it with `--read-only` to turn capture off.
+- Claude's `_agent/` output is labelled as Claude's on its note pages and left out of the health checks.
+- After editing in Obsidian, press **↻ Re-index** in the sidebar (indexing takes under a second for thousands of notes).
+- `--port 9000` picks another port; `--vault <path>` points it at a vault from anywhere; `--db vault.db` also saves the database to a file you can open in any SQLite tool (DB Browser for SQLite, Datasette, `sqlite3`).
+- It works on any Obsidian vault, including the [transcript vault](#transcript-vault-every-episode-as-a-linked-wiki): `python3 second-brain/vault/_system/scripts/explorer.py --vault second-brain/transcripts-vault --read-only`.
+
+Already installed the kit before the explorer existed? Run `./install.sh --update ~/SecondBrain`. It refreshes the kit's scripts and hooks and adds anything new, without touching your notes, templates, commands or settings.
+
 ### Official Obsidian CLI (optional)
 
 Recent Obsidian versions ship a command-line interface that talks to the running app (enable it in Settings → General → Command line interface). The commands are allowed to use it (`Bash(obsidian:*)`), and it's handy for things that need the live app, such as opening a note or appending to today's daily note. Subcommand names vary by version, so run `obsidian help` to see yours. `vault.py` covers every graph query the commands need and works with the app closed, which is why it's the default.
@@ -232,7 +265,9 @@ Your vault is your inner life in plain text. Before you run this:
 | Commands don't appear after `/` | Start `claude` **from the vault folder** (the one containing `.claude/`). Or use `--global`. |
 | "Blocked: … is one of the user's notes" | That's the guard working. Output belongs in `_agent/`. For a deliberate exception, use `VAULT_ALLOW_WRITES=1 claude`. |
 | `vault.py` finds no daily notes | They need to be named `YYYY-MM-DD.md` (any folder). Set Obsidian's daily note format to `YYYY-MM-DD`. |
-| Links not detected | `vault.py` reads `[[wikilinks]]` and `[text](note.md)`. Links inside code blocks are ignored on purpose. |
+| Links not detected | `vault.py` reads `[[wikilinks]]` (including links to a note's `aliases`) and `[text](note.md)`. Links inside code blocks, escaped `\[[links]]` and embedded images/PDFs are ignored on purpose. |
+| Vault Explorer says the port is busy | It's probably already running in another terminal; open http://127.0.0.1:8765, or start it with `--port 8766`. |
+| Vault Explorer doesn't show a note I just wrote | Press **↻ Re-index** in the sidebar. |
 | Commands are slow | Expected. `/ideas` reads a lot of notes and can take 5+ minutes; that's what makes its answers specific to you. Run a lighter command (`/context`, `/trace`) when you need speed. |
 | Permission prompts every time | The vault's `.claude/settings.json` pre-approves `vault.py`, reads, and writes to `_agent/`. Anything else will still ask, deliberately. |
 

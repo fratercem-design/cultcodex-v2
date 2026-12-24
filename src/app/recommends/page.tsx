@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buildMetadata } from "@/lib/seo";
 import { RECOMMENDATIONS } from "@/lib/recommendations";
@@ -24,6 +25,7 @@ export default function RecommendsPage() {
   return (
     <>
       <PageHero
+        cards={SECTION_CARDS.initiation}
         title="Psyche recommends"
         subtitle="What Psyche actually uses — and links that support the show"
       />

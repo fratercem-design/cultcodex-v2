@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasSystemTier } from "@/lib/subscription";
 import { getSalonThreads } from "@/lib/queries/salon";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { buildMetadata } from "@/lib/seo";
 import { relativeTime } from "@/lib/format/relative-time";
 
@@ -23,7 +24,7 @@ export default async function SalonPage() {
   if (!unlocked) {
     return (
       <>
-        <PageHero tone="myth" title="The salon" subtitle="The room behind the room." />
+        <PageHero cards={SECTION_CARDS.salon} tone="myth" title="The salon" subtitle="The room behind the room." />
         <div className="mx-auto max-w-7xl px-5 py-16 *:max-w-2xl">
           <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-4">
             <h2 className="font-display text-[34px] font-bold text-ink">
@@ -51,7 +52,7 @@ export default async function SalonPage() {
 
   return (
     <>
-      <PageHero tone="myth"
+      <PageHero cards={SECTION_CARDS.salon} tone="myth"
         title="The salon"
         subtitle="The room behind the room. Speak freely."
       />

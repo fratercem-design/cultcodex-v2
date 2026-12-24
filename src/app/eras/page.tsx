@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { ERAS, getEraForEpisode } from "@/lib/eras";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -54,7 +55,7 @@ export default async function ErasPage() {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
         title="Eras"
         subtitle="Five chapters. One archive."
       />

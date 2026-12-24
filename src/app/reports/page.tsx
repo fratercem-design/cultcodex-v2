@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { CodexSigil } from "@/components/graphics/codex-sigil";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -105,7 +106,7 @@ export default async function ReportsPage() {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
         title="Codex reports"
         subtitle="The archive, synthesized into intelligence."
       />

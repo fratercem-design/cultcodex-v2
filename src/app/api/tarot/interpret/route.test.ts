@@ -4,6 +4,8 @@ import { NextRequest } from "next/server";
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   consumeLlmBudget: vi.fn(),
+  bedrockCreate: vi.fn(),
+  viaHuggingFace: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", () => ({ getCurrentUser: mocks.getCurrentUser }));
@@ -13,7 +15,16 @@ vi.mock("@/lib/rate-limit", () => ({
   sharedRateLimit: async () => ({ ok: true, retryAfterSec: 0 }),
   clientKey: (_req: Request, userId?: string | null) => (userId ? `user:${userId}` : "ip:test"),
 }));
-vi.mock("@/lib/anthropic", () => ({ anthropic: {}, bedrockModelId: () => "m" }));
+vi.mock("@/lib/anthropic", () => ({
+  anthropic: { messages: { create: mocks.bedrockCreate } },
+  bedrockModelId: () => "m",
+}));
+vi.mock("@/lib/enrichment-llm", () => ({
+  hasHuggingFace: () => true,
+  viaHuggingFace: mocks.viaHuggingFace,
+  hasPaidFallback: () => true,
+  paidFallbackComplete: vi.fn(),
+}));
 vi.mock("@/lib/free-llm", () => ({ groqConfigured: () => false, groqChat: vi.fn() }));
 
 import { POST } from "./route";
@@ -47,5 +58,20 @@ describe("POST /api/tarot/interpret", () => {
     }));
     expect(res.status).toBe(400);
     expect(mocks.consumeLlmBudget).not.toHaveBeenCalled();
+  });
+
+  it("answers Groq overflow from Hugging Face before paying for Bedrock", async () => {
+    vi.stubEnv("AWS_ACCESS_KEY_ID", "id");
+    vi.stubEnv("AWS_SECRET_ACCESS_KEY", "secret");
+    mocks.getCurrentUser.mockResolvedValue({ id: "u1" });
+    mocks.consumeLlmBudget.mockResolvedValue({ ok: true });
+    mocks.viaHuggingFace.mockResolvedValue(JSON.stringify({ overall: "A reading.", cardReadings: [] }));
+
+    const res = await POST(request({ spreadName: "THE SIGNAL", positions: ["THE SIGNAL"], cards: [card] }));
+
+    expect(res.status).toBe(200);
+    expect(mocks.viaHuggingFace).toHaveBeenCalledOnce();
+    expect(mocks.bedrockCreate).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 });

@@ -1,4 +1,5 @@
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -27,6 +28,7 @@ export default async function CorrectionsPage({
   return (
     <>
       <PageHero
+        cards={SECTION_CARDS.colophon}
         title="Corrections"
         subtitle="Help us maintain an accurate archive"
       />

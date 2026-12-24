@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { RankBadge } from "@/components/rank/rank-badge";
 import { getLeaderboard } from "@/lib/rankings/leaderboard";
 import { buildMetadata } from "@/lib/seo";
@@ -20,7 +21,7 @@ export default async function LeaderboardPage() {
 
   return (
     <>
-      <PageHero tone="play"
+      <PageHero cards={SECTION_CARDS.trials} tone="play"
         title="The ascendant"
         subtitle="Who has gone deepest into the archive."
       />

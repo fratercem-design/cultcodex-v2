@@ -13,6 +13,7 @@ import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import { getSavedQuotes } from "@/lib/queries/codex";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate } from "@/lib/format/date";
 
@@ -31,6 +32,7 @@ export default async function CodexQuotesPage() {
   return (
     <div>
       <PageHero
+        cards={SECTION_CARDS.codex}
         title="Saved quotes"
         subtitle={
           rows.length === 0

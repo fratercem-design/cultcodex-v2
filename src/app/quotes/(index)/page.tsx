@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EntityGlanceBar } from "@/components/ui/entity-glance-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PaginationControls } from "@/components/ui/pagination-controls";
@@ -94,7 +95,7 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.codex} tone="archive"
         title="Quotes"
         subtitle={subtitle}
     />

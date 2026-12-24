@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { isSubscribed } from "@/lib/subscription";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SubscriptionCTA } from "@/components/subscription/subscription-cta";
@@ -134,7 +135,7 @@ export default async function PsychenomiconPage() {
 
   return (
     <>
-      <PageHero tone="myth"
+      <PageHero cards={SECTION_CARDS.lore} tone="myth"
         title="The Psychenomicon"
         subtitle="The Forbidden Chronicle of the Cult of Psyche"
       />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -54,6 +55,7 @@ export default function AppearPage() {
   return (
     <>
       <PageHero
+        cards={SECTION_CARDS.broadcast}
         title="Appear on the show"
         subtitle="The panel is open. The door has rules."
       />

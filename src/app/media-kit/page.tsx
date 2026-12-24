@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { CodexSigil } from "@/components/graphics/codex-sigil";
 import { getCounts } from "@/lib/queries/stats";
 import { buildMetadata } from "@/lib/seo";
@@ -56,6 +57,7 @@ export default async function MediaKitPage() {
   return (
     <>
       <PageHero
+        cards={SECTION_CARDS.broadcast}
         title="Media kit"
         subtitle="Everything you need to write about the Psycheverse."
       />

@@ -26,6 +26,7 @@ import {
   getSavedQuotes,
 } from "@/lib/queries/codex";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { formatDate } from "@/lib/format/date";
 import { SavedSearchesBlock } from "@/components/codex/saved-searches-block";
 
@@ -52,6 +53,7 @@ export default async function CodexPage() {
   return (
     <div>
       <PageHero
+        cards={SECTION_CARDS.codex}
         title="Your codex"
         subtitle={
           totalSaved > 0

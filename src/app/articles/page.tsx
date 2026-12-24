@@ -25,6 +25,7 @@ export default async function ArticlesPage() {
       <PageHero
         tone="archive"
         title="Articles"
+        cards={["stream-cookies", "panel-rando", "panel-dr-orion"]}
         subtitle={
           <>
             Long-form writing drawn from the show — essays, deep dives, and

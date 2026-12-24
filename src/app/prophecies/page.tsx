@@ -36,6 +36,7 @@ export default async function PropheciesPage() {
       <PageHero
         tone="myth"
         title="The Prophecy Ledger"
+        cards={["stream-kittens", "stream-unicycle", "stream-threeam"]}
         subtitle={
           <>
             Every prophecy the archive has committed to the record — some

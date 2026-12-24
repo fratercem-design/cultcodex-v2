@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ArchiveDisclaimer } from "@/components/ui/archive-disclaimer";
@@ -253,7 +254,7 @@ const LORE_TABLE = [
 export default function MythicMapPage() {
   return (
     <>
-      <PageHero tone="myth"
+      <PageHero cards={SECTION_CARDS.lore} tone="myth"
         title="The mythic map"
         subtitle="Archetypes, symbols & narrative currents of the archive"
     />

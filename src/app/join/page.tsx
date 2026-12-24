@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { getCounts } from "@/lib/queries/stats";
 import { buildMetadata } from "@/lib/seo";
 import { CommunityEmailSignup } from "@/components/join/community-email-signup";
@@ -41,7 +42,7 @@ export default async function JoinPage() {
 
   return (
     <>
-      <PageHero tone="play"
+      <PageHero cards={SECTION_CARDS.initiation} tone="play"
         title="Join the cult"
         subtitle="There's no membership card. Only a door."
       />

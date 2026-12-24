@@ -1,4 +1,5 @@
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EntityGlanceBar } from "@/components/ui/entity-glance-bar";
 import { SeriesCard } from "@/components/archive/series-card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -28,7 +29,7 @@ export default async function SeriesPage() {
 
   return (
     <>
-    <PageHero tone="archive"
+    <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
       title="Series"
       subtitle={
         series.length > 0

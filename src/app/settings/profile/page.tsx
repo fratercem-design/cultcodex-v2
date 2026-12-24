@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { isSubscribed, hasSystemTier } from "@/lib/subscription";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { ProfileForm } from "./profile-form";
 import type { Metadata } from "next";
 
@@ -48,6 +49,7 @@ export default async function ProfilePage() {
   return (
     <div>
       <PageHero
+        cards={SECTION_CARDS.sanctum}
         title="Member profile"
         subtitle="Your identity in the Psycheverse"
       />

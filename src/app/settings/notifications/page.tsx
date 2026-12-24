@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { NotificationToggle } from "./notification-toggle";
 
@@ -24,6 +25,7 @@ export default async function NotificationsPage() {
   return (
     <div>
       <PageHero
+        cards={SECTION_CARDS.sanctum}
         title="Notifications"
         subtitle="Manage your notification preferences"
       />

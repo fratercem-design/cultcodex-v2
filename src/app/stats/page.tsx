@@ -1,4 +1,5 @@
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { getCounts } from "@/lib/queries/stats";
 import {
@@ -49,7 +50,7 @@ export default async function StatsPage() {
 
   return (
     <div>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.constellation} tone="archive"
         title="Archive stats"
         subtitle="The Cult of Psyche by the numbers"
     />

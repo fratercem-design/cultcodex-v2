@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { getCurrentUser } from "@/lib/auth";
 import { isSubscribed } from "@/lib/subscription";
 import { getQuestProgress } from "@/lib/quests/get-quest-progress";
@@ -26,7 +27,7 @@ export default async function QuestsPage() {
 
   return (
     <>
-      <PageHero tone="play"
+      <PageHero cards={SECTION_CARDS.trials} tone="play"
         title="The trials"
         subtitle="Complete the rites. Unlock what's hidden."
       />

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import {
   EDITIONS,
   HOUSES,
@@ -60,7 +61,7 @@ function ProductCard({ item }: { item: MerchItem }) {
 export default function ShopPage() {
   return (
     <>
-      <PageHero tone="play"
+      <PageHero cards={SECTION_CARDS.initiation} tone="play"
         title="Vestments of the cult"
         subtitle="Ten designs, three houses, and the editions that cannot be reprinted"
       />

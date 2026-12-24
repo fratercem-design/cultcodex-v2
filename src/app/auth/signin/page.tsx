@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 
@@ -25,6 +26,7 @@ export default async function SignInPage({ searchParams }: PageProps) {
   return (
     <>
       <PageHero
+        cards={SECTION_CARDS.threshold}
         title="Sign in"
         subtitle="Join the Codex"
       />

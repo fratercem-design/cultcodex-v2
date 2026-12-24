@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasSystemTier } from "@/lib/subscription";
 import { getSalonThread } from "@/lib/queries/salon";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { buildMetadata } from "@/lib/seo";
 import { SalonThreadView } from "@/components/salon/salon-thread-view";
 
@@ -32,7 +33,7 @@ export default async function SalonThreadPage({ params }: PageProps) {
   if (!unlocked) {
     return (
       <>
-        <PageHero tone="myth" title="The salon" subtitle="Oracle members only." />
+        <PageHero cards={SECTION_CARDS.salon} tone="myth" title="The salon" subtitle="Oracle members only." />
         <div className="mx-auto max-w-7xl px-5 py-16 *:max-w-2xl">
           <Link
             href="/premium#system"
@@ -50,7 +51,7 @@ export default async function SalonThreadPage({ params }: PageProps) {
 
   return (
     <>
-      <PageHero tone="myth" title="The salon" subtitle={thread.title} />
+      <PageHero cards={SECTION_CARDS.salon} tone="myth" title="The salon" subtitle={thread.title} />
       <div className="mx-auto max-w-7xl px-5 py-12 *:max-w-3xl">
         <Link href="/salon" className="font-mono text-xs text-text-muted hover:text-accent-violet-text underline underline-offset-4">
           ← All threads

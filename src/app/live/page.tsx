@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { LivePlayer } from "./live-player";
 import { LiveChat } from "@/components/live/live-chat";
 import { SubscribeForm } from "@/components/live/subscribe-form";
@@ -43,7 +44,7 @@ export default async function LivePage() {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.broadcast} tone="archive"
         title={isLive ? "Live now" : "Live stream"}
         subtitle={isLive ? title : "The next stream is not scheduled yet."}
       />

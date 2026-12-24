@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { getPersonBySlug, getCoAppearances } from "@/lib/queries/people";
 import { getCurrentUser } from "@/lib/auth";
 import { isSubscribed } from "@/lib/subscription";
@@ -69,7 +70,7 @@ export default async function GuestReportPage({ params }: Props) {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
         title={person.displayName}
         subtitle="Guest Intelligence Report"
       />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 
 
@@ -34,6 +35,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
+        cards={SECTION_CARDS.threshold}
         title="About CultCodex"
         subtitle="The searchable memory of the Cult of Psyche"
       />

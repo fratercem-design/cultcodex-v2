@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SampleKitTabs } from "@/components/kit/sample-kit-tabs";
 import { KitPricing } from "@/components/kit/kit-pricing";
 import { PilotForm } from "@/components/kit/pilot-form";
@@ -46,6 +47,7 @@ export default async function KitPage() {
   return (
     <>
       <PageHero
+        cards={SECTION_CARDS.broadcast}
         title="Transmission kit"
         subtitle="Your live ends. Your clips don't."
       />

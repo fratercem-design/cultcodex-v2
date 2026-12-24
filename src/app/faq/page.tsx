@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { buildMetadata, jsonLdScript } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 
 
@@ -198,6 +199,7 @@ export default function FaqPage() {
         dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }}
       />
       <PageHero
+        cards={SECTION_CARDS.colophon}
         title="Frequently asked questions"
         subtitle="What CultCodex is, and how it works"
       />

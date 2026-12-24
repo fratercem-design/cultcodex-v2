@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { TimelineExplorer, type TimelineItem } from "@/components/timeline/timeline-explorer";
 import { cleanTitle } from "@/lib/format/text";
 import { ERAS } from "@/lib/eras";
@@ -38,7 +39,7 @@ export default async function TimelineExplorePage() {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
         title="Timeline explorer"
         subtitle="Browse the archive by date and era."
       />

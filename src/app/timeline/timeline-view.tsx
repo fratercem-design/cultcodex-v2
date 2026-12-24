@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { cleanTitle } from "@/lib/format/text";
 import { formatDate } from "@/lib/format/date";
 import Link from "next/link";
@@ -104,7 +105,7 @@ export async function TimelineView({ requestedYear }: { requestedYear?: number }
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
         title="Timeline"
         subtitle={`${episodes.length} episodes in ${activeYear} · ${years.length} years archived`}
     />

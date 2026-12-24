@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault Explorer</title>
+<style>
+:root{--bg:#f7f6f3;--panel:#fff;--ink:#1f1f1f;--muted:#6b6b6b;--line:#e4e2dd;--accent:#5b4bdb;--accent-soft:#ecebfb;--warn:#b45309;--good:#15803d;--mark:#fff3b0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--panel:#1f1f22;--ink:#ececec;--muted:#9a9aa0;--line:#2e2e33;--accent:#9d93ff;--accent-soft:#2a2840;--warn:#f59e0b;--good:#4ade80;--mark:#5c4b00;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+nav{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel)}
+nav h1{font-size:16px;margin:0 8px 2px}nav .sub{color:var(--muted);font-size:12px;margin:0 8px 16px}
+nav a{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--ink)}
+nav a:hover{background:var(--accent-soft);text-decoration:none}nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .ico{width:18px;text-align:center}
+nav .foot{margin-top:18px;padding:0 8px;font-size:12px;color:var(--muted)}
+nav button{width:100%;margin-top:6px}
+main{padding:24px 32px 60px;max-width:1200px;width:100%}
+.top{display:flex;gap:10px;margin-bottom:22px;align-items:center}
+input,select,button,textarea{font:inherit;color:inherit}
+input[type=search],input[type=text],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+input[type=search]{flex:1;font-size:16px;padding:10px 14px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+h2{font-size:22px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.stat b{display:block;font-size:28px;line-height:1.1}.stat span{color:var(--muted);font-size:13px}
+.list{list-style:none;margin:0;padding:0}.list li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.list li:last-child{border-bottom:0}.meta{color:var(--muted);font-size:13px;white-space:nowrap}
+.chip{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 9px;font-size:13px;margin:2px 4px 2px 0;cursor:pointer}
+.chip.folder{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px}.bars div{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.blabels{display:flex;gap:4px;font-size:11px;color:var(--muted)}.blabels span{flex:1;text-align:center}
+.result{padding:12px 0;border-bottom:1px solid var(--line)}.result .t{font-weight:600;font-size:16px}.result .s{color:var(--muted);font-size:14px;margin-top:3px}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.note{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.note article{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px 30px;overflow-wrap:anywhere}
+.note article h1{font-size:26px;margin-top:0}.note article h2{font-size:20px;margin:22px 0 8px}.note article h3{font-size:16px;text-transform:none;letter-spacing:0;color:var(--ink);margin:18px 0 6px}
+.note article pre{background:var(--bg);padding:12px;border-radius:8px;overflow:auto;font-size:13px}
+.note article code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.9em}
+.note article blockquote{border-left:3px solid var(--accent);margin:8px 0;padding:2px 14px;color:var(--muted)}
+.note article table{border-collapse:collapse}.note article td,.note article th{border:1px solid var(--line);padding:4px 8px}
+a.missing{color:var(--warn);border-bottom:1px dashed var(--warn)}
+.side .card{margin-bottom:14px}.side .card h3{margin-bottom:8px}
+.bl{font-size:13px;color:var(--muted);margin:2px 0 8px;border-left:2px solid var(--line);padding-left:8px}
+.agent-banner{background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:14px}
+table.db{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+table.db th{text-align:left;background:var(--bg);padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+table.db td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.db tr:hover td{background:var(--accent-soft)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+#graph{width:100%;height:620px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:block;cursor:grab}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:13px;color:var(--muted)}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.empty{color:var(--muted);padding:20px 0}
+.cmd{display:grid;grid-template-columns:140px 1fr;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}.cmd code{font-weight:700;color:var(--accent)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
+.capture{display:flex;gap:8px}.capture input{flex:1}
+.hint{color:var(--muted);font-size:13px;margin-top:6px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px}
+@media (max-width:900px){body{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}nav h1,nav .sub,nav .foot{display:none}.note{grid-template-columns:1fr}main{padding:16px}}
+</style>
+</head>
+<body>
+<nav>
+  <h1>Vault Explorer</h1>
+  <p class="sub" id="vaultname">…</p>
+  <a href="#/" data-v="home"><span class="ico">◎</span>Dashboard</a>
+  <a href="#/search" data-v="search"><span class="ico">⌕</span>Search</a>
+  <a href="#/table" data-v="table"><span class="ico">▦</span>Database</a>
+  <a href="#/graph" data-v="graph"><span class="ico">✣</span>Graph</a>
+  <a href="#/timeline" data-v="timeline"><span class="ico">⌇</span>Timeline</a>
+  <a href="#/health" data-v="health"><span class="ico">✚</span>Vault health</a>
+  <a href="#/commands" data-v="commands"><span class="ico">›_</span>Claude commands</a>
+  <div class="foot">
+    <div id="built">Indexed —</div>
+    <button class="ghost" id="reindex" title="Re-read every note from disk">↻ Re-index</button>
+    <p>Press <kbd>/</kbd> to search.</p>
+  </div>
+</nav>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const enc = encodeURIComponent;
+const noteHref = rel => "#/note/" + enc(rel);
+const FOLDER_COLORS = ["#5b4bdb","#0e9f6e","#e3a008","#e02424","#3f83f8","#9061f9","#ff5a1f","#0694a2","#d61f69","#6b7280"];
+const folderColor = (() => { const m = {}; let i = 0; return f => m[f] ??= FOLDER_COLORS[i++ % FOLDER_COLORS.length]; })();
+
+async function api(path, params = {}) {
+  const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== "" && v != null)).toString();
+  const r = await fetch("/api/" + path + (qs ? "?" + qs : ""));
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+async function post(path, body) {
+  const r = await fetch("/api/" + path, {method: "POST", headers: {"Content-Type": "application/json", "X-Vault-Explorer": "1"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2400); }
+const noteLink = n => `<a href="${noteHref(n.rel)}">${esc(n.name)}</a>`;
+const tagChip = t => `<span class="chip" data-tag="${esc(t)}">#${esc(t)}</span>`;
+const folderChip = f => `<span class="chip folder" data-folder="${esc(f)}">${esc(f)}</span>`;
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tag]"); if (t) { location.hash = "#/search?tag=" + enc(t.dataset.tag); return; }
+  const f = e.target.closest("[data-folder]"); if (f) { location.hash = "#/search?folder=" + enc(f.dataset.folder); }
+});
+
+/* ---------- Markdown (small, safe: everything is escaped first) ---------- */
+function inline(s) {
+  s = esc(s);
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
+  s = s.replace(/!?\[\[([^\]|#^]+)(?:[#^][^\]|]*)?(?:\|([^\]]*))?\]\]/g, (_, t, label) =>
+    `<a class="wl" data-target="${t.trim()}" href="#">${label || t.trim()}</a>`);
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+  s = s.replace(/==([^=]+)==/g, "<mark>$1</mark>").replace(/~~([^~]+)~~/g, "<del>$1</del>");
+  s = s.replace(/(^|\s)#([A-Za-z][\w\/-]*)/g, (_, pre, t) => `${pre}<span class="chip" data-tag="${t.toLowerCase()}">#${t}</span>`);
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+function markdown(src) {
+  const out = []; let list = null, para = [], inCode = false, code = [], table = [];
+  const flushPara = () => { if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; } };
+  const flushList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\s*\||\|\s*$/g, "").split("|"));
+    out.push("<table>" + rows.map((r, i) => "<tr>" + r.map(c => `<${i ? "td" : "th"}>${inline(c.trim())}</${i ? "td" : "th"}>`).join("") + "</tr>").join("") + "</table>");
+    table = [];
+  };
+  for (const line of src.split("\n")) {
+    if (/^\s*```/.test(line)) { if (inCode) { out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>"); code = []; inCode = false; } else { flushPara(); flushList(); flushTable(); inCode = true; } continue; }
+    if (inCode) { code.push(line); continue; }
+    if (/^\s*\|.*\|\s*$/.test(line)) { flushPara(); flushList(); table.push(line); continue; } else flushTable();
+    let m;
+    if (!line.trim()) { flushPara(); flushList(); continue; }
+    if ((m = line.match(/^(#{1,6})\s+(.*)$/))) { flushPara(); flushList(); const l = Math.min(m[1].length, 3); out.push(`<h${l}>${inline(m[2])}</h${l}>`); continue; }
+    if (/^\s*(---|\*\*\*)\s*$/.test(line)) { flushPara(); flushList(); out.push("<hr>"); continue; }
+    if ((m = line.match(/^\s*>\s?(.*)$/))) { flushPara(); flushList(); out.push(`<blockquote>${inline(m[1])}</blockquote>`); continue; }
+    if ((m = line.match(/^(\s*)([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?(.*)$/))) {
+      flushPara(); const kind = /\d/.test(m[2]) ? "ol" : "ul";
+      if (list !== kind) { flushList(); out.push(`<${kind}>`); list = kind; }
+      const box = m[3] ? (/x/i.test(m[3]) ? "☑ " : "☐ ") : "";
+      out.push(`<li style="margin-left:${m[1].length * 8}px">${box}${inline(m[4])}</li>`); continue;
+    }
+    flushList(); para.push(line);
+  }
+  flushPara(); flushList(); flushTable();
+  if (inCode) out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>");
+  return out.join("\n");
+}
+document.addEventListener("click", async e => {
+  const a = e.target.closest("a.wl"); if (!a) return;
+  e.preventDefault();
+  const r = await api("resolve", {t: a.dataset.target});
+  if (r.rel) location.hash = noteHref(r.rel);
+  else toast(`“${a.dataset.target}” isn't written yet. It's an unresolved link.`);
+});
+
+/* ---------- Views ---------- */
+async function viewHome() {
+  const d = await api("overview");
+  const c = d.counts;
+  const max = Math.max(1, ...d.months.map(m => m.c));
+  app.innerHTML = `
+    <div class="top"><input type="search" id="q" placeholder="Search ${c.notes} notes…" autofocus></div>
+    <div class="card" style="margin-bottom:16px;${d.read_only ? "display:none" : ""}">
+      <h3>Quick capture → today's daily note</h3>
+      <form class="capture" id="cap"><input type="text" id="capText" placeholder="A thought, an idea, a [[link]]… (Enter to save)" maxlength="4000"><button>Save</button></form>
+      <p class="hint">${d.has_today ? "Appends a timestamped line to today's note." : "Today's note doesn't exist yet; it will be created from your Daily Note template."} This is your writing, saved straight to your vault.</p>
+    </div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card stat"><b>${c.notes - (c.agent || 0)}</b><span>notes you wrote</span></div>
+      <div class="card stat"><b>${c.daily || 0}</b><span>daily notes</span></div>
+      <div class="card stat"><b>${(c.words || 0).toLocaleString()}</b><span>words</span></div>
+      <div class="card stat"><b>${c.links}</b><span>links between notes</span></div>
+      <div class="card stat"><b>${d.streak}</b><span>day daily-note streak</span></div>
+      <div class="card stat"><b><a href="#/health">${c.unresolved}</a></b><span>links to notes not yet written</span></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Notes per month</h3>
+        <div class="bars">${d.months.map(m => `<div style="height:${(m.c / max) * 100}%" data-t="${m.m}: ${m.c}"></div>`).join("")}</div>
+        <div class="blabels">${d.months.map(m => `<span>${m.m.slice(5)}</span>`).join("")}</div></div>
+      <div class="card"><h3>Recently changed</h3><ul class="list">${d.recent.map(n => `<li>${noteLink(n)}<span class="meta">${esc(n.folder)} · ${n.date}</span></li>`).join("") || '<li class="empty">No notes yet.</li>'}</ul></div>
+      <div class="card"><h3>Hubs: most connected</h3><ul class="list">${d.hubs.map(n => `<li>${noteLink(n)}<span class="meta">${n.inc} in · ${n.outc} out</span></li>`).join("") || '<li class="empty">Link some notes with [[double brackets]].</li>'}</ul></div>
+      <div class="card"><h3>Tags</h3>${d.tags.map(t => `<span class="chip" data-tag="${esc(t.tag)}">#${esc(t.tag)} <small>${t.c}</small></span>`).join("") || '<p class="empty">No tags yet.</p>'}
+        <h3 style="margin-top:16px">Folders</h3>${d.folders.map(f => `<span class="chip folder" data-folder="${esc(f.folder)}">${esc(f.folder)} <small>${f.c}</small></span>`).join("")}</div>
+    </div>`;
+  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") location.hash = "#/search?q=" + enc(e.target.value); });
+  if (!d.read_only) $("#cap").addEventListener("submit", async e => {
+    e.preventDefault(); const v = $("#capText").value.trim(); if (!v) return;
+    try { const r = await post("capture", {text: v}); toast("Saved to " + r.rel); $("#capText").value = ""; setTimeout(route, 300); } catch (err) { toast(err.message); }
+  });
+}
+
+async function viewSearch(p) {
+  const ov = await api("overview");
+  app.innerHTML = `
+    <div class="top"><input type="search" id="q" placeholder="Search words, phrases, names…" value="${esc(p.get("q") || "")}" autofocus></div>
+    <div class="filters">
+      <select id="folder"><option value="">All folders</option>${ov.folders.map(f => `<option ${f.folder === p.get("folder") ? "selected" : ""}>${esc(f.folder)}</option>`).join("")}</select>
+      <input type="text" id="tag" placeholder="tag" value="${esc(p.get("tag") || "")}" style="width:160px">
+      <span class="meta" id="count"></span>
+    </div>
+    <div id="results"></div>`;
+  let timer;
+  const run = async () => {
+    const params = {q: $("#q").value, folder: $("#folder").value, tag: $("#tag").value.replace(/^#/, "")};
+    history.replaceState(null, "", "#/search?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v)));
+    try {
+      const r = await api("search", params);
+      $("#count").textContent = `${r.results.length}${r.results.length === 50 ? "+" : ""} notes`;
+      $("#results").innerHTML = r.results.map(n => `<div class="result"><div class="t">${noteLink(n)}</div>
+        <div class="s">${n.snip || ""}</div><div class="meta">${esc(n.folder)} · ${n.date} · ${n.words} words</div></div>`).join("")
+        || '<p class="empty">Nothing matches. Try fewer words, or check the folder and tag filters.</p>';
+    } catch (err) { $("#results").innerHTML = `<p class="empty">${esc(err.message)}</p>`; }
+  };
+  for (const id of ["q", "tag"]) $("#" + id).addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 180); });
+  $("#folder").addEventListener("change", run);
+  run();
+}
+
+async function viewNote(rel) {
+  const n = await api("note", {rel});
+  document.title = n.name + " · Vault Explorer";
+  const props = n.props.map(p => `<li><span>${esc(p.key)}</span><span class="meta">${esc(p.value)}</span></li>`).join("");
+  app.innerHTML = `
+    <div class="note">
+      <article>
+        ${n.is_agent ? '<div class="agent-banner">Written by Claude in <code>_agent/</code>, not by you. Copy over what you agree with.</div>' : ""}
+        <div class="meta" style="margin-bottom:6px">${folderChip(n.folder)} ${esc(n.rel)} · ${n.date} · ${n.words} words</div>
+        ${/^#\s/.test(n.body.trimStart()) ? "" : `<h1>${esc(n.name)}</h1>`}
+        ${markdown(n.body)}
+      </article>
+      <aside class="side">
+        <div class="card"><a href="${esc(n.obsidian)}"><button style="width:100%">Open in Obsidian</button></a>
+          <a href="#/graph?rel=${enc(n.rel)}"><button class="ghost" style="width:100%;margin-top:8px">Show in graph</button></a></div>
+        ${n.tags.length || n.aliases.length ? `<div class="card"><h3>Tags & aliases</h3>${n.tags.map(tagChip).join("")}${n.aliases.map(a => `<div class="meta">aka ${esc(a)}</div>`).join("")}</div>` : ""}
+        ${props ? `<div class="card"><h3>Properties</h3><ul class="list">${props}</ul></div>` : ""}
+        <div class="card"><h3>Backlinks (${n.backlinks.length})</h3>
+          ${n.backlinks.map(b => `<div>${noteLink(b)} <span class="meta">${b.date}</span>${b.lines.map(l => `<div class="bl">${inline(l)}</div>`).join("")}</div>`).join("") || '<p class="empty">Nothing links here yet.</p>'}</div>
+        <div class="card"><h3>Links out (${n.outgoing.length})</h3><ul class="list">${n.outgoing.map(o => `<li>${noteLink(o)}<span class="meta">${esc(o.folder)}</span></li>`).join("") || '<li class="empty">None</li>'}</ul>
+          ${n.missing.length ? `<h3 style="margin-top:12px">Not written yet</h3>${n.missing.map(m => `<div><a class="missing">${esc(m)}</a></div>`).join("")}` : ""}</div>
+      </aside>
+    </div>`;
+}
+
+async function viewTable(p) {
+  const ov = await api("overview");
+  app.innerHTML = `
+    <h2>Database</h2>
+    <div class="filters">
+      <select id="folder"><option value="">All folders</option>${ov.folders.map(f => `<option ${f.folder === p.get("folder") ? "selected" : ""}>${esc(f.folder)}</option>`).join("")}</select>
+      <input type="text" id="tag" placeholder="tag" value="${esc(p.get("tag") || "")}" style="width:150px">
+      <input type="text" id="filter" placeholder="Filter rows…" style="flex:1;min-width:160px">
+      <a href="/api/export.csv"><button class="ghost" type="button">Export CSV</button></a>
+    </div>
+    <p class="hint">Every note as a row; columns are the frontmatter properties you use most (status, confidence, type…). Click a header to sort.</p>
+    <div id="tbl"></div>`;
+  let data, sortKey = "date", dir = -1;
+  const cell = (r, k) => ["name", "folder", "date", "words", "backlinks"].includes(k) ? r[k] : k === "tags" ? r.tags.join(" ") : (r.props[k] ?? "");
+  const draw = () => {
+    const f = $("#filter").value.toLowerCase();
+    const cols = ["name", "folder", "date", ...data.columns, "tags", "words", "backlinks"];
+    const rows = data.rows.filter(r => !f || JSON.stringify(r).toLowerCase().includes(f))
+      .sort((a, b) => { const x = cell(a, sortKey), y = cell(b, sortKey); return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, {numeric: true})) * dir; });
+    $("#tbl").innerHTML = `<table class="db"><thead><tr>${cols.map(c => `<th data-k="${esc(c)}">${esc(c)}${c === sortKey ? (dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(r => `<tr>${cols.map(c => c === "name" ? `<td>${noteLink(r)}</td>` : c === "tags" ? `<td>${r.tags.map(tagChip).join("")}</td>` : `<td>${esc(cell(r, c))}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <p class="meta">${rows.length} of ${data.rows.length} notes${data.rows.length === 2000 ? " (first 2000; narrow with folder or tag)" : ""}</p>`;
+    document.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => { const k = th.dataset.k; dir = k === sortKey ? -dir : 1; sortKey = k; draw(); });
+  };
+  const load = async () => { data = await api("table", {folder: $("#folder").value, tag: $("#tag").value.replace(/^#/, "")}); draw(); };
+  $("#folder").onchange = load; $("#tag").onchange = load; $("#filter").oninput = draw;
+  load();
+}
+
+async function viewGraph(p) {
+  const rel = p.get("rel") || "";
+  app.innerHTML = `
+    <h2>Graph</h2>
+    <div class="filters">
+      <input type="text" id="center" placeholder="Center on a note (type a name)…" list="names" style="flex:1">
+      <datalist id="names"></datalist>
+      <select id="depth"><option value="1">1 hop</option><option value="2" selected>2 hops</option><option value="3">3 hops</option></select>
+      ${rel ? `<a href="#/graph"><button class="ghost" type="button">Whole vault</button></a>` : ""}
+    </div>
+    <canvas id="graph"></canvas>
+    <p class="hint">${rel ? "Neighbourhood of the selected note." : "The 160 most connected notes (daily notes left out)."} Drag to pan, scroll to zoom, click a dot to open the note.</p>
+    <div class="legend" id="legend"></div>`;
+  $("#depth").value = p.get("depth") || "2";
+  const g = await api("graph", {rel, depth: $("#depth").value});
+  const names = await api("search", {limit: 500});
+  $("#names").innerHTML = names.results.map(n => `<option value="${esc(n.name)}" data-rel="${esc(n.rel)}">`).join("");
+  const go = () => { const opt = [...$("#names").options].find(o => o.value === $("#center").value); if (opt) location.hash = `#/graph?rel=${enc(opt.dataset.rel)}&depth=${$("#depth").value}`; };
+  $("#center").addEventListener("change", go);
+  $("#depth").addEventListener("change", () => rel && (location.hash = `#/graph?rel=${enc(rel)}&depth=${$("#depth").value}`));
+  drawGraph($("#graph"), g);
+  const folders = [...new Set(g.nodes.map(n => n.folder))];
+  $("#legend").innerHTML = folders.map(f => `<span><i style="background:${folderColor(f)}"></i>${esc(f)}</span>`).join("");
+}
+
+function drawGraph(canvas, g) {
+  const dpr = window.devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const ctx = canvas.getContext("2d"); ctx.scale(dpr, dpr);
+  if (!g.nodes.length) { ctx.fillStyle = "#888"; ctx.font = "15px system-ui"; ctx.fillText("No links yet. Connect notes with [[double brackets]].", 24, 40); return; }
+  const byId = new Map(g.nodes.map((n, i) => [n.id, Object.assign(n, {x: W / 2 + Math.cos(i) * (40 + i * 2), y: H / 2 + Math.sin(i) * (40 + i * 2), vx: 0, vy: 0})]));
+  const edges = g.edges.map(e => [byId.get(e.src), byId.get(e.dst)]).filter(([a, b]) => a && b);
+  const nodes = g.nodes, center = nodes.find(n => n.rel === g.center);
+  if (center) { center.x = W / 2; center.y = H / 2; }
+  let view = {x: 0, y: 0, k: 1}, hover = null, drag = null, ticks = 0;
+  const ink = getComputedStyle(document.body).color, line = getComputedStyle(document.documentElement).getPropertyValue("--line");
+  const radius = n => 4 + Math.sqrt(n.degree) * 1.6;
+  function step() {
+    const k = 0.9 * Math.sqrt((W * H) / nodes.length);
+    for (const a of nodes) for (const b of nodes) {
+      if (a === b) continue; let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy || 0.01;
+      if (d2 > 90000) continue; const f = (k * k) / d2 * 0.02; a.vx += dx * f; a.vy += dy * f;
+    }
+    for (const [a, b] of edges) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - 60) * 0.01; a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f; }
+    for (const n of nodes) { n.vx += (W / 2 - n.x) * 0.002; n.vy += (H / 2 - n.y) * 0.002; if (n !== center) { n.x += n.vx *= 0.82; n.y += n.vy *= 0.82; } }
+  }
+  function paint() {
+    ctx.clearRect(0, 0, W, H); ctx.save(); ctx.translate(view.x, view.y); ctx.scale(view.k, view.k);
+    const near = hover ? new Set(edges.filter(([a, b]) => a === hover || b === hover).flat()) : null;
+    ctx.lineWidth = 1 / view.k;
+    for (const [a, b] of edges) { ctx.strokeStyle = near && (a === hover || b === hover) ? folderColor(hover.folder) : line; ctx.globalAlpha = near && !(a === hover || b === hover) ? 0.25 : 0.9; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    for (const n of nodes) {
+      ctx.globalAlpha = near && !near.has(n) && n !== hover ? 0.25 : 1;
+      ctx.fillStyle = folderColor(n.folder); ctx.beginPath(); ctx.arc(n.x, n.y, radius(n) + (n === center ? 3 : 0), 0, 7); ctx.fill();
+      if (n === hover || n === center || n.degree >= 4 || view.k > 1.6 || nodes.length < 40) {
+        ctx.fillStyle = ink; ctx.font = `${(n === hover ? 13 : 11) / view.k}px system-ui`; ctx.fillText(n.name, n.x + radius(n) + 3, n.y + 4 / view.k);
+      }
+    }
+    ctx.restore();
+  }
+  function fit() {  // zoom so every node is on screen
+    const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y), pad = 60;
+    const w = Math.max(...xs) - Math.min(...xs) || 1, h = Math.max(...ys) - Math.min(...ys) || 1;
+    view.k = Math.min(1.5, (W - pad * 2) / w, (H - pad * 2) / h);
+    view.x = W / 2 - (Math.min(...xs) + w / 2) * view.k; view.y = H / 2 - (Math.min(...ys) + h / 2) * view.k;
+  }
+  (function loop() { if (ticks++ < 260) { step(); fit(); } paint(); if (ticks < 260) requestAnimationFrame(loop); })();
+  const toWorld = e => { const r = canvas.getBoundingClientRect(); return {x: (e.clientX - r.left - view.x) / view.k, y: (e.clientY - r.top - view.y) / view.k}; };
+  const pick = p => nodes.find(n => Math.hypot(n.x - p.x, n.y - p.y) < radius(n) + 4);
+  canvas.onmousemove = e => {
+    if (drag) { view.x = drag.vx + e.clientX - drag.x; view.y = drag.vy + e.clientY - drag.y; drag.moved = true; paint(); return; }
+    const h = pick(toWorld(e)); if (h !== hover) { hover = h; canvas.style.cursor = h ? "pointer" : "grab"; paint(); }
+  };
+  canvas.onmousedown = e => { drag = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false}; };
+  canvas.onmouseup = e => { const was = drag; drag = null; if (was && !was.moved) { const n = pick(toWorld(e)); if (n) location.hash = noteHref(n.rel); } };
+  canvas.onmouseleave = () => { drag = null; hover = null; paint(); };
+  canvas.onwheel = e => { e.preventDefault(); const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, f = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    view.x = mx - (mx - view.x) * f; view.y = my - (my - view.y) * f; view.k *= f; paint(); };
+}
+
+async function viewTimeline(p) {
+  app.innerHTML = `
+    <h2>Timeline</h2>
+    <div class="top"><input type="search" id="q" placeholder="A word or idea, e.g. “burnout” or “side project”" value="${esc(p.get("q") || "")}" autofocus></div>
+    <p class="hint">When did you write about this, month by month? (Same question <code>/trace</code> asks Claude, as a chart.)</p>
+    <div id="out"></div>`;
+  const run = async () => {
+    const q = $("#q").value.trim(); history.replaceState(null, "", "#/timeline" + (q ? "?q=" + enc(q) : ""));
+    if (!q) { $("#out").innerHTML = ""; return; }
+    const r = await api("timeline", {q});
+    if (!r.months.length) { $("#out").innerHTML = '<p class="empty">Never mentioned in your notes.</p>'; return; }
+    const max = Math.max(...r.months.map(m => m.c));
+    $("#out").innerHTML = `<div class="card">
+      <p>First mention: ${noteLink(r.first)} <span class="meta">${r.first.date}</span></p>
+      <div class="bars" style="height:140px">${r.months.map(m => `<div style="height:${m.c / max * 100}%" data-t="${m.m}: ${m.c} notes"></div>`).join("")}</div>
+      <div class="blabels">${r.months.map(m => `<span>${m.m.slice(2)}</span>`).join("")}</div>
+      <p style="margin-top:12px"><a href="#/search?q=${enc(q)}">See every note →</a></p></div>`;
+  };
+  let t; $("#q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 250); }); run();
+}
+
+async function viewHealth() {
+  const h = await api("health");
+  const section = (title, why, rows, fmt) => `<div class="card"><h3>${title} (${rows.length})</h3><p class="hint" style="margin-top:-4px">${why}</p>
+    <ul class="list">${rows.map(fmt).join("") || '<li class="empty">All clear.</li>'}</ul></div>`;
+  app.innerHTML = `<h2>Vault health</h2>
+    <p class="hint" style="margin-top:-8px;margin-bottom:16px">Read-only checks over the notes <em>you</em> wrote (Claude's <code>_agent/</code> output is left out). Fix things in Obsidian.</p>
+    <div class="grid g2">
+    ${section("Links to notes not written yet", "Ideas you keep naming but haven't written up. Often your latent interests.", h.unresolved, u => `<li><a class="missing">${esc(u.target)}</a><span class="meta">${u.c}× · ${esc(u.sources)}</span></li>`)}
+    ${section("Orphans", "No links in or out. Link them to something, or let them go.", h.orphans, n => `<li>${noteLink(n)}<span class="meta">${esc(n.folder)} · ${n.words}w</span></li>`)}
+    ${section("Nothing links here", "These notes link out, but nothing points back to them.", h.unlinked_in, n => `<li>${noteLink(n)}<span class="meta">${esc(n.folder)}</span></li>`)}
+    ${section("Nearly empty", "Fewer than 15 words.", h.empty, n => `<li>${noteLink(n)}<span class="meta">${n.words}w</span></li>`)}
+    ${section("Same name, different folders", "[[Links]] to these names are ambiguous.", h.duplicates, d => `<li><span>${esc(d.name)}</span><span class="meta">${esc(d.rels)}</span></li>`)}
+    ${section("Hypotheses not revisited in 30+ days", "Notes with a confidence: property that haven't changed in a month. Worth a /challenge.", h.stale_confidence, s => `<li>${noteLink(s)}<span class="meta">${esc(s.value)} · ${s.age}d</span></li>`)}
+    </div>`;
+}
+
+async function viewCommands() {
+  const c = await api("commands");
+  app.innerHTML = `<h2>Claude commands in this vault</h2>
+    <p class="hint" style="margin-top:-8px">Run <code>claude</code> in your vault folder, then type one of these. Claude writes its output to <code>_agent/</code>; it never edits your notes.</p>
+    <div class="card">${c.commands.map(x => `<div class="cmd"><code>/${esc(x.name)}</code><div>${esc(x.description)}${x.hint ? ` <span class="meta">${esc(x.hint)}</span>` : ""}</div></div>`).join("") || '<p class="empty">No commands found in .claude/commands/.</p>'}</div>`;
+}
+
+/* ---------- Router ---------- */
+const views = {"": viewHome, search: viewSearch, table: viewTable, graph: viewGraph, timeline: viewTimeline, health: viewHealth, commands: viewCommands};
+async function route() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const [path, query] = h.split("?");
+  const [name, ...rest] = path.split("/");
+  document.querySelectorAll("nav a[data-v]").forEach(a => a.classList.toggle("on", a.dataset.v === (name || "home")));
+  document.title = "Vault Explorer";
+  try {
+    if (name === "note") await viewNote(decodeURIComponent(rest.join("/")));
+    else await (views[name] || viewHome)(new URLSearchParams(query || ""));
+  } catch (err) { app.innerHTML = `<p class="empty">${esc(err.message)}</p>`; }
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); location.hash = "#/search"; }
+});
+$("#reindex").onclick = async () => { const r = await post("reindex", {}); $("#built").textContent = "Indexed " + r.built_at; toast("Re-indexed"); route(); };
+api("overview").then(d => { $("#vaultname").textContent = d.vault; $("#built").textContent = "Indexed " + d.built_at; });
+route();
+</script>
+</body>
+</html>

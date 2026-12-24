@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getSubscriptionStatus } from "@/lib/subscription";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { ManageSubscription } from "@/components/subscription/manage-subscription";
 import { DeleteAccount } from "@/components/settings/delete-account";
@@ -50,6 +51,7 @@ export default async function SettingsPage() {
   return (
     <div>
       <PageHero
+        cards={SECTION_CARDS.sanctum}
         title="Account settings"
         subtitle="Profile, notifications and subscription"
       />

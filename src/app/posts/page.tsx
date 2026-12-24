@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { PaginationControls } from "@/components/ui/pagination-controls";
 import { prisma } from "@/lib/db";
 import { parsePage, paginationArgs, buildPaginationMeta } from "@/lib/pagination";
@@ -131,7 +132,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
 
   return (
     <div className="min-h-screen bg-void">
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.transmissions} tone="archive"
         title="Community Posts"
         subtitle={`${totalCount.toLocaleString("en-US")} posts from @CultofPsyche`}
       />

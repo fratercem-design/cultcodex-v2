@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ARCHETYPES } from "@/lib/archetypes";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { getCounts, fmtEpisodeCount } from "@/lib/queries/stats";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default async function ArchetypesPage() {
 
   return (
     <div className="min-h-screen bg-void">
-      <PageHero tone="myth"
+      <PageHero cards={SECTION_CARDS.lore} tone="myth"
         title="Archetypes"
         subtitle={`Eight patterns the Oracle has identified across ${fmtEpisodeCount(counts?.episodes ?? 0)} transmissions`}
       />

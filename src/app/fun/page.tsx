@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getLoreEntries } from "@/lib/queries/lore";
 import { PageHero } from "@/components/ui/page-hero";
+import { cardArtUrl } from "@/lib/card-art";
 
 export const revalidate = 600;
 
@@ -12,65 +14,77 @@ export const metadata: Metadata = {
     "The unserious wing of the archive — humorous lore, the Drama Files, quizzes, oracles, and at least one door that isn't on the map.",
 };
 
-const ATTRACTIONS: { label: string; href: string; blurb: string }[] = [
+const ATTRACTIONS: { label: string; href: string; blurb: string; art: string }[] = [
   {
     label: "The Panelverse Game Show",
     href: "/gameshow",
+    art: "stream-freakshow",
     blurb: "100 questions, five rounds. Screen-share it and let chat play.",
   },
   {
     label: "Draw from the Deck",
     href: "/draw",
+    art: "panel-taro",
     blurb: "Three random cards from the archive. Reload to draw again.",
   },
   {
     label: "Today's Draw",
     href: "/draw/today",
+    art: "panel-trixie",
     blurb: "One shared draw a day — the same three cards for everyone.",
   },
   {
     label: "The Bestiary",
     href: "/bestiary",
+    art: "stream-thing",
     blurb: "A field guide to the entities the cult summoned into being.",
   },
   {
     label: "The Trollopedia",
     href: "/trollopedia",
+    art: "stream-trolltribunal",
     blurb: "The field guide to the trolls. Do not feed.",
   },
   {
     label: "The Prophecy Ledger",
     href: "/prophecies",
+    art: "stream-threeam",
     blurb: "Every omen on record. Accuracy not guaranteed.",
   },
   {
     label: "The Drama Files",
     href: "/drama",
+    art: "stream-court",
     blurb: "Case files on the least dignified moments in cult history.",
   },
   {
     label: "Articles",
     href: "/articles",
+    art: "panel-rando",
     blurb: "Long-form field reports drawn from the show.",
   },
   {
     label: "Archetype Quiz",
     href: "/archetype-quiz",
+    art: "panel-eldo",
     blurb: "Find out which pattern has been wearing you as a costume.",
   },
   {
     label: "Ask the Oracle",
     href: "/oracle",
+    art: "stream-nyx",
     blurb: "Pose a question. Receive an answer. Regret is optional.",
   },
   {
     label: "Tarot",
     href: "/tarot",
+    art: "stream-reading",
     blurb: "The cards were here before you and will be here after.",
   },
   {
     label: "Quotes",
     href: "/quotes",
+    art: "stream-loudhound",
     blurb: "Things that were actually said, on the record, out loud.",
   },
 ];
@@ -105,12 +119,15 @@ export default async function FunPage() {
               <Link
                 key={a.href}
                 href={a.href}
-                className="border-t-2 border-ink pt-4 pb-5 group space-y-1.5"
+                className="group border-t-2 border-ink pt-4 pb-5"
               >
+                <Image src={cardArtUrl(a.art)} alt="" width={640} height={320} sizes="(max-width: 640px) 100vw, 400px" className="mb-4 h-44 w-full rounded-[20px] object-cover" />
+                <div className="space-y-1.5">
                 <p className="font-display text-xl font-bold text-text-primary group-hover:text-accent-gold-text transition-colors">
                   {a.label}
                 </p>
                 <p className="text-[12px] text-text-muted leading-relaxed">{a.blurb}</p>
+                </div>
               </Link>
             ))}
           </div>

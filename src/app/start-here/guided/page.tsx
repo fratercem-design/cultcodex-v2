@@ -7,6 +7,7 @@
  */
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import {
   IconCrystalBall,
   IconTransmission,
@@ -135,7 +136,7 @@ const accentMap: Record<
 export default function GuidedPathPage() {
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.threshold} tone="archive"
         title="The guided path"
         subtitle="Five doorways. Pick what's pulling you."
       />

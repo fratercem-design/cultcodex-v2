@@ -41,6 +41,7 @@ export default async function BestiaryPage() {
       <PageHero
         tone="myth"
         title="The Bestiary"
+        cards={["stream-pierana", "stream-thing", "stream-vampire"]}
         subtitle={
           <>
             A field guide to the creatures, characters, and cosmic entities the

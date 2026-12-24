@@ -29,6 +29,7 @@ import { prisma } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { CollectionHero } from "@/components/collections/collection-hero";
 import { CollectionIcon } from "@/components/collections/collection-icon";
 import { SectionBlock } from "@/components/collections/section-block";
@@ -136,7 +137,7 @@ export default async function ThemedCollectionPage({ params }: PageProps) {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.codex} tone="archive"
         title={collection.title}
         subtitle={collection.subtitle}
       />

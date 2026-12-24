@@ -85,6 +85,22 @@ const viaMistral = (args: EnrichArgs) =>
     label: "mistral",
   });
 
+// Hugging Face Inference Providers: pay-as-you-go at provider rates, with the
+// PRO plan's monthly credits applied first. Defaults to the same gpt-oss-120b
+// the Groq tier serves, so a Groq rate limit lands on the same model for cents
+// instead of on Claude.
+export function hasHuggingFace(): boolean {
+  return Boolean(process.env.HUGGINGFACE_API_KEY || process.env.HF_TOKEN);
+}
+
+export const viaHuggingFace = (args: EnrichArgs) =>
+  viaOpenAICompatible(args, {
+    apiKey: process.env.HUGGINGFACE_API_KEY || process.env.HF_TOKEN,
+    baseURL: "https://router.huggingface.co/v1",
+    model: process.env.ENRICHMENT_HF_MODEL ?? "openai/gpt-oss-120b",
+    label: "huggingface",
+  });
+
 // Direct Anthropic API (api.anthropic.com), billed against prepaid Anthropic
 // credits. This is a SEPARATE wallet from Bedrock below, which bills through AWS
 // even though it serves the same Claude models — so having Bedrock working tells
@@ -156,13 +172,15 @@ function ladder(): Tier[] {
     return [{ name: "anthropic", run: viaAnthropic }];
   }
   // Default ladder: prepaid Anthropic credits → cheap proxy → free Groq → free
-  // Mistral → paid Bedrock backstop. Anthropic leads when a key is present so
-  // prepaid credits are actually consumed; it throws and falls through when not.
+  // Mistral → cheap Hugging Face → paid Bedrock backstop. Anthropic leads when a
+  // key is present so prepaid credits are actually consumed; it throws and falls
+  // through when not.
   return [
     { name: "anthropic", run: viaAnthropic },
     { name: "openrouter", run: viaOpenRouter },
     { name: "groq", run: viaGroq },
     { name: "mistral", run: viaMistral },
+    { name: "huggingface", run: viaHuggingFace },
     { name: "bedrock", run: viaBedrock },
   ];
 }
@@ -170,7 +188,7 @@ function ladder(): Tier[] {
 /**
  * True when at least one tier of the ladder has credentials. Routes gate on
  * this rather than on Bedrock alone: an AWS-only check rejected requests a
- * working Anthropic / OpenRouter / Groq / Mistral key could have served.
+ * working Anthropic / OpenRouter / Groq / Mistral / Hugging Face key could have served.
  */
 export function hasEnrichmentProvider(): boolean {
   return Boolean(
@@ -179,12 +197,13 @@ export function hasEnrichmentProvider(): boolean {
       process.env.ANTHROPIC_AUTH_TOKEN ||
       process.env.OPENROUTER_API_KEY ||
       process.env.GROQ_API_KEY ||
-      process.env.MISTRAL_API_KEY,
+      process.env.MISTRAL_API_KEY ||
+      hasHuggingFace(),
   );
 }
 
 export const NO_ENRICHMENT_PROVIDER_ERROR =
-  "No enrichment provider configured. Set one of ANTHROPIC_API_KEY, OPENROUTER_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY, or AWS credentials for Bedrock.";
+  "No enrichment provider configured. Set one of ANTHROPIC_API_KEY, OPENROUTER_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY, HUGGINGFACE_API_KEY, or AWS credentials for Bedrock.";
 
 export async function enrichComplete(args: EnrichArgs): Promise<string> {
   return runTiers(ladder(), args, "enrich");
@@ -192,18 +211,23 @@ export async function enrichComplete(args: EnrichArgs): Promise<string> {
 
 /**
  * Paid backstop for the Oracle and Tarot when their free Groq tier fails:
- * prepaid Anthropic credits first, then OpenRouter. Each tier throws and falls
- * through when its key is unset.
+ * Hugging Face first (same open model as Groq, for cents), then prepaid
+ * Anthropic credits, then OpenRouter. Each tier throws and falls through when
+ * its key is unset.
  */
 export function hasPaidFallback(): boolean {
   return Boolean(
-    process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.OPENROUTER_API_KEY,
+    hasHuggingFace() ||
+      process.env.ANTHROPIC_API_KEY ||
+      process.env.ANTHROPIC_AUTH_TOKEN ||
+      process.env.OPENROUTER_API_KEY,
   );
 }
 
 export async function paidFallbackComplete(args: EnrichArgs): Promise<string> {
   return runTiers(
     [
+      { name: "huggingface", run: viaHuggingFace },
       { name: "anthropic", run: viaAnthropic },
       { name: "openrouter", run: viaOpenRouter },
     ],

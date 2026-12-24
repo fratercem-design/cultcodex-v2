@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://cultcodex.me";
 
@@ -46,7 +47,7 @@ export default async function OracleSharePage({ searchParams }: PageProps) {
 
   return (
     <>
-      <PageHero tone="myth"
+      <PageHero cards={SECTION_CARDS.oracle} tone="myth"
         title="The Oracle"
         subtitle="A transmission from the archive"
       />

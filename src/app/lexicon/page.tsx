@@ -1,4 +1,5 @@
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import type { Metadata } from "next";
 
@@ -2651,7 +2652,7 @@ export default function LexiconPage() {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.codex} tone="archive"
         title="Panelverse lexicon"
         subtitle={`${LEXICON.length} terms from the Cult of Psyche and the wider Panelverse`}
     />

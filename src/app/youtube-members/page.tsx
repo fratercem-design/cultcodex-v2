@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { buildMetadata } from "@/lib/seo";
 
 // YouTube channel memberships on @cultofpsyche. Separate from Initiate+ / Oracle
@@ -55,7 +56,7 @@ const TIERS = [
 export default function YouTubeMembersPage() {
   return (
     <>
-      <PageHero tone="play"
+      <PageHero cards={SECTION_CARDS.initiation} tone="play"
         title="Join on YouTube"
         subtitle="Cult of Psyche channel memberships: $5 or $10 a month"
       />

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { CodexSigil } from "@/components/graphics/codex-sigil";
 import { getCurrentUser } from "@/lib/auth";
 import { isSubscribed } from "@/lib/subscription";
@@ -44,7 +45,7 @@ export default async function QuestRewardPage({ params }: Props) {
 
   return (
     <>
-      <PageHero tone="play"
+      <PageHero cards={SECTION_CARDS.trials} tone="play"
         title={quest.title}
         subtitle={unlocked ? "Fragment unlocked." : "Sealed — complete the trial to unlock."}
       />

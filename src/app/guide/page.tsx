@@ -1,5 +1,6 @@
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 
 export const metadata = buildMetadata({
@@ -213,6 +214,7 @@ export default function GuidePage() {
   return (
     <>
       <PageHero
+        cards={SECTION_CARDS.lore}
         title="The cult master's guide"
         subtitle="A safe, intelligent, and transformative community"
       />

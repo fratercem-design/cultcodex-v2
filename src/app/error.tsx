@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
+import { cardArtUrl } from "@/lib/card-art";
 
 export default function GlobalError({
   error,
@@ -19,6 +21,8 @@ export default function GlobalError({
 
   return (
     <div className="mx-auto max-w-7xl px-5 pb-24 pt-14">
+      {/* Captain It's Fine */}
+      <Image src={cardArtUrl("stream-itsfine")} alt="" width={256} height={256} sizes="192px" className="mb-8 h-48 w-48 rounded-[20px]" />
       <h1 className="heading-1">Something went wrong</h1>
       <p className="mt-6 max-w-[54ch] text-xl leading-normal">
         This page couldn&apos;t load. If the archive is briefly unavailable, trying again in a minute

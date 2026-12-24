@@ -17,6 +17,7 @@ import { prisma } from "@/lib/db";
 import { buildMetadata, jsonLdScript, breadcrumbListJsonLd } from "@/lib/seo";
 
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { CodexSigil } from "@/components/graphics/codex-sigil";
 import { SignalGrid } from "@/components/collections/signal-grid";
 import { CollectionEpisodeCard } from "@/components/collections/collection-episode-card";
@@ -103,7 +104,7 @@ export default async function PillarPage({ params }: PageProps) {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.constellation} tone="archive"
         title={p.title}
         subtitle={p.tagline}
       />

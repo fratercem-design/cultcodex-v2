@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EntityGlanceBar } from "@/components/ui/entity-glance-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PaginationControls } from "@/components/ui/pagination-controls";
@@ -55,7 +56,7 @@ export default async function TranscriptsPage({ searchParams }: TranscriptsPageP
 
     return (
       <>
-        <PageHero tone="archive"
+        <PageHero cards={SECTION_CARDS.search} tone="archive"
           title="Transcripts"
           subtitle={`${results.totalCount.toLocaleString("en-US")} result${results.totalCount !== 1 ? "s" : ""} for "${query}"`}
         />
@@ -127,7 +128,7 @@ export default async function TranscriptsPage({ searchParams }: TranscriptsPageP
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.search} tone="archive"
         title="Transcripts"
         subtitle="Search every word spoken across the archive"
       />

@@ -10,6 +10,8 @@ const KEYS = [
   "OPENROUTER_API_KEY",
   "GROQ_API_KEY",
   "MISTRAL_API_KEY",
+  "HUGGINGFACE_API_KEY",
+  "HF_TOKEN",
   "ENRICHMENT_PROVIDER",
 ] as const;
 
@@ -35,6 +37,12 @@ describe("hasEnrichmentProvider", () => {
   it("accepts a direct Anthropic key without AWS (the Fly setup)", () => {
     clearAll();
     process.env.ANTHROPIC_API_KEY = "sk-test";
+    expect(hasEnrichmentProvider()).toBe(true);
+  });
+
+  it("accepts a Hugging Face token alone", () => {
+    clearAll();
+    process.env.HF_TOKEN = "hf-test";
     expect(hasEnrichmentProvider()).toBe(true);
   });
 
@@ -105,6 +113,45 @@ describe("paidFallbackComplete", () => {
 
     expect(hasPaidFallback()).toBe(true);
     await expect(paidFallbackComplete({ system: "s", user: "u", maxTokens: 10 })).resolves.toBe("the answer");
+
+    vi.doUnmock("@anthropic-ai/sdk");
+    vi.doUnmock("openai");
+  });
+
+  it("tries Hugging Face before Anthropic credits", async () => {
+    vi.resetModules();
+    const anthropicCreate = vi.fn(() => Promise.resolve({ content: [{ type: "text", text: "claude" }] }));
+    vi.doMock("@anthropic-ai/sdk", () => ({
+      default: class {
+        messages = { create: anthropicCreate };
+      },
+    }));
+    const seen: Array<{ baseURL: string; model: string }> = [];
+    vi.doMock("openai", () => ({
+      default: class {
+        baseURL: string;
+        constructor(opts: { baseURL: string }) {
+          this.baseURL = opts.baseURL;
+        }
+        chat = {
+          completions: {
+            create: (req: { model: string }) => {
+              seen.push({ baseURL: this.baseURL, model: req.model });
+              return Promise.resolve({ choices: [{ message: { content: "open model" } }] });
+            },
+          },
+        };
+      },
+    }));
+    clearAll();
+    process.env.HF_TOKEN = "hf-test";
+    process.env.ANTHROPIC_API_KEY = "sk-test";
+    const { paidFallbackComplete, hasPaidFallback } = await import("@/lib/enrichment-llm");
+
+    expect(hasPaidFallback()).toBe(true);
+    await expect(paidFallbackComplete({ system: "s", user: "u", maxTokens: 10 })).resolves.toBe("open model");
+    expect(seen).toEqual([{ baseURL: "https://router.huggingface.co/v1", model: "openai/gpt-oss-120b" }]);
+    expect(anthropicCreate).not.toHaveBeenCalled();
 
     vi.doUnmock("@anthropic-ai/sdk");
     vi.doUnmock("openai");

@@ -11,6 +11,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { PageHero } from "@/components/ui/page-hero";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { SectionCard } from "@/components/ui/section-card";
 import { EpisodeListItem } from "@/components/archive/episode-list-item";
 import { AiNotice } from "@/components/ui/ai-notice";
@@ -101,7 +102,7 @@ export default async function TheRestPage() {
 
   return (
     <>
-      <PageHero tone="archive"
+      <PageHero cards={SECTION_CARDS.voices} tone="archive"
         title="The rest"
         subtitle="Every guest, unknown, and passing voice"
       />

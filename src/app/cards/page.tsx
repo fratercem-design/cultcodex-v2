@@ -6,8 +6,12 @@ import { prisma } from "@/lib/db";
 import { clueFor, codexStats, currentSeason, seasonDaysLeft } from "@/lib/cards/codex/catalog";
 import { TRIAL_BY_ID } from "@/lib/cards/codex/trials";
 import { checkTrials, type GrantedCard, type TrialProgress } from "@/lib/cards/codex/codex";
-import { CodexApp, type CodexEntry } from "./codex-app";
+import { CodexApp, type CodexEntry, type RosterCard } from "./codex-app";
 import type { CodexCardData } from "@/components/cards/codex/codex-card";
+import fs from "fs";
+import path from "path";
+import { PANEL, panelStats, type PanelCard } from "@/lib/cards/panel";
+import { STREAMER, type StreamerCard } from "@/lib/cards/streamer";
 
 export const metadata: Metadata = {
   title: "The Codex — CultCodex Cards",
@@ -96,19 +100,33 @@ export default async function CodexPage() {
   });
 
   return (
-    <>
-      <CodexApp
-        season={{
-          number: season.number, numeral: season.numeral, name: season.name, tagline: season.tagline, palette: season.palette,
-          daysLeft: seasonDaysLeft(season),
-        }}
-        entries={entries}
-        legacy={legacy}
-        signedIn={!!user}
-        initiationClaimed={initiationClaimed}
-        balance={balance}
-        justUnsealed={justUnsealed.map((g) => ({ id: g.id, slug: g.slug, title: g.title, rarity: g.rarity }))}
-      />
-    </>
+    <CodexApp
+      season={{
+        number: season.number, numeral: season.numeral, name: season.name, tagline: season.tagline, palette: season.palette,
+        daysLeft: seasonDaysLeft(season),
+      }}
+      entries={entries}
+      legacy={legacy}
+      panel={roster(PANEL)}
+      streamer={roster(STREAMER)}
+      signedIn={!!user}
+      initiationClaimed={initiationClaimed}
+      balance={balance}
+      justUnsealed={justUnsealed.map((g) => ({ id: g.id, slug: g.slug, title: g.title, rarity: g.rarity }))}
+    />
   );
+}
+
+/** A character set from code, with painted art where it exists on disk. */
+function roster(cards: (PanelCard | StreamerCard)[]): RosterCard[] {
+  return cards.map((c, i) => {
+    const [statA, statB, statC] = panelStats(c);
+    const painted = fs.existsSync(path.join(process.cwd(), "public", "cards", "art", `${c.slug}.webp`));
+    return {
+      slug: c.slug, title: c.title, subtitle: c.subtitle, cardType: c.cardType, rarity: c.rarity,
+      flavourText: c.flavourText, abilities: [...c.abilities], statA, statB, statC,
+      artUrl: painted ? `/cards/art/${c.slug}.webp` : null, season: 0, collectorNo: i + 1, obtainMethod: "pack",
+      personSlug: c.personSlug, lore: "lore" in c ? c.lore : undefined,
+    };
+  });
 }
