@@ -1,11 +1,11 @@
 // Every public section of the site, grouped by what a visitor is trying to do.
 //
-// The sidebar (src/lib/nav.ts) is deliberately short and its header promises
-// that /explore links whatever the sidebar leaves out. Until 2026-11 /explore
+// The header (src/lib/nav.ts) is deliberately short, so /explore links
+// whatever the header and footer leave out. Until 2026-11 /explore
 // listed only the eight pillars, so 23 pages in the sitemap (stats, FAQ, the
 // tarot oracle, the mythic map, the leaderboard and others) had no link from
-// the sidebar, the footer, the homepage or /explore. /explore renders this
-// list, which makes the promise true.
+// the navigation, the footer, the homepage or /explore. /explore renders this
+// list.
 //
 // Adding a public page: add it here. src/lib/__tests__/site-directory.test.ts
 // fails if an href has no route under src/app.

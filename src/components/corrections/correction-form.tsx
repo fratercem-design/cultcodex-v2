@@ -6,7 +6,7 @@ import { CORRECTION_LIMITS, CORRECTION_TYPES, type CorrectionType } from "@/lib/
 type SubmitState = "idle" | "submitting" | "success" | "error";
 
 const fieldClass =
-  "w-full rounded-lg border border-border bg-void px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-gold focus:outline-none";
+  "press-input w-full";
 const labelClass = "block font-mono text-[12px] uppercase tracking-wider text-text-muted";
 
 export function CorrectionForm({
@@ -68,14 +68,14 @@ export function CorrectionForm({
 
   if (state === "success") {
     return (
-      <div role="status" className="rounded-lg border border-accent-gold/40 bg-accent-gold/5 p-5 text-sm text-text-primary">
+      <div role="status" className="rounded-[20px] bg-press-pale p-6 sm:p-8 text-sm text-text-primary">
         <p>{message}</p>
         <button
           type="button"
           onClick={() => setState("idle")}
           className="mt-3 font-mono text-[12px] text-accent-gold-text hover:underline"
         >
-          Report something else →
+          Report something else
         </button>
       </div>
     );
@@ -84,7 +84,7 @@ export function CorrectionForm({
   return (
     <form onSubmit={submit} className="space-y-5">
       {entityTitle && (
-        <p className="rounded-lg border border-border/50 bg-surface/30 px-4 py-3 font-mono text-xs text-text-muted">
+        <p className="border-t-2 border-ink pt-4 pb-5 font-mono text-xs text-text-muted">
           Reporting: &ldquo;{entityTitle}&rdquo;
         </p>
       )}
@@ -132,7 +132,7 @@ export function CorrectionForm({
 
       <div className="space-y-1.5">
         <label htmlFor="c-correct" className={labelClass}>
-          The correct information <span className="normal-case tracking-normal">(if you know it)</span>
+          The correct information <span className="normal-case">(if you know it)</span>
         </label>
         <textarea
           id="c-correct"
@@ -146,7 +146,7 @@ export function CorrectionForm({
 
       <div className="space-y-1.5">
         <label htmlFor="c-context" className={labelClass}>
-          Supporting context <span className="normal-case tracking-normal">(optional, e.g. a timestamp)</span>
+          Supporting context <span className="normal-case">(optional, e.g. a timestamp)</span>
         </label>
         <textarea
           id="c-context"
@@ -160,7 +160,7 @@ export function CorrectionForm({
 
       <div className="space-y-1.5">
         <label htmlFor="c-email" className={labelClass}>
-          Your email <span className="normal-case tracking-normal">(optional, only if you want a reply)</span>
+          Your email <span className="normal-case">(optional, only if you want a reply)</span>
         </label>
         <input
           id="c-email"
@@ -188,7 +188,7 @@ export function CorrectionForm({
         <button
           type="submit"
           disabled={state === "submitting"}
-          className="inline-flex min-h-11 items-center rounded-lg border border-accent-gold bg-accent-gold/15 px-6 font-mono text-sm font-bold text-accent-gold-text transition-colors hover:bg-accent-gold/25 disabled:opacity-50"
+          className="press-btn bg-press-ink text-white hover:bg-press-blue disabled:opacity-50"
         >
           {state === "submitting" ? "Sending…" : "Send correction"}
         </button>

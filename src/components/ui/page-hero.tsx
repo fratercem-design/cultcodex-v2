@@ -1,42 +1,27 @@
-import Image from "next/image";
-import { SacredGeometryOverlay, FloatingParticles } from "@/components/graphics/sacred-geometry";
+import type { ReactNode } from "react";
+
+/* Band color says which part of the site a page belongs to, in the footer's
+   groups: archive is yellow, myth is blue, play is red, help stays on paper. */
+const TONES = {
+  paper: { band: "", sub: "text-ink-2", pad: "pb-6 pt-12" },
+  archive: { band: "bg-press-yellow text-press-ink", sub: "", pad: "py-12" },
+  myth: { band: "on-dark bg-press-blue text-white", sub: "", pad: "py-12" },
+  play: { band: "on-dark bg-press-red text-white", sub: "", pad: "py-12" },
+};
 
 interface PageHeroProps {
   title: string;
-  subtitle?: string;
-  backgroundImage: string;
-  label?: string;
+  subtitle?: ReactNode;
+  tone?: keyof typeof TONES;
 }
 
-export function PageHero({ title, subtitle, backgroundImage, label }: PageHeroProps) {
+export function PageHero({ title, subtitle, tone = "paper" }: PageHeroProps) {
+  const t = TONES[tone];
   return (
-    <section className="relative flex min-h-[160px] sm:min-h-[200px] items-end overflow-hidden">
-      <Image
-        src={backgroundImage}
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-void via-black/60 to-black/40" />
-      <SacredGeometryOverlay />
-      <FloatingParticles count={8} />
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-6">
-        {label && (
-          <p
-            className="mb-1.5 font-mono text-[12px] uppercase tracking-[0.12em]"
-            style={{ color: "var(--neon)", textShadow: "var(--glow-neon)" }}
-          >
-            {"// "}{label}
-          </p>
-        )}
-        <h1 className="font-serif text-2xl sm:text-3xl font-black tracking-tight text-accent-gold drop-shadow-md">
-          {title}
-        </h1>
-        {subtitle && (
-          <p className="mt-1 font-mono text-sm text-accent-cyan">{subtitle}</p>
-        )}
+    <section className={t.band}>
+      <div className={`mx-auto w-full max-w-7xl px-5 ${t.pad}`}>
+        <h1 className="text-[clamp(44px,6.4vw,92px)] leading-[0.92]!">{title}</h1>
+        {subtitle && <p className={`mt-5 max-w-[56ch] text-xl leading-normal ${t.sub}`}>{subtitle}</p>}
       </div>
     </section>
   );

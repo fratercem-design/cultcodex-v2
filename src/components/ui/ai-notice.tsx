@@ -28,7 +28,7 @@ export function AiNotice({ variant = "inline", tier, className = "" }: AiNoticeP
         <p className="text-[12px] text-text-muted leading-snug">
           {tierCfg && (
             <span
-              className={`mr-1.5 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-wider ${tierCfg.bg} ${tierCfg.border} ${tierCfg.color}`}
+              className={`mr-1.5 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono text-[12px] uppercase ${tierCfg.bg} ${tierCfg.border} ${tierCfg.color}`}
               title={tierCfg.tooltip}
             >
               <span className="text-[7px] leading-none">{tierCfg.glyph}</span>
@@ -61,10 +61,10 @@ export function AiNotice({ variant = "inline", tier, className = "" }: AiNoticeP
       className={`text-[12px] text-text-muted font-mono leading-relaxed ${className}`}
       role="note"
     >
-      <span className="text-accent-violet-text/70">◈</span>
+      <span className="text-accent-violet-text">◈</span>
       {tierCfg && tier !== "none" && (
         <span
-          className={`mx-1 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[12px] uppercase tracking-wider ${tierCfg.bg} ${tierCfg.border} ${tierCfg.color}`}
+          className={`mx-1 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[12px] uppercase ${tierCfg.bg} ${tierCfg.border} ${tierCfg.color}`}
           title={tierCfg.tooltip}
         >
           <span className="text-[7px] leading-none">{tierCfg.glyph}</span>

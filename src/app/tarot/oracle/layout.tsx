@@ -19,5 +19,6 @@ export const metadata: Metadata = {
 };
 
 export default function OracleLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  // The Arcanum deck is drawn for a dark ground, like the other card rooms.
+  return <div className="night bg-void">{children}</div>;
 }

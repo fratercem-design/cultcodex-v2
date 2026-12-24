@@ -41,7 +41,7 @@ export function PaywallGate({
               key={seg.id}
               className="flex gap-3 rounded px-2 py-1.5 border-l-2 border-transparent"
             >
-              <span className="shrink-0 font-mono text-[12px] text-accent-gold-text/80 w-14 text-right pt-0.5">
+              <span className="shrink-0 font-mono text-[12px] text-accent-gold-text w-14 text-right pt-0.5">
                 {formatSeconds(seg.startSeconds)}
               </span>
               <div className="min-w-0 flex-1">
@@ -58,7 +58,7 @@ export function PaywallGate({
         {/* Blur + lock overlay on last third */}
         <div className="absolute inset-x-0 bottom-0 h-2/3 backdrop-blur-[2px]" aria-hidden="true" />
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-accent-gold/40 bg-surface/80 shadow-lg backdrop-blur-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-accent-gold/40 bg-surface/80">
             <span className="text-lg text-accent-gold-text" aria-hidden>🔒</span>
           </div>
         </div>
@@ -69,14 +69,11 @@ export function PaywallGate({
         {isAuthenticated ? (
           <SubscriptionCTA />
         ) : (
-          <div className="rounded-lg border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-transparent p-6 text-center space-y-3">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-              {"/// observer_mode"}
-            </p>
-            <h3 className="font-display text-xl font-bold text-accent-gold-text">
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+            <h3 className="font-display text-xl font-bold">
               Observers see the surface.
             </h3>
-            <p className="font-mono text-xs text-text-muted max-w-sm mx-auto leading-relaxed">
+            <p className="font-mono text-xs text-text-muted max-w-sm leading-relaxed">
               Initiates see everything underneath.{" "}
               {episodeTitle ? (
                 <>
@@ -93,16 +90,16 @@ export function PaywallGate({
                 </>
               )}
             </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-1">
+            <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 href="/auth/signin"
-                className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-6 py-2.5 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25"
+                className="press-btn bg-press-ink text-white hover:bg-press-blue gap-2"
               >
-                Sign in to read →
+                Sign in to read
               </Link>
               <Link
                 href="/premium"
-                className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 font-mono text-xs text-text-muted hover:text-text-primary hover:border-text-muted/60 transition-colors"
+                className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
               >
                 See what opens
               </Link>
@@ -110,7 +107,7 @@ export function PaywallGate({
           </div>
         )}
 
-        <p className="mt-3 text-center font-mono text-[12px] text-text-muted">
+        <p className="mt-3 font-mono text-[12px] text-text-muted">
           Showing {previewSegments.length} of {totalCount} segments
         </p>
       </div>

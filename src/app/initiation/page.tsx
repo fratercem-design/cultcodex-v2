@@ -30,14 +30,12 @@ const PREVIEWS: { src: string; alt: string }[] = [
 export default function InitiationPage() {
   return (
     <div className="min-h-screen bg-void">
-      <PageHero
-        title="THE 30-DAY INITIATION"
+      <PageHero tone="play"
+        title="The 30-day initiation"
         subtitle="One rite a day. Eight archetypes. Five gates. One seal."
-        backgroundImage="/lore-header.jpg"
-        label="free workbook"
       />
 
-      <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-10">
+      <div className="mx-auto w-full max-w-7xl space-y-8 px-5 py-10">
         <div className="grid items-start gap-6 md:grid-cols-[1fr_1.1fr]">
           {/* First on phones, where most visitors arrive from a persona's bio link; right column on desktop. */}
           <WorkbookSignup className="md:order-last" />
@@ -72,11 +70,11 @@ export default function InitiationPage() {
           ))}
         </div>
 
-        <SectionCard title="Five gates" accent="gold">
+        <SectionCard title="Five gates">
           <ol className="space-y-3">
             {GATES.map((g) => (
               <li key={g.name} className="flex gap-3">
-                <span className="w-6 shrink-0 text-center text-lg text-accent-gold-text" aria-hidden>
+                <span className="w-6 shrink-0 text-lg text-accent-gold-text" aria-hidden>
                   {g.glyph}
                 </span>
                 <span className="font-mono text-xs leading-relaxed text-text-muted">
@@ -87,7 +85,7 @@ export default function InitiationPage() {
           </ol>
         </SectionCard>
 
-        <SectionCard title="What this is not" accent="cyan">
+        <SectionCard title="What this is not">
           <p className="font-mono text-xs leading-relaxed text-text-muted">
             It&rsquo;s a journaling workbook for reflection and fun. It isn&rsquo;t therapy, medical advice
             or a prediction of your future. CultCodex is an independent fan archive, not an official Cult
@@ -95,12 +93,12 @@ export default function InitiationPage() {
           </p>
         </SectionCard>
 
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <div className="flex flex-wrap gap-3 pt-2">
           <Link
             href="/archetype-quiz"
-            className="rounded border border-border px-5 py-2.5 font-mono text-sm text-text-muted transition hover:border-accent-gold/60 hover:text-accent-gold-text"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale"
           >
-            Take the archetype quiz first →
+            Take the archetype quiz first
           </Link>
         </div>
       </div>

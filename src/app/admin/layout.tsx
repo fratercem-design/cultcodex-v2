@@ -22,7 +22,7 @@ export default async function AdminLayout({
   return (
     <div className="flex min-h-screen bg-void">
       <AdminSidebar userName={user.displayName} userAvatar={user.avatarUrl} />
-      <div className="ml-60 flex-1">
+      <div className="min-w-0 flex-1">
         {children}
       </div>
     </div>

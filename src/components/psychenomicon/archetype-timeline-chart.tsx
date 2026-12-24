@@ -36,7 +36,7 @@ const ARCHETYPE_COLORS = [
 function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name: string; value: number; color: string }>; label?: number }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded border border-accent-violet/30 bg-void/95 backdrop-blur-sm px-3 py-2 shadow-xl">
+    <div className="rounded border border-accent-violet/30 bg-void/95 px-3 py-2">
       <p className="font-mono text-[12px] text-text-muted mb-1">CH.{String(label).padStart(3, "0")}</p>
       {payload.map((p) => (
         <div key={p.name} className="flex items-center gap-2">
@@ -76,28 +76,28 @@ export function ArchetypeTimelineChart({ events, entityName }: Props) {
 
   return (
     <div className="space-y-3">
-      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// archetype_evolution — "}{entityName}</p>
-      <div className="rounded-lg border border-border bg-surface p-4">
+      <p className="font-mono text-[12px] uppercase text-text-muted">{"Archetype evolution— "}{entityName}</p>
+      <div className="border-t-2 border-ink pt-4 pb-5">
         <ResponsiveContainer width="100%" height={200}>
           <LineChart data={data} margin={{ top: 5, right: 5, bottom: 5, left: -20 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(20,20,58,0.25)" />
             <XAxis
               dataKey="chapter"
               tickFormatter={(v) => `CH.${String(v).padStart(3, "0")}`}
-              tick={{ fontFamily: "monospace", fontSize: 9, fill: "rgba(255,255,255,0.4)" }}
-              axisLine={{ stroke: "rgba(255,255,255,0.1)" }}
+              tick={{ fontSize: 13, fill: "#14143a" }}
+              axisLine={{ stroke: "rgba(20,20,58,0.25)" }}
               tickLine={false}
             />
             <YAxis
               domain={[0, 1]}
               tickFormatter={(v) => `${Math.round(v * 100)}%`}
-              tick={{ fontFamily: "monospace", fontSize: 9, fill: "rgba(255,255,255,0.4)" }}
+              tick={{ fontSize: 13, fill: "#14143a" }}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip content={<CustomTooltip />} />
             <Legend
-              wrapperStyle={{ fontFamily: "monospace", fontSize: 9, color: "rgba(255,255,255,0.5)" }}
+              wrapperStyle={{ fontSize: 13, color: "#14143a" }}
             />
             {allArchetypes.map((archetype, i) => (
               <Line

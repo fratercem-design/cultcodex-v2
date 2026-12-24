@@ -91,12 +91,12 @@ export function SubscribeForm() {
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-6">
-      <h3 className="mb-1 font-mono text-sm font-bold text-accent-gold-text">
-        GET NOTIFIED WHEN WE GO LIVE
+    <div className="border-t-2 border-ink pt-4 pb-5">
+      <h3 className="mb-2 text-2xl font-bold">
+        Get notified when we go live
       </h3>
       <p className="mb-4 font-mono text-xs text-text-muted">
-        Never miss a stream — get an email or push notification.
+        We send an email or a push notification when a stream starts.
       </p>
 
       <form onSubmit={handleEmailSubmit} className="flex gap-2">
@@ -105,26 +105,26 @@ export function SubscribeForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="your@email.com"
-          className="flex-1 rounded border border-border bg-void px-3 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent-gold/50 focus:outline-none focus:ring-1 focus:ring-accent-gold/30"
+          className="press-input flex-1"
           required
           disabled={status === "loading" || status === "success"}
         />
         <button
           type="submit"
           disabled={status === "loading" || status === "success"}
-          className="rounded border border-accent-gold bg-accent-gold/10 px-4 py-2 font-mono text-xs font-bold text-accent-gold-text transition hover:bg-accent-gold/20 disabled:opacity-50"
+          className="press-btn bg-press-ink text-white hover:bg-press-blue disabled:opacity-50"
         >
           {status === "loading"
             ? "..."
             : status === "success"
               ? "✓"
-              : "Notify Me"}
+              : "Notify me"}
         </button>
       </form>
 
       {message && (
         <p
-          className={`mt-2 font-mono text-xs ${status === "success" ? "text-accent-gold-text" : "text-red-400"}`}
+          className={`mt-2 font-mono text-xs ${status === "success" ? "text-accent-gold-text" : "text-error"}`}
         >
           {message}
         </p>
@@ -134,7 +134,7 @@ export function SubscribeForm() {
         <button
           onClick={handleEnablePush}
           disabled={pushStatus === "loading" || pushStatus === "granted"}
-          className="w-full rounded border border-accent-cyan/30 bg-accent-cyan/5 px-4 py-2 font-mono text-xs text-accent-cyan transition hover:bg-accent-cyan/10 disabled:opacity-50"
+          className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale disabled:opacity-50"
         >
           {pushStatus === "loading"
             ? "Enabling..."
@@ -144,7 +144,7 @@ export function SubscribeForm() {
                 ? "Notifications Blocked"
                 : pushStatus === "unsupported"
                   ? "Push Not Supported"
-                  : "🔔 Enable Push Notifications"}
+                  : "Enable push notifications"}
         </button>
       </div>
     </div>

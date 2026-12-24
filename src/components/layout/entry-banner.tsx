@@ -42,28 +42,21 @@ export function EntryBanner({ episodeCount }: { episodeCount: string }) {
     // this tip as the page header (2026-11 audit).
     <aside
       aria-label="New visitor tip"
-      className="relative z-40 border-b border-accent-gold/20 bg-void/95 backdrop-blur-sm px-4 py-2.5"
+      className="bg-press-pale text-press-ink"
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-        <p className="font-mono text-[12px] text-text-muted leading-relaxed">
-          <span className="text-accent-gold-text font-bold">{"///"}</span>{" "}
-          First time here?{" "}
-          <span className="text-text-primary">Pick a doorway — six ways into {episodeCount} episodes.</span>{" "}
-          <Link
-            href="/start-here"
-            className="text-accent-gold-text underline underline-offset-2 hover:text-accent-gold-text/80 transition-colors"
-          >
-            Start here →
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5">
+        <p className="py-2 text-base">
+          First time here? Pick from six ways into {episodeCount} episodes.{" "}
+          <Link href="/start-here" className="press-link font-bold">
+            Start here
           </Link>
         </p>
         <button
           type="button"
           onClick={dismiss}
           aria-label="Dismiss"
-          /* The glyph alone measured ~11x18 CSS px; WCAG 2.2 Target Size
-             (Minimum) asks for 24x24. The box is sized here rather than the
-             glyph so the hit area grows without enlarging the ×. */
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-text-muted hover:text-text-primary transition-colors text-lg leading-none"
+          /* 44px hit area around a small glyph (WCAG 2.2 Target Size). */
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-xl leading-none"
         >
           <span aria-hidden="true">×</span>
         </button>

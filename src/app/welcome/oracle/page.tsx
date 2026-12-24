@@ -61,7 +61,7 @@ export default async function WelcomeOraclePage() {
   const firstName = session?.user?.name?.split(" ")[0] ?? "Oracle";
 
   return (
-    <div className="min-h-screen bg-[#06030f]">
+    <div className="night min-h-screen bg-[#06030f]">
 
       {/* ── Cinematic throne opener ── */}
       <section className="relative w-full" style={{ height: "92svh" }}>
@@ -87,7 +87,7 @@ export default async function WelcomeOraclePage() {
         />
         {/* name glow at bottom */}
         <div className="absolute bottom-12 left-0 right-0 text-center px-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#C8392E]/60 mb-3">
+          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text mb-3">
             ✦ &nbsp; the archive has been waiting &nbsp; ✦
           </p>
           <h1
@@ -107,7 +107,7 @@ export default async function WelcomeOraclePage() {
       <section className="mx-auto max-w-5xl px-6 py-16 lg:grid lg:grid-cols-[1fr_340px] lg:gap-12 lg:items-start">
         {/* decree text */}
         <div className="space-y-6">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#C8392E]/50">
+          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">
             {"/// the decree"}
           </p>
           <blockquote className="space-y-4 border-l border-[#C8392E]/30 pl-6">
@@ -138,7 +138,7 @@ export default async function WelcomeOraclePage() {
                 className="rounded-xl border border-[#C8392E]/10 bg-white/[0.02] p-4 space-y-2 hover:border-[#C8392E]/25 transition-colors"
               >
                 <span className="text-xl">{b.icon}</span>
-                <h3 className="font-mono text-xs font-bold text-[#C8392E]/80">{b.title}</h3>
+                <h3 className="font-mono text-xs font-bold text-accent-gold-text">{b.title}</h3>
                 <p className="font-mono text-[12px] text-text-muted leading-relaxed">{b.body}</p>
               </div>
             ))}
@@ -163,7 +163,7 @@ export default async function WelcomeOraclePage() {
               }}
             />
             <div className="absolute bottom-5 left-0 right-0 text-center">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#C8392E]/70">
+              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">
                 Oracle Tier &nbsp;·&nbsp; Founding
               </p>
             </div>
@@ -181,9 +181,9 @@ export default async function WelcomeOraclePage() {
           }}
         >
           <div className="flex items-center gap-3 pb-2 border-b border-[#C8392E]/15">
-            <span className="font-mono text-[#C8392E] text-lg">✉</span>
+            <span className="font-mono text-accent-gold-text text-lg">✉</span>
             <div>
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#C8392E]/70">
+              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">
                 Personal Transmission
               </p>
               <p className="font-mono text-[12px] text-text-muted tracking-widest mt-0.5">
@@ -204,7 +204,7 @@ export default async function WelcomeOraclePage() {
           <p className="font-mono text-xs text-text-muted leading-relaxed">
             Use it accordingly.
           </p>
-          <p className="font-mono text-xs text-[#C8392E]/60 pt-2">
+          <p className="font-mono text-xs text-accent-gold-text pt-2">
             — Psyche &amp; the Codex
           </p>
         </div>
@@ -231,7 +231,7 @@ export default async function WelcomeOraclePage() {
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             href="/settings/profile"
-            className="rounded-lg border border-[#C8392E]/40 bg-[#C8392E]/10 px-8 py-3 font-mono text-xs font-bold text-[#C8392E] transition-all hover:bg-[#C8392E]/20 hover:border-[#C8392E]/60"
+            className="rounded-lg border border-[#C8392E]/40 bg-[#C8392E]/10 px-8 py-3 font-mono text-xs font-bold text-accent-gold-text transition-all hover:bg-[#C8392E]/20 hover:border-[#C8392E]/60"
             style={{ letterSpacing: "0.15em" }}
           >
             CLAIM YOUR NAME

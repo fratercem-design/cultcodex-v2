@@ -19,7 +19,6 @@ import { ArchiveDisclaimer } from "@/components/ui/archive-disclaimer";
 import { SuggestCorrection } from "@/components/ui/suggest-correction";
 import { AnnotationSection } from "@/components/annotations/annotation-section";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 // ISR: each lore page renders on first visit, then is served from cache and
 // refreshed at most every 10 minutes. Nothing here may read cookies/headers
@@ -80,19 +79,19 @@ export default async function LoreDetailPage({ params }: PageProps) {
   );
 
   const glanceItems = [
-    { icon: "\uD83D\uDCDC", label: canonLabel.charAt(0).toUpperCase() + canonLabel.slice(1) },
-    ...(entry.category ? [{ icon: "\uD83D\uDCC2", label: entry.category }] : []),
+    { label: canonLabel.charAt(0).toUpperCase() + canonLabel.slice(1) },
+    ...(entry.category ? [{ label: entry.category }] : []),
     ...(entry.firstMentionEpisode?.airDate
-      ? [{ icon: "\uD83D\uDCC5", label: `First mention ${formatDate(entry.firstMentionEpisode.airDate)}` }]
+      ? [{ label: `First mention ${formatDate(entry.firstMentionEpisode.airDate)}` }]
       : []),
     ...(entry.episodes.length > 0
-      ? [{ icon: "\uD83C\uDFAC", label: `${entry.episodes.length} episode${entry.episodes.length !== 1 ? "s" : ""}` }]
+      ? [{ label: `${entry.episodes.length} episode${entry.episodes.length !== 1 ? "s" : ""}` }]
       : []),
     ...(entry.people.length > 0
-      ? [{ icon: "\uD83D\uDC64", label: `${entry.people.length} ${entry.people.length !== 1 ? "people" : "person"}` }]
+      ? [{ label: `${entry.people.length} ${entry.people.length !== 1 ? "people" : "person"}` }]
       : []),
     ...(entry.topics.length > 0
-      ? [{ icon: "\uD83C\uDFF7\uFE0F", label: `${entry.topics.length} topic${entry.topics.length !== 1 ? "s" : ""}` }]
+      ? [{ label: `${entry.topics.length} topic${entry.topics.length !== 1 ? "s" : ""}` }]
       : []),
   ];
 
@@ -101,9 +100,7 @@ export default async function LoreDetailPage({ params }: PageProps) {
       <EntityHero
         title={entry.title}
         subtitle={entry.category ?? undefined}
-        backgroundImage={SECTION_HEADERS.lore}
         badges={[{ label: canonLabel.toUpperCase(), variant: canonVariant }]}
-      label="lore_entry"
       />
       <Breadcrumbs items={[
         { label: "Home", href: "/" },
@@ -111,11 +108,11 @@ export default async function LoreDetailPage({ params }: PageProps) {
         { label: entry.title },
       ]} />
       <EntityGlanceBar items={glanceItems} />
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-5 py-8">
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
             {entry.summary && (
-              <SectionCard headingLevel={2} title="Summary" accent="violet">
+              <SectionCard headingLevel={2} title="Summary">
                 <p className="text-sm text-text-primary leading-relaxed">
                   {editorialFrame(entry.summary)}
                 </p>
@@ -123,7 +120,7 @@ export default async function LoreDetailPage({ params }: PageProps) {
             )}
 
             {entry.fullEntry && (
-              <SectionCard headingLevel={2} title="Full Entry" accent="violet">
+              <SectionCard headingLevel={2} title="Full Entry">
                 <div className="prose prose-invert prose-sm max-w-none text-text-primary">
                   {editorialFrame(entry.fullEntry)}
                 </div>
@@ -132,7 +129,7 @@ export default async function LoreDetailPage({ params }: PageProps) {
 
             {/* Episode appearances */}
             {entry.episodes.length > 0 && (
-              <SectionCard headingLevel={2} title={`Episodes (${entry.episodes.length})`} accent="gold">
+              <SectionCard headingLevel={2} title={`Episodes (${entry.episodes.length})`}>
                 <div className="grid gap-3">
                   {entry.episodes.map((e) => (
                     <EpisodeListItem headingLevel={3}
@@ -151,13 +148,13 @@ export default async function LoreDetailPage({ params }: PageProps) {
 
             {/* Related lore */}
             {relatedLore.length > 0 && (
-              <SectionCard headingLevel={2} title={`Related Lore (${relatedLore.length})`} accent="violet">
+              <SectionCard headingLevel={2} title={`Related Lore (${relatedLore.length})`}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {relatedLore.map((lore) => (
                     <Link
                       key={lore.id}
                       href={`/lore/${lore.slug}`}
-                      className="group block rounded-lg border border-border bg-surface p-3 transition-colors hover:border-accent-gold/30 hover:bg-elevated"
+                      className="border-t-2 border-ink pt-4 pb-5 group block"
                     >
                       <div className="flex items-center gap-2 mb-1">
                         <StatusBadge
@@ -165,7 +162,7 @@ export default async function LoreDetailPage({ params }: PageProps) {
                           variant={CANON_VARIANTS[lore.canonStatus] ?? "muted"}
                         />
                       </div>
-                      <h4 className="text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors line-clamp-2">
+                      <h4 className="text-xl font-medium transition-colors line-clamp-2 text-ink group-hover:text-evidence">
                         {lore.title}
                       </h4>
                       {lore.summary && (
@@ -184,10 +181,10 @@ export default async function LoreDetailPage({ params }: PageProps) {
           <div className="space-y-6">
             <EntityStatsPanel
               stats={[
-                { icon: "\uD83C\uDFAC", label: "Episodes", value: entry.episodes.length },
-                { icon: "\uD83D\uDC64", label: "People", value: entry.people.length },
-                { icon: "\uD83C\uDFF7\uFE0F", label: "Topics", value: entry.topics.length },
-                { icon: "\uD83D\uDD17", label: "Related Lore", value: relatedLore.length },
+                { label: "Episodes", value: entry.episodes.length },
+                { label: "People", value: entry.people.length },
+                { label: "Topics", value: entry.topics.length },
+                { label: "Related Lore", value: relatedLore.length },
               ]}
             />
 

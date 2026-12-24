@@ -17,12 +17,10 @@ import { prisma } from "@/lib/db";
 import { buildMetadata, jsonLdScript, breadcrumbListJsonLd } from "@/lib/seo";
 
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
 import { CodexSigil } from "@/components/graphics/codex-sigil";
 import { SignalGrid } from "@/components/collections/signal-grid";
 import { CollectionEpisodeCard } from "@/components/collections/collection-episode-card";
 import { accentFor } from "@/components/collections/collection-accents";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 600;
 
@@ -105,17 +103,15 @@ export default async function PillarPage({ params }: PageProps) {
 
   return (
     <>
-      <PageHero
-        title={p.title.toUpperCase()}
+      <PageHero tone="archive"
+        title={p.title}
         subtitle={p.tagline}
-        backgroundImage={SECTION_HEADERS.constellation}
-        label="explore"
       />
 
-      <div className="mx-auto max-w-4xl px-4 py-12 space-y-14">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-14">
 
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+        <nav aria-label="Breadcrumb" className="font-mono text-[12px] uppercase text-text-muted">
           <Link href="/" className="hover:text-accent-gold-text transition-colors">Home</Link>
           <span className="mx-2">/</span>
           <Link href="/explore" className="hover:text-accent-gold-text transition-colors">Explore</Link>
@@ -127,7 +123,7 @@ export default async function PillarPage({ params }: PageProps) {
         <article className="space-y-5">
           <div className={`flex items-center gap-3 ${a.title}`}>
             <CodexSigil size={32} glow />
-            <h2 className="font-display text-2xl font-bold text-text-primary">{p.title}</h2>
+            <h2 className="font-display text-[34px] font-bold text-ink">{p.title}</h2>
           </div>
           {p.intro.map((para, i) => (
             <p key={i} className="text-[15px] text-text-muted leading-relaxed">{para}</p>
@@ -135,9 +131,9 @@ export default async function PillarPage({ params }: PageProps) {
         </article>
 
         {/* What you'll find */}
-        <section className="rounded-xl border border-border bg-surface p-6 space-y-3">
-          <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${a.eyebrow}`}>
-            {"/// what_you'll_find"}
+        <section className="border-t-2 border-ink pt-4 pb-5 space-y-3">
+          <p className={`font-mono text-[12px] uppercase ${a.eyebrow}`}>
+            {"What you'll find"}
           </p>
           <ul className="space-y-2">
             {p.whatYoullFind.map((item) => (
@@ -151,8 +147,8 @@ export default async function PillarPage({ params }: PageProps) {
         {/* Signals */}
         {topics.length > 0 && (
           <section className="space-y-3">
-            <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${a.eyebrow}`}>
-              {"/// signals_tracked"}
+            <p className={`font-mono text-[12px] uppercase ${a.eyebrow}`}>
+              {"Signals tracked"}
             </p>
             <p className="font-mono text-[12px] text-text-muted">
               {topics.length} topic{topics.length === 1 ? "" : "s"} the archive cross-references for {p.title.toLowerCase()}.
@@ -167,13 +163,13 @@ export default async function PillarPage({ params }: PageProps) {
 
         {/* Episodes */}
         <section className="space-y-3">
-          <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${a.eyebrow}`}>
-            {"/// transmissions"}
+          <p className={`font-mono text-[12px] uppercase ${a.eyebrow}`}>
+            {"Transmissions"}
           </p>
           {relatedEpisodes.length === 0 ? (
             <p className="text-sm text-text-muted italic">
               No transmissions tagged yet.{" "}
-              <Link href="/episodes" className={`underline ${a.title}`}>Browse the full archive →</Link>
+              <Link href="/episodes" className={`underline ${a.title}`}>Browse the full archive</Link>
             </p>
           ) : (
             <>
@@ -189,17 +185,16 @@ export default async function PillarPage({ params }: PageProps) {
           )}
         </section>
 
-        <MysticalDivider />
 
         {/* FAQ */}
         <section className="space-y-4">
-          <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${a.eyebrow}`}>
-            {"/// frequently_asked"}
+          <p className={`font-mono text-[12px] uppercase ${a.eyebrow}`}>
+            {"Frequently asked"}
           </p>
           <div className="space-y-3">
             {p.faqs.map((f) => (
-              <details key={f.q} className="group rounded-xl border border-border bg-surface p-5">
-                <summary className="cursor-pointer font-display text-sm font-bold text-text-primary list-none flex items-center justify-between gap-3">
+              <details key={f.q} className="border-t-2 border-ink pt-4 pb-5 group">
+                <summary className="cursor-pointer font-display text-xl font-bold text-text-primary list-none flex items-center justify-between gap-3">
                   {f.q}
                   <span className={`shrink-0 transition-transform group-open:rotate-45 ${a.title}`}>+</span>
                 </summary>
@@ -212,21 +207,17 @@ export default async function PillarPage({ params }: PageProps) {
         {/* Related pillars */}
         {related.length > 0 && (
           <>
-            <MysticalDivider />
             <section className="space-y-4">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted text-center">
-                {"/// keep_exploring"}
-              </p>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <p className="text-xl font-bold text-ink">Keep exploring</p>
+          <div className="grid gap-3 sm:grid-cols-2">
                 {related.map((rp) => {
-                  const ra = accentFor(rp.accent);
                   return (
                     <Link
                       key={rp.slug}
                       href={`/explore/${rp.slug}`}
-                      className={`group rounded-lg border ${ra.border} bg-surface p-4 transition-colors ${ra.hoverBorder} ${ra.hoverBg}`}
+                      className="border-t-2 border-ink pt-4 pb-5 group"
                     >
-                      <h3 className={`font-display text-base font-bold ${ra.title}`}>{rp.title}</h3>
+                      <h3 className="font-display text-xl font-bold text-ink">{rp.title}</h3>
                       <p className="mt-1 text-xs text-text-muted">{rp.tagline}</p>
                     </Link>
                   );
@@ -237,13 +228,13 @@ export default async function PillarPage({ params }: PageProps) {
         )}
 
         {/* CTA */}
-        <section className="rounded-2xl border border-accent-violet/30 bg-gradient-to-b from-accent-violet/5 to-surface p-6 text-center space-y-3">
-          <h2 className="font-display text-lg font-bold text-text-primary">Ask the Oracle about {p.title.toLowerCase()}.</h2>
-          <p className="font-mono text-[12px] text-text-muted max-w-md mx-auto">
+        <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+          <h2 className="font-display text-[34px] font-bold text-ink">Ask the Oracle about {p.title.toLowerCase()}.</h2>
+          <p className="font-mono text-[12px] text-text-muted max-w-md">
             The AI Oracle answers any question from inside the full archive — with citations.
           </p>
-          <Link href="/oracle" className="inline-flex items-center gap-2 rounded-lg border border-accent-violet bg-accent-violet/15 px-6 py-3 font-mono text-xs font-bold text-accent-violet-text transition-all hover:bg-accent-violet/25">
-            Consult the Oracle →
+          <Link href="/oracle" className="press-btn border-2 border-ink text-ink hover:bg-press-pale gap-2">
+            Consult the Oracle
           </Link>
         </section>
       </div>

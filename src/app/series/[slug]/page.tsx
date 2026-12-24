@@ -24,7 +24,6 @@ import {
 } from "@/lib/pagination";
 import { formatDate } from "@/lib/format/date";
 import { fixThumbnailUrl } from "@/lib/format/thumbnail";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 import type { Metadata } from "next";
 
 export const revalidate = 600;
@@ -106,8 +105,8 @@ export default async function SeriesDetailPage({ params, searchParams }: PagePro
 
   const glanceItems = [
     { icon: typeIcon, label: typeLabel.charAt(0).toUpperCase() + typeLabel.slice(1) },
-    { icon: "\uD83C\uDFAC", label: `${totalCount} episode${totalCount !== 1 ? "s" : ""}` },
-    { icon: "\u2705", label: series.status.charAt(0).toUpperCase() + series.status.slice(1) },
+    { label: `${totalCount} episode${totalCount !== 1 ? "s" : ""}` },
+    { label: series.status.charAt(0).toUpperCase() + series.status.slice(1) },
   ];
 
   return (
@@ -115,12 +114,10 @@ export default async function SeriesDetailPage({ params, searchParams }: PagePro
       <EntityHero
         title={series.title}
         subtitle={`${totalCount} episodes in this series`}
-        backgroundImage={series.coverImageUrl || SECTION_HEADERS.transmissions}
         badges={[
           { label: typeLabel.toUpperCase(), variant: "green" },
           { label: series.status.toUpperCase(), variant: series.status === "published" ? "green" : "muted" },
         ]}
-      label="series"
       />
       <Breadcrumbs items={[
         { label: "Home", href: "/" },
@@ -128,7 +125,7 @@ export default async function SeriesDetailPage({ params, searchParams }: PagePro
         { label: series.title },
       ]} />
       <EntityGlanceBar items={glanceItems} />
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-5 py-8">
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Main content — episode list */}
           <div className="lg:col-span-2">
@@ -158,7 +155,7 @@ export default async function SeriesDetailPage({ params, searchParams }: PagePro
           <div className="space-y-6">
             <EntityStatsPanel
               stats={[
-                { icon: "\uD83C\uDFAC", label: "Episodes", value: totalCount },
+                { label: "Episodes", value: totalCount },
               ]}
             />
 

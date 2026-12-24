@@ -43,14 +43,14 @@ export function ShareArchetypeCard({ slug, color, name }: ShareArchetypeCardProp
         <img
           src={ogImageUrl}
           alt={`${name} archetype shareable card`}
-          className="w-full transition-transform duration-300 group-hover:scale-[1.01]"
+          className="w-full transition-transform duration-300"
           style={{ aspectRatio: "1200 / 630" }}
         />
         <div
           className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100"
           style={{ backgroundColor: "rgba(7,6,10,0.5)" }}
         >
-          <span className="font-mono text-xs uppercase tracking-widest text-white/80">
+          <span className="font-mono text-xs uppercase text-white/80">
             Open full size ↗
           </span>
         </div>
@@ -60,7 +60,7 @@ export function ShareArchetypeCard({ slug, color, name }: ShareArchetypeCardProp
       <div className="flex gap-2">
         <button
           onClick={handleCopyLink}
-          className="flex-1 rounded-lg border py-2.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-all"
+          className="flex-1 rounded-lg border py-2.5 font-mono text-[12px] uppercase transition-all"
           style={{
             borderColor: copied ? color : `${color}40`,
             color: copied ? color : `${color}90`,
@@ -74,7 +74,7 @@ export function ShareArchetypeCard({ slug, color, name }: ShareArchetypeCardProp
           download={`cultcodex-${slug}.png`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 rounded-lg border py-2.5 text-center font-mono text-[12px] uppercase tracking-[0.12em] transition-all"
+          className="flex-1 rounded-lg border py-2.5 font-mono text-[12px] uppercase transition-all"
           style={{
             borderColor: `${color}40`,
             color: `${color}90`,

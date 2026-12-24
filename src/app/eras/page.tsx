@@ -4,7 +4,6 @@ import { ERAS, getEraForEpisode } from "@/lib/eras";
 import { PageHero } from "@/components/ui/page-hero";
 import { buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 3600;
 
@@ -15,13 +14,6 @@ export const metadata: Metadata = buildMetadata({
   path: "/eras",
 });
 
-const ERA_BORDER: Record<string, string> = {
-  gold:    "border-l-accent-gold/60",
-  violet:  "border-l-accent-violet/60",
-  cyan:    "border-l-accent-cyan/60",
-  crimson: "border-l-accent-crimson/60",
-  muted:   "border-l-border",
-};
 
 const ERA_TEXT: Record<string, string> = {
   gold:    "text-accent-gold-text",
@@ -31,13 +23,6 @@ const ERA_TEXT: Record<string, string> = {
   muted:   "text-text-muted",
 };
 
-const ERA_BG: Record<string, string> = {
-  gold:    "bg-accent-gold/5",
-  violet:  "bg-accent-violet/5",
-  cyan:    "bg-accent-cyan/5",
-  crimson: "bg-accent-crimson/5",
-  muted:   "bg-surface",
-};
 
 const ERA_SIGIL_BG: Record<string, string> = {
   gold:    "bg-accent-gold/10    text-accent-gold-text",
@@ -69,13 +54,12 @@ export default async function ErasPage() {
 
   return (
     <>
-      <PageHero
-        title="ERAS"
+      <PageHero tone="archive"
+        title="Eras"
         subtitle="Five chapters. One archive."
-        backgroundImage={SECTION_HEADERS.transmissions}
       />
 
-      <div className="mx-auto max-w-4xl px-4 py-12 space-y-4">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-4">
         {/* Intro */}
         <p className="font-mono text-sm text-text-muted leading-relaxed mb-10">
           The archive didn&apos;t arrive all at once. It evolved — through distinct periods,
@@ -97,7 +81,7 @@ export default async function ErasPage() {
           return (
             <div
               key={era.id}
-              className={`rounded-lg border border-border border-l-4 ${ERA_BORDER[era.color]} ${ERA_BG[era.color]} overflow-hidden`}
+              className="border-t-3 border-ink"
             >
               <div className="p-6">
                 <div className="flex items-start gap-5">
@@ -112,7 +96,7 @@ export default async function ErasPage() {
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-3 flex-wrap mb-0.5">
-                      <span className="font-mono text-[12px] text-text-muted uppercase tracking-[0.12em]">
+                      <span className="font-mono text-[12px] text-text-muted uppercase">
                         Era {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="font-mono text-[12px] text-text-muted">
@@ -120,10 +104,10 @@ export default async function ErasPage() {
                       </span>
                     </div>
 
-                    <h2 className={`font-display text-xl font-bold leading-tight mb-0.5 ${ERA_TEXT[era.color]}`}>
+                    <h2 className="font-display text-[34px] font-bold leading-tight mb-0.5 text-ink">
                       {era.label}
                     </h2>
-                    <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest mb-3">
+                    <p className="font-mono text-[12px] text-text-muted uppercase mb-3">
                       {era.subtitle}
                     </p>
 
@@ -144,7 +128,6 @@ export default async function ErasPage() {
                             className={`inline-flex items-center gap-1.5 font-mono text-[12px] ${ERA_TEXT[era.color]} hover:opacity-80 transition-opacity`}
                           >
                             Browse episodes
-                            <span aria-hidden="true">→</span>
                           </Link>
                         )}
                         <Link
@@ -170,9 +153,9 @@ export default async function ErasPage() {
           </p>
           <Link
             href="/episodes"
-            className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors"
+            className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors underline underline-offset-4"
           >
-            Browse full archive →
+            Browse full archive
           </Link>
         </div>
       </div>

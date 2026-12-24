@@ -50,14 +50,14 @@ export function EmailGate({ callbackUrl = "/onboarding" }: { callbackUrl?: strin
   if (status === "captured") {
     return (
       <div
-        className="mx-auto mt-10 max-w-lg rounded-lg border border-accent-gold/30 bg-surface p-6 sm:p-8"
+        className="rounded-[20px] bg-press-pale p-6 sm:p-8 mt-10 max-w-lg"
         role="status"
         aria-live="polite"
       >
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
+        <p className="font-mono text-[12px] uppercase text-accent-gold-text">
           {"// "}step 1 of 2 complete
         </p>
-        <h2 className="mt-3 font-serif text-2xl font-black text-accent-gold">
+        <h2 className="mt-3 font-serif text-[34px] font-black">
           You are an Initiate.
         </h2>
         <p className="mt-4 font-mono text-xs leading-relaxed text-text-muted">
@@ -73,13 +73,13 @@ export function EmailGate({ callbackUrl = "/onboarding" }: { callbackUrl?: strin
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href={`/auth/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`}
-            className="rounded border border-accent-gold bg-accent-gold/15 px-5 py-2.5 font-mono text-sm font-bold text-accent-gold-text transition hover:bg-accent-gold/25"
+            className="press-btn bg-press-ink text-white hover:bg-press-blue"
           >
-            Sign in and finish →
+            Sign in and finish
           </Link>
           <Link
             href="/start-here"
-            className="rounded border border-border px-5 py-2.5 font-mono text-sm text-text-muted transition hover:border-accent-cyan/60 hover:text-accent-cyan"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale"
           >
             Later — just let me read
           </Link>
@@ -93,12 +93,12 @@ export function EmailGate({ callbackUrl = "/onboarding" }: { callbackUrl?: strin
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto mt-10 max-w-lg rounded-lg border border-accent-gold/25 bg-surface p-6 sm:p-8"
+      className="rounded-[20px] bg-press-pale p-6 sm:p-8 mt-10 max-w-lg"
     >
-      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
+      <p className="font-mono text-[12px] uppercase text-accent-gold-text">
         {"// "}the first gate
       </p>
-      <h2 className="mt-3 font-serif text-2xl font-black text-text-primary">
+      <h2 className="mt-3 font-serif text-[34px] font-black">
         Begin with an address.
       </h2>
       <p className="mt-3 font-mono text-xs leading-relaxed text-text-muted">
@@ -108,7 +108,7 @@ export function EmailGate({ callbackUrl = "/onboarding" }: { callbackUrl?: strin
 
       <div className="mt-6 space-y-3">
         <label className="block">
-          <span className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+          <span className="mb-1.5 block font-mono text-[12px] uppercase text-text-muted">
             What should we call you
           </span>
           <input
@@ -119,11 +119,11 @@ export function EmailGate({ callbackUrl = "/onboarding" }: { callbackUrl?: strin
             maxLength={80}
             required
             disabled={busy}
-            className="w-full rounded border border-border bg-void px-4 py-3 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-gold/50 focus:outline-none focus:ring-1 focus:ring-accent-gold/30 disabled:opacity-50"
+            className="press-input w-full disabled:opacity-50"
           />
         </label>
         <label className="block">
-          <span className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+          <span className="mb-1.5 block font-mono text-[12px] uppercase text-text-muted">
             Your email
           </span>
           <input
@@ -133,7 +133,7 @@ export function EmailGate({ callbackUrl = "/onboarding" }: { callbackUrl?: strin
             placeholder="your@email.com"
             required
             disabled={busy}
-            className="w-full rounded border border-border bg-void px-4 py-3 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-gold/50 focus:outline-none focus:ring-1 focus:ring-accent-gold/30 disabled:opacity-50"
+            className="press-input w-full disabled:opacity-50"
           />
         </label>
       </div>
@@ -141,7 +141,7 @@ export function EmailGate({ callbackUrl = "/onboarding" }: { callbackUrl?: strin
       <button
         type="submit"
         disabled={busy}
-        className="mt-5 w-full rounded border border-accent-gold bg-accent-gold/15 px-6 py-3 font-mono text-sm font-bold text-accent-gold-text transition hover:bg-accent-gold/25 disabled:opacity-50"
+        className="press-btn bg-press-ink text-white hover:bg-press-blue mt-5 w-full disabled:opacity-50"
       >
         {busy ? "Opening the gate…" : "Begin initiation"}
       </button>
@@ -152,20 +152,20 @@ export function EmailGate({ callbackUrl = "/onboarding" }: { callbackUrl?: strin
         </p>
       )}
 
-      <p className="mt-5 border-t border-border pt-4 font-mono text-[12px] leading-relaxed text-text-muted/80">
+      <p className="mt-5 border-t border-border pt-4 font-mono text-[12px] leading-relaxed text-text-muted">
         This creates a Codex account keyed to your email. No password is set and you are not signed
         in yet. Everything in the archive is readable without doing this at all, and one click in
         any email removes you permanently. What happens at every step from here is written down in{" "}
         <Link
           href="/onboarding/procedure"
-          className="text-accent-cyan/80 underline underline-offset-2 hover:text-accent-cyan"
+          className="text-accent-cyan underline underline-offset-2 hover:text-accent-cyan"
         >
           The First Gate Procedure
         </Link>
         .
       </p>
 
-      <p className="mt-4 text-center font-mono text-[12px] text-text-muted">
+      <p className="mt-4 font-mono text-[12px] text-text-muted">
         Already have an account?{" "}
         <Link
           href={`/auth/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`}

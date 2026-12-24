@@ -1,23 +1,20 @@
 import Link from "next/link";
 import { getCounts, fmtEpisodeCount } from "@/lib/queries/stats";
 import { socialMetadata } from "@/lib/seo";
-import { PageHero } from "@/components/ui/page-hero";
-import { EntityGlanceBar } from "@/components/ui/entity-glance-bar";
-import { EpisodeCard } from "@/components/archive/episode-card";
-import { EpisodeListItem } from "@/components/archive/episode-list-item";
+import { EpisodeRow } from "@/components/archive/episode-row";
+import { EpisodeCalendar } from "@/components/archive/episode-calendar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SortFilterBar } from "@/components/archive/sort-filter-bar";
-import { ViewToggle } from "@/components/archive/view-toggle";
 import { RandomEpisodeButton } from "@/components/archive/random-episode-button";
-import { TimelineView } from "@/components/archive/timeline-view";
 import { PaginationControls } from "@/components/ui/pagination-controls";
-import { EraTag } from "@/components/ui/era-tag";
 import {
   getEpisodeCards,
   getEpisodeCount,
+  getEpisodeCountsByDay,
   parseContentTypeFilter,
+  parseDay,
 } from "@/lib/queries/episodes";
-import { getEpisodeAggregates, getArchiveLastUpdated } from "@/lib/queries/stats";
+import { getEpisodeAggregates } from "@/lib/queries/stats";
 import { getEraById } from "@/lib/eras";
 import {
   DEFAULT_PAGE_SIZE,
@@ -25,8 +22,6 @@ import {
   paginationArgs,
   buildPaginationMeta,
 } from "@/lib/pagination";
-import { formatDate, formatRelativeDate } from "@/lib/format/date";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 3600;
 
@@ -60,7 +55,7 @@ const FILTER_OPTIONS = [
 ];
 
 interface EpisodesPageProps {
-  searchParams: Promise<{ sort?: string; page?: string; filter?: string; view?: string; era?: string; person?: string; topic?: string; transcript?: string }>;
+  searchParams: Promise<{ sort?: string; page?: string; filter?: string; day?: string; month?: string; era?: string; person?: string; topic?: string; transcript?: string }>;
 }
 
 function resolveSort(sort?: string): {
@@ -83,7 +78,6 @@ export default async function EpisodesPage({
 }: EpisodesPageProps) {
   const params = await searchParams;
   const currentSort = params.sort ?? "newest";
-  const currentView = params.view ?? "card";
   const { orderBy, order } = resolveSort(currentSort);
   const activeEraId = params.era && getEraById(params.era) ? params.era : undefined;
   const activeEra = activeEraId ? getEraById(activeEraId) : null;
@@ -92,26 +86,37 @@ export default async function EpisodesPage({
   const topicSlug = params.topic?.trim() || undefined;
   const contentType = parseContentTypeFilter(params.filter);
   const transcribedOnly = params.transcript === "yes";
-  // Same list with the "Transcribed" toggle flipped, back on its first page.
-  const transcriptToggleQuery = new URLSearchParams(
-    Object.entries(params).filter(
-      (entry): entry is [string, string] =>
-        typeof entry[1] === "string" && entry[0] !== "page" && entry[0] !== "transcript",
-    ),
-  );
-  if (!transcribedOnly) transcriptToggleQuery.set("transcript", "yes");
-  const transcriptToggleHref = transcriptToggleQuery.size > 0 ? `/episodes?${transcriptToggleQuery}` : "/episodes";
+  const day = parseDay(params.day);
 
-  const [aggregates, totalCount, lastUpdated] = await Promise.all([
+  /** This list with some params changed, back on its first page. */
+  function listHref(changes: Record<string, string | undefined>) {
+    const next = new URLSearchParams();
+    for (const [key, value] of Object.entries({ ...params, page: undefined, ...changes })) {
+      if (typeof value === "string" && value) next.set(key, value);
+    }
+    return next.size > 0 ? `/episodes?${next}` : "/episodes";
+  }
+
+  const [aggregates, totalCount] = await Promise.all([
     getEpisodeAggregates(),
-    getEpisodeCount(undefined, activeEraId, personSlug, topicSlug, contentType, transcribedOnly),
-    getArchiveLastUpdated(),
+    getEpisodeCount(undefined, activeEraId, personSlug, topicSlug, contentType, transcribedOnly, day),
   ]);
 
   const page = parsePage(params.page, Math.ceil(totalCount / DEFAULT_PAGE_SIZE));
   const { skip, take } = paginationArgs(page);
 
-  const cards = await getEpisodeCards({ take, skip, orderBy, order, eraId: activeEraId, personSlug, topicSlug, contentType, hasTranscript: transcribedOnly });
+  // The calendar opens on the picked day's month, else the newest month.
+  const { earliestDate, latestDate } = aggregates;
+  const firstMonth = earliestDate?.toISOString().slice(0, 7);
+  const lastMonth = latestDate?.toISOString().slice(0, 7);
+  const askedMonth = parseDay(`${params.month ?? day?.slice(0, 7)}-01`)?.slice(0, 7);
+  const month =
+    askedMonth && firstMonth && lastMonth && askedMonth >= firstMonth && askedMonth <= lastMonth ? askedMonth : lastMonth;
+
+  const [cards, dayCounts] = await Promise.all([
+    getEpisodeCards({ take, skip, orderBy, order, eraId: activeEraId, personSlug, topicSlug, contentType, hasTranscript: transcribedOnly, day }),
+    month ? getEpisodeCountsByDay(month) : null,
+  ]);
 
   const paginationMeta = buildPaginationMeta(page, take, totalCount);
 
@@ -119,161 +124,113 @@ export default async function EpisodesPage({
   // unreachable database) — never present that as the archive's size.
   const archiveUnavailable = aggregates.total === 0;
 
-  const glanceItems = [
-    ...(archiveUnavailable ? [] : [{ icon: "\uD83C\uDFAC", label: `${aggregates.total} episode${aggregates.total !== 1 ? "s" : ""}` }]),
-    ...(aggregates.earliestDate && aggregates.latestDate
-      ? [{ icon: "\uD83D\uDCC5", label: `${formatDate(aggregates.earliestDate)} — ${formatDate(aggregates.latestDate)}` }]
-      : []),
-    ...(aggregates.totalGuests > 0
-      ? [{ icon: "\uD83C\uDFA4", label: `${aggregates.totalGuests} guest appearance${aggregates.totalGuests !== 1 ? "s" : ""}` }]
-      : []),
-    ...(lastUpdated
-      ? [{ icon: "\uD83D\uDD04", label: `Updated ${formatRelativeDate(lastUpdated)}` }]
-      : []),
-  ];
+  // At most one of these narrows the list from another page's link.
+  const scope = topicSlug
+    ? { label: "On the topic", name: topicSlug.replace(/-/g, " "), href: `/topics/${topicSlug}` }
+    : personSlug
+      ? { label: "With", name: personSlug.replace(/-/g, " "), href: `/people/${personSlug}` }
+      : activeEra
+        ? { label: "From the era", name: activeEra.label, href: `/eras/${activeEra.id}` }
+        : null;
+
+  const heading = day ? longDate.format(new Date(`${day}T00:00:00Z`)) : scope ? "Matching episodes" : "Every night";
 
   return (
-    <>
-    <PageHero
-      title="EPISODES"
-      subtitle={archiveUnavailable ? "The archive can't be read right now" : `${totalCount} transmissions in the archive`}
-      backgroundImage={SECTION_HEADERS.transmissions}
-    
-      label="archive"
-    />
-    <EntityGlanceBar items={glanceItems} />
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      {topicSlug && (
-        <div className="mb-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-elevated px-4 py-3">
-          <p className="font-mono text-xs text-text-muted">
-            Filtered to the topic{" "}
-            <Link href={`/topics/${topicSlug}`} className="text-text-primary underline">
-              {topicSlug.replace(/-/g, " ")}
-            </Link>{" "}
-            · {totalCount} episode{totalCount !== 1 ? "s" : ""}
-          </p>
-          <Link
-            href="/episodes"
-            className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors"
-          >
-            Clear ×
-          </Link>
-        </div>
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-12">
+      <h1 className="heading-1">{archiveUnavailable ? "Episodes" : `${aggregates.total.toLocaleString("en-US")} episodes`}</h1>
+      {earliestDate && latestDate && (
+        <p className="mt-6 text-xl leading-normal">
+          {longDate.format(earliestDate)} to {longDate.format(latestDate)}. Pick a night, or read down the list.
+        </p>
       )}
-      {personSlug && (
-        <div className="mb-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-elevated px-4 py-3">
-          <p className="font-mono text-xs text-text-muted">
-            Filtered to appearances by{" "}
-            <Link href={`/people/${personSlug}`} className="text-text-primary underline">
-              {personSlug.replace(/-/g, " ")}
-            </Link>{" "}
-            · {totalCount} episode{totalCount !== 1 ? "s" : ""}
-          </p>
-          <Link
-            href="/episodes"
-            className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors"
-          >
-            Clear ×
-          </Link>
-        </div>
-      )}
-      {activeEra && (
-        <div className="mb-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-elevated px-4 py-3">
-          <div className="flex items-center gap-3">
-            <EraTag era={activeEra} size="sm" />
-            <p className="font-mono text-xs text-text-muted">{activeEra.subtitle} · {totalCount} episode{totalCount !== 1 ? "s" : ""}</p>
-          </div>
-          <Link
-            href="/episodes"
-            className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors"
-          >
-            Clear ×
-          </Link>
-        </div>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <SortFilterBar
-          basePath="/episodes"
-          sortOptions={SORT_OPTIONS}
-          currentSort={currentSort}
-          filterLabel="Type"
-          filterOptions={FILTER_OPTIONS}
-          currentFilter={contentType}
-        />
-        <div className="flex items-center gap-2">
-          <Link
-            href={transcriptToggleHref}
-            aria-current={transcribedOnly ? "true" : undefined}
-            className={`font-mono text-[12px] border rounded px-2.5 py-1.5 transition-colors ${
-              transcribedOnly
-                ? "border-accent-gold/40 bg-accent-gold/15 text-accent-gold-text"
-                : "border-border text-text-muted hover:border-accent-gold/40 hover:text-accent-gold-text"
-            }`}
-          >
-            Transcribed only
-          </Link>
-          {!activeEra && (
-            <Link
-              href="/eras"
-              className="font-mono text-[12px] text-text-muted border border-border rounded px-2.5 py-1.5 hover:border-accent-gold/40 hover:text-accent-gold-text transition-colors"
-            >
-              Browse by Era
-            </Link>
-          )}
-          <RandomEpisodeButton />
-          <ViewToggle basePath="/episodes" currentView={currentView} />
-        </div>
-      </div>
 
-      {cards.length === 0 ? (
-        archiveUnavailable ? (
-          <EmptyState
-            message="The archive can't be read right now"
-            suggestion="Episodes will be back shortly. Try again in a few minutes."
-          />
-        ) : (
-          <EmptyState message="No episodes match the current filters" />
-        )
+      {archiveUnavailable ? (
+        <EmptyState
+          message="The archive can't be read right now"
+          suggestion="Episodes will be back shortly. Try again in a few minutes."
+        />
       ) : (
-        <>
-          {currentView === "list" ? (
-            <div className="grid gap-3">
-              {cards.map((ep) => (
-                <EpisodeListItem
-                  key={ep.id}
-                  slug={ep.slug}
-                  title={ep.title}
-                  episodeNumber={ep.episodeNumber}
-                  airDate={ep.airDate}
-                  summaryShort={ep.summaryShort}
-                  thumbnailUrl={ep.thumbnailUrl}
-                  segmentCount={ep.segmentCount}
-                />
-              ))}
-            </div>
-          ) : currentView === "timeline" ? (
-            <TimelineView
-              episodes={cards.map((c) => ({
-                id: c.id,
-                slug: c.slug,
-                title: c.title,
-                episodeNumber: c.episodeNumber,
-                airDate: c.airDate,
-                summaryShort: c.summaryShort,
-                thumbnailUrl: c.thumbnailUrl,
-              }))}
+        <div className="mt-11 flex flex-wrap items-start gap-x-16 gap-y-11">
+          {month && dayCounts && (
+            <EpisodeCalendar
+              month={month}
+              counts={dayCounts}
+              selectedDay={day}
+              dayHref={(value) => listHref({ day: value, month: value ? undefined : month })}
+              earlierHref={firstMonth && month > firstMonth ? listHref({ month: shiftMonth(month, -1), day: undefined }) : null}
+              laterHref={lastMonth && month < lastMonth ? listHref({ month: shiftMonth(month, 1), day: undefined }) : null}
             />
-          ) : (
-            <div className="grid gap-3">
-              {cards.map((ep) => (
-                <EpisodeCard key={ep.id} episode={ep} />
-              ))}
-            </div>
           )}
-          <PaginationControls meta={paginationMeta} basePath="/episodes" />
-        </>
+
+          <section aria-labelledby="list-heading" className="min-w-0 flex-[2] basis-[520px] max-sm:basis-full">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+              <h2 id="list-heading" className="text-[44px] leading-none">
+                {heading}
+              </h2>
+              <RandomEpisodeButton />
+            </div>
+            {(scope || day) && (
+              <p className="mt-3 text-lg">
+                {scope && (
+                  <>
+                    {scope.label}{" "}
+                    <Link href={scope.href} className="press-link font-semibold">
+                      {scope.name}
+                    </Link>
+                    .{" "}
+                  </>
+                )}
+                {totalCount.toLocaleString("en-US")} {totalCount === 1 ? "episode" : "episodes"}.{" "}
+                <Link href="/episodes" className="press-link font-semibold">
+                  Show every night
+                </Link>
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-x-10">
+              <SortFilterBar
+                basePath="/episodes"
+                sortOptions={SORT_OPTIONS}
+                currentSort={currentSort}
+                filterLabel="Type"
+                filterOptions={FILTER_OPTIONS}
+                currentFilter={contentType}
+              />
+              <Link
+                href={listHref({ transcript: transcribedOnly ? undefined : "yes" })}
+                aria-current={transcribedOnly ? "true" : undefined}
+                className="inline-flex min-h-11 items-center text-lg font-semibold decoration-press-red decoration-3 underline-offset-8 hover:text-evidence aria-[current=true]:underline"
+              >
+                Transcribed only
+              </Link>
+              <Link href="/eras" className="inline-flex min-h-11 items-center text-lg font-semibold hover:text-evidence">
+                Browse by era
+              </Link>
+            </div>
+
+            <div className="mt-3 border-t-3 border-ink">
+              {cards.length === 0 ? (
+                <p className="py-6 text-lg">
+                  No episodes match these settings.{" "}
+                  <Link href="/episodes" className="press-link font-semibold">
+                    Show every night
+                  </Link>
+                </p>
+              ) : (
+                cards.map((ep) => <EpisodeRow key={ep.id} episode={ep} />)
+              )}
+            </div>
+            <PaginationControls meta={paginationMeta} basePath="/episodes" />
+          </section>
+        </div>
       )}
     </div>
-    </>
   );
+}
+
+const longDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** "2026-12" moved by a number of months. */
+function shiftMonth(month: string, by: number): string {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7);
 }

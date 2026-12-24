@@ -19,7 +19,7 @@ export function SeriesCard({ series }: SeriesCardProps) {
   return (
     <Link
       href={`/series/${series.slug}`}
-      className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-gold/30 hover:bg-elevated"
+      className="border-t-2 border-ink pt-4 pb-5 group flex items-start gap-3"
     >
       {series.coverImageUrl ? (
         <img
@@ -28,7 +28,7 @@ export function SeriesCard({ series }: SeriesCardProps) {
           className="h-16 w-16 flex-shrink-0 rounded object-cover"
         />
       ) : (
-        <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded bg-gradient-to-br from-accent-gold/10 to-accent-gold/10 text-2xl">
+        <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded text-2xl">
           📚
         </div>
       )}
@@ -45,7 +45,7 @@ export function SeriesCard({ series }: SeriesCardProps) {
             {series._count.episodes} episode{series._count.episodes !== 1 ? "s" : ""}
           </span>
         </div>
-        <h3 className="font-sans text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors">
+        <h3 className="font-sans text-xl font-medium transition-colors text-ink group-hover:text-evidence">
           {series.title}
         </h3>
         {series.description && (

@@ -18,7 +18,6 @@ import { getSavedTransmissions } from "@/lib/queries/codex";
 import { PageHero } from "@/components/ui/page-hero";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate } from "@/lib/format/date";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/codex/transmissions" },
@@ -35,20 +34,18 @@ export default async function CodexTransmissionsPage() {
   return (
     <div>
       <PageHero
-        title="SAVED TRANSMISSIONS"
+        title="Saved transmissions"
         subtitle={
           rows.length === 0
             ? "No transmissions saved yet."
             : `${rows.length} transmission${rows.length === 1 ? "" : "s"} in your codex`
         }
-        backgroundImage={SECTION_HEADERS.codex}
-      label="saved_transmissions"
       />
 
       <div
-        className="mx-auto max-w-6xl px-4 py-10 space-y-6"
+        className="mx-auto max-w-7xl px-5 py-10 space-y-6"
       >
-        <nav className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+        <nav className="font-mono text-[12px] uppercase text-text-muted">
           <Link href="/codex" className="hover:text-accent-gold-text transition-colors">
             ← Back to your codex
           </Link>
@@ -60,12 +57,12 @@ export default async function CodexTransmissionsPage() {
               message="No transmissions saved yet"
               suggestion="Browse /episodes and tap the heart on any transmission you want to come back to."
             />
-            <div className="text-center">
+            <div>
               <Link
                 href="/episodes"
-                className="inline-flex items-center gap-2 rounded border border-accent-gold/40 bg-accent-gold/10 px-5 py-2 font-mono text-xs font-bold text-accent-gold-text transition-all hover:bg-accent-gold/20"
+                className="press-btn press-btn-sm bg-press-ink text-white hover:bg-press-blue gap-2"
               >
-                Browse episodes <span aria-hidden>→</span>
+                Browse episodes
               </Link>
             </div>
           </>
@@ -75,7 +72,7 @@ export default async function CodexTransmissionsPage() {
               <Link
                 key={fav.id}
                 href={`/episodes/${fav.episode.slug}`}
-                className="group rounded-lg border border-accent-gold/10 bg-surface p-4 transition-colors hover:border-accent-gold/40 hover:bg-accent-gold-dim"
+                className="rounded-[20px] bg-press-pale p-6 sm:p-8 group"
               >
                 {fav.episode.thumbnailUrl && (
                   <div className="relative mb-3 aspect-video w-full overflow-hidden rounded-md">
@@ -101,7 +98,7 @@ export default async function CodexTransmissionsPage() {
                     </span>
                   )}
                 </div>
-                <h2 className="font-sans text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors line-clamp-2">
+                <h2 className="font-sans text-sm font-medium transition-colors line-clamp-2 group-hover:text-evidence">
                   {fav.episode.title}
                 </h2>
                 {trustedSummary(fav.episode.summaryShort) && (

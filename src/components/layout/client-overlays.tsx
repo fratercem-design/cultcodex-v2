@@ -6,15 +6,6 @@
 
 import dynamic from "next/dynamic";
 
-const AmbientVisualSystem = dynamic(
-  () =>
-    import("@/components/ambient/AmbientVisualSystem").then(
-      (m) => m.AmbientVisualSystem
-    ),
-  { ssr: false }
-);
-
-
 const KonamiEasterEgg = dynamic(
   () => import("@/components/ui/konami-easter-egg").then((m) => m.KonamiEasterEgg),
   { ssr: false }
@@ -22,11 +13,6 @@ const KonamiEasterEgg = dynamic(
 
 const CommandPalette = dynamic(
   () => import("@/components/search/command-palette").then((m) => m.CommandPalette),
-  { ssr: false }
-);
-
-const AppearanceControls = dynamic(
-  () => import("@/components/layout/appearance-controls").then((m) => m.AppearanceControls),
   { ssr: false }
 );
 
@@ -43,10 +29,8 @@ const UnlockWatcher = dynamic(
 export function ClientOverlays() {
   return (
     <>
-      <AmbientVisualSystem />
       <KonamiEasterEgg />
       <CommandPalette />
-      <AppearanceControls />
       <UnlockWatcher />
       <EasterEggs />
     </>

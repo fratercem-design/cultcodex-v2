@@ -29,10 +29,8 @@ export async function QuoteCrossRef({ quoteText, excludeEpisodeId }: QuoteCrossR
 
   return (
     <section className="space-y-3">
-      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-        {"/// resonant_moments"}
-      </p>
-      <p className="font-mono text-[12px] text-text-muted">
+      <p className="text-xl font-bold text-ink">Resonant moments</p>
+          <p className="font-mono text-[12px] text-text-muted">
         Where this idea echoes elsewhere in the archive
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -40,10 +38,10 @@ export async function QuoteCrossRef({ quoteText, excludeEpisodeId }: QuoteCrossR
           <Link
             key={r.segmentId}
             href={`/episodes/${r.episodeSlug}?t=${r.startSeconds}`}
-            className="group rounded-lg border border-border bg-surface p-4 hover:border-accent-violet/30 hover:bg-accent-violet/5 transition-colors space-y-2"
+            className="border-t-2 border-ink pt-4 pb-5 group space-y-2"
           >
             <div className="flex items-baseline justify-between gap-2">
-              <span className="line-clamp-1 font-mono text-[12px] text-accent-violet-text/80 group-hover:text-accent-violet-text transition-colors">
+              <span className="line-clamp-1 font-mono text-[12px] text-accent-violet-text group-hover:text-accent-violet-text transition-colors">
                 {r.episodeNumber != null
                   ? `EP.${String(r.episodeNumber).padStart(3, "0")}`
                   : r.episodeTitle}
@@ -65,9 +63,9 @@ export async function QuoteCrossRef({ quoteText, excludeEpisodeId }: QuoteCrossR
       </div>
       <Link
         href={`/search/deep?concept=${encodeURIComponent(quoteText.slice(0, 100))}`}
-        className="font-mono text-[12px] text-accent-violet-text/70 hover:text-accent-violet-text transition-colors"
+        className="font-mono text-[12px] text-accent-violet-text hover:text-accent-violet-text transition-colors underline underline-offset-4"
       >
-        Search deeper in the archive →
+        Search deeper in the archive
       </Link>
     </section>
   );

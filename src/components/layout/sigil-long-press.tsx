@@ -2,7 +2,7 @@
 
 import { useCallback, useRef } from "react";
 import Link from "next/link";
-import { CodexSigil } from "@/components/graphics/codex-sigil";
+import { PsycheMark } from "@/components/graphics/psyche-mark";
 
 const LONG_PRESS_MS = 420;
 const MOVE_CANCEL_PX = 12;
@@ -58,21 +58,16 @@ export function SigilLongPress() {
   return (
     <Link
       href="/"
-      aria-label="CultCodex — Overview (long-press for quick navigation)"
-      className="font-mono text-[12px] font-semibold flex min-h-6 items-center gap-2"
-      style={{
-        color: "var(--neon)",
-        textShadow: "var(--glow-neon)",
-        letterSpacing: "0.12em",
-      }}
+      aria-label="Cult Codex, home (long-press for quick navigation)"
+      className="flex min-h-11 items-center gap-3 font-gothic text-[34px] font-bold leading-none"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={clear}
       onPointerCancel={clear}
       onClickCapture={onClickCapture}
     >
-      <CodexSigil size={18} glow title="CultCodex sigil" />
-      <span>CULTCODEX</span>
+      <PsycheMark />
+      <span>Cult Codex</span>
     </Link>
   );
 }

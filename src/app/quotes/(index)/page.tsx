@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 import { EntityGlanceBar } from "@/components/ui/entity-glance-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PaginationControls } from "@/components/ui/pagination-controls";
@@ -14,7 +13,6 @@ import { getQuoteReactionCountsBatch } from "@/lib/queries/quote-reactions";
 import { getCurrentUser } from "@/lib/auth";
 import { SaveQuoteButton } from "@/components/codex/save-quote-button";
 import { formatRelativeDate } from "@/lib/format/date";
-import { IconQuote } from "@/components/graphics/codex-icons";
 import {
   DEFAULT_PAGE_SIZE,
   parsePage,
@@ -81,9 +79,9 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
     : `${allQuoteCount.toLocaleString("en-US")} notable quotes from the archive`;
 
   const glanceItems = [
-    { icon: <IconQuote size={14} />, label: `${allQuoteCount.toLocaleString("en-US")} quotes` },
-    { icon: "\uD83C\uDFA4", label: `${topSpeakers.length} speakers` },
-    ...(lastUpdated ? [{ icon: "\uD83D\uDD04", label: `Updated ${formatRelativeDate(lastUpdated)}` }] : []),
+    { label: `${allQuoteCount.toLocaleString("en-US")} quotes` },
+    { label: `${topSpeakers.length} speakers` },
+    ...(lastUpdated ? [{ label: `Updated ${formatRelativeDate(lastUpdated)}` }] : []),
   ];
 
   // Build pagination basePath with filters preserved
@@ -96,15 +94,12 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
 
   return (
     <>
-      <PageHero
-        title="QUOTES"
+      <PageHero tone="archive"
+        title="Quotes"
         subtitle={subtitle}
-        backgroundImage={SECTION_HEADERS.codex}
-      
-      label="transmissions"
     />
       <EntityGlanceBar items={glanceItems} />
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-5 py-8">
         <div className="grid gap-6 lg:grid-cols-4">
           {/* Main content */}
           <div className="lg:col-span-3">
@@ -119,11 +114,11 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
                   name="q"
                   defaultValue={search}
                   placeholder="Search quotes by keyword or phrase..."
-                  className="flex-1 rounded-lg border border-border bg-background px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-crimson/50 focus:outline-none focus:ring-1 focus:ring-accent-crimson/30"
+                  className="press-input flex-1"
                 />
                 <button
                   type="submit"
-                  className="rounded-lg border border-accent-crimson/30 bg-accent-crimson/10 px-5 py-2.5 font-mono text-xs font-bold text-accent-crimson-text transition-colors hover:bg-accent-crimson/20"
+                  className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
                 >
                   Search
                 </button>
@@ -133,11 +128,11 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
             {/* Active filters */}
             {(search || speakerFilter) && (
               <div className="mb-4 flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[12px] text-text-muted uppercase tracking-wider">Filters:</span>
+                <span className="font-mono text-[12px] text-text-muted uppercase">Filters:</span>
                 {search && (
                   <Link
                     href={speakerFilter ? `/quotes?speaker=${speakerFilter}` : "/quotes"}
-                    className="inline-flex items-center gap-1 rounded-full border border-accent-crimson/30 bg-accent-crimson/10 px-2.5 py-0.5 font-mono text-[12px] text-accent-crimson-text hover:bg-accent-crimson/20"
+                    className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1"
                   >
                     &ldquo;{search}&rdquo; ✕
                   </Link>
@@ -145,14 +140,14 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
                 {activeSpeaker && (
                   <Link
                     href={search ? `/quotes?q=${encodeURIComponent(search)}` : "/quotes"}
-                    className="inline-flex items-center gap-1 rounded-full border border-accent-gold/30 bg-accent-gold/10 px-2.5 py-0.5 font-mono text-[12px] text-accent-gold-text hover:bg-accent-gold/20"
+                    className="press-btn press-btn-sm bg-press-ink text-white hover:bg-press-blue gap-1"
                   >
                     {activeSpeaker.displayName} ✕
                   </Link>
                 )}
                 <Link
                   href="/quotes"
-                  className="font-mono text-[12px] text-text-muted hover:text-accent-crimson-text"
+                  className="font-mono text-[12px] text-text-muted hover:text-accent-crimson-text underline underline-offset-4"
                 >
                   Clear all
                 </Link>
@@ -182,13 +177,12 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
                         isAuthenticated={Boolean(user)}
                       />
                       {/* Episode context link + save button */}
-                      <div className="mt-1 ml-4 flex items-center justify-between gap-2">
+                      <div className="mt-1 flex items-center justify-between gap-2">
                         {quote.episode ? (
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-mono text-[12px] text-text-muted">from</span>
-                            <Link
+                                                        <Link
                               href={`/episodes/${quote.episode.slug}`}
-                              className="font-mono text-[12px] text-accent-gold-text hover:underline line-clamp-1"
+                              className="line-clamp-1 text-[17px] text-ink-2 underline underline-offset-4"
                             >
                               {quote.episode.episodeNumber != null && `EP ${quote.episode.episodeNumber}: `}
                               {quote.episode.title}
@@ -214,61 +208,32 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
 
           {/* Sidebar — Top Speakers */}
           <div className="space-y-6">
-            <SectionCard title="Top Quoted">
+            <SectionCard title="Most quoted">
               <div className="space-y-1">
                 {topSpeakers.map((speaker) => (
                   <Link
                     key={speaker.slug}
                     href={search ? `/quotes?q=${encodeURIComponent(search)}&speaker=${speaker.slug}` : `/quotes?speaker=${speaker.slug}`}
-                    className={`group flex items-center justify-between rounded-md px-2.5 py-1.5 transition-colors ${
-                      speakerFilter === speaker.slug
-                        ? "border border-accent-gold/40 bg-accent-gold/10"
-                        : "hover:bg-elevated"
-                    }`}
+                    aria-current={speakerFilter === speaker.slug ? "true" : undefined}
+                    className="flex min-h-12 items-center justify-between gap-3 border-b border-line-strong text-lg font-semibold hover:text-evidence aria-[current]:text-evidence"
                   >
-                    <span className={`font-mono text-xs line-clamp-1 ${
-                      speakerFilter === speaker.slug
-                        ? "text-accent-gold-text font-bold"
-                        : "text-text-muted group-hover:text-accent-gold-text"
-                    }`}>
-                      {speaker.displayName}
-                    </span>
-                    <span className={`ml-2 font-mono text-[12px] ${
-                      speakerFilter === speaker.slug
-                        ? "text-accent-gold-text"
-                        : "text-text-muted"
-                    }`}>
-                      {speaker.quoteCount}
-                    </span>
+                    {speaker.displayName}
+                    <span className="tabular-nums">{speaker.quoteCount}</span>
                   </Link>
                 ))}
               </div>
             </SectionCard>
 
-            <SectionCard title="Browse By">
-              <div className="space-y-2">
-                <Link
-                  href="/people"
-                  className="group flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 transition-colors hover:border-accent-gold/40 hover:bg-elevated"
-                >
-                  <span className="text-sm">👤</span>
-                  <span className="font-mono text-xs text-text-muted group-hover:text-accent-gold-text">People</span>
+            <SectionCard title="Browse by">
+              {[
+                ["/people", "People"],
+                ["/episodes", "Episodes"],
+                ["/transcripts", "Transcripts"],
+              ].map(([href, label]) => (
+                <Link key={href} href={href} className="flex min-h-12 items-center border-b border-line-strong text-lg font-semibold hover:text-evidence">
+                  {label}
                 </Link>
-                <Link
-                  href="/episodes"
-                  className="group flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 transition-colors hover:border-accent-gold/40 hover:bg-elevated"
-                >
-                  <span className="text-sm">🎬</span>
-                  <span className="font-mono text-xs text-text-muted group-hover:text-accent-gold-text">Episodes</span>
-                </Link>
-                <Link
-                  href="/transcripts"
-                  className="group flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 transition-colors hover:border-accent-cyan/40 hover:bg-elevated"
-                >
-                  <span className="text-sm">📄</span>
-                  <span className="font-mono text-xs text-text-muted group-hover:text-accent-cyan">Transcripts</span>
-                </Link>
-              </div>
+              ))}
             </SectionCard>
           </div>
         </div>

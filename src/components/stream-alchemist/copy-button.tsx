@@ -20,7 +20,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
     <button
       type="button"
       onClick={copy}
-      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-line px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
+      className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase hover:bg-press-pale inline-flex shrink-0 items-center gap-1"
       aria-label={copied ? "Copied" : `${label} to clipboard`}
     >
       {copied ? <Check className="size-3 text-evidence" aria-hidden /> : <Copy className="size-3" aria-hidden />}

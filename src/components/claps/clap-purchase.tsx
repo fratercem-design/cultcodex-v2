@@ -41,12 +41,10 @@ export function ClapPurchase({ cashtag }: { cashtag: string }) {
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-accent-gold/30 bg-surface/60 p-5">
+    <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-4">
       <div className="space-y-1">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-          {"/// buy_a_clap"}
-        </p>
-        <p className="text-sm text-text-muted leading-relaxed">
+        <p className="text-xl font-bold text-ink">Buy a clap</p>
+          <p className="text-sm text-text-muted leading-relaxed">
           <span className="text-accent-gold-text font-bold">$20</span> buys a{" "}
           <span className="text-text-primary">24-hour clap spotlight</span> and a token{" "}
           <span className="text-text-primary">vested forever</span> to your nickname on the board.
@@ -55,30 +53,30 @@ export function ClapPurchase({ cashtag }: { cashtag: string }) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1">
-          <span className="font-mono text-[12px] uppercase tracking-wider text-text-muted">Nickname</span>
+          <span className="font-mono text-[12px] uppercase text-text-muted">Nickname</span>
           <input
             type="text"
             value={nickname}
             maxLength={32}
             onChange={(e) => setNickname(e.target.value)}
             placeholder="How the board remembers you"
-            className="w-full rounded border border-border bg-elevated px-3 py-2 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-gold focus:outline-none"
+            className="press-input w-full"
           />
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="space-y-1">
-            <span className="font-mono text-[12px] uppercase tracking-wider text-text-muted">Tokens</span>
+            <span className="font-mono text-[12px] uppercase text-text-muted">Tokens</span>
             <input
               type="number"
               min={1}
               max={20}
               value={quantity}
               onChange={(e) => setQuantity(Math.min(Math.max(parseInt(e.target.value, 10) || 1, 1), 20))}
-              className="w-full rounded border border-border bg-elevated px-3 py-2 font-mono text-sm text-text-primary focus:border-accent-gold focus:outline-none"
+              className="press-input w-full"
             />
           </label>
           <label className="space-y-1">
-            <span className="font-mono text-[12px] uppercase tracking-wider text-text-muted">Coupon</span>
+            <span className="font-mono text-[12px] uppercase text-text-muted">Coupon</span>
             <input
               type="text"
               value={coupon}
@@ -105,7 +103,7 @@ export function ClapPurchase({ cashtag }: { cashtag: string }) {
         <button
           onClick={buyWithStripe}
           disabled={busy}
-          className="rounded-lg border border-accent-gold/60 bg-accent-gold/15 px-6 py-2.5 font-display text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+          className="press-btn bg-press-ink text-white hover:bg-press-blue disabled:opacity-50"
         >
           {busy ? "Opening checkout…" : hasCoupon ? "👏 Clap with card" : `👏 Clap with card — $${total}`}
         </button>
@@ -114,7 +112,7 @@ export function ClapPurchase({ cashtag }: { cashtag: string }) {
             href={`https://cash.app/${encodeURIComponent(cashtag)}/${total}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-lg border border-accent-cyan/50 bg-accent-cyan/10 px-6 py-2.5 font-display text-sm font-bold text-accent-cyan transition-all hover:bg-accent-cyan/20 hover:scale-[1.02] active:scale-[0.98]"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale"
           >
             💵 CashApp {cashtag} — ${total}
           </a>

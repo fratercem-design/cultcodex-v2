@@ -4,17 +4,14 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { globalSearch } from "@/lib/queries/search";
 import type { SearchFilters } from "@/lib/queries/search";
-import { PageHero } from "@/components/ui/page-hero";
-import { EmptyState } from "@/components/ui/empty-state";
-import { SectionCard } from "@/components/ui/section-card";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { formatDate } from "@/lib/format/date";
+import { EpisodeRow } from "@/components/archive/episode-row";
+import { PERSON_TYPE_LABEL } from "@/lib/people/person-type";
+import type { PersonType } from "@/generated/prisma/client";
 import { formatSeconds } from "@/lib/format/duration";
 import { SearchInput } from "@/components/search/search-input";
 import { QuoteShareButton } from "@/components/quotes/share-button";
 import { PaginationControls } from "@/components/ui/pagination-controls";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   title: "Search — CultCodex",
@@ -68,243 +65,92 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   return (
     <>
-    <PageHero
-      title="SEARCH"
-      subtitle="Query the archive"
-      backgroundImage={SECTION_HEADERS.search}
-    
-      label="search"
-    />
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      {/* Search input */}
-      <div className="mb-6">
-        <SearchInput defaultValue={query} />
-      </div>
-
-      {/* Oracle crosslink */}
-      <div className="mb-8 flex items-center justify-between gap-4 rounded-lg border border-accent-violet/20 bg-accent-violet/5 px-4 py-3">
-        <p className="font-mono text-[12px] text-text-muted leading-snug">
-          <span className="text-accent-violet-text font-bold">Want a synthesized answer?</span>{" "}
-          The Oracle is AI trained on the full archive — ask a question, get an answer with citations.
-        </p>
-        <Link
-          href="/oracle"
-          className="shrink-0 inline-flex items-center gap-1 rounded border border-accent-violet/40 bg-surface px-3 py-1.5 font-mono text-[12px] font-bold text-accent-violet-text transition-colors hover:bg-accent-violet/10 whitespace-nowrap"
-        >
-          Ask Oracle →
-        </Link>
-      </div>
-
-      {/* Filter bar */}
-      {query && (
-        <div className="mb-6 space-y-3">
-          {/* Entity type filters. "All" is an explicit chip, and a chip is
-              selected only when it is actually in the filter — before, every
-              chip rendered "active" whenever nothing was selected, so the
-              bar never showed what was filtering (2026-09 audit, SE-02). */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Result types">
-            {(() => {
-              const allTypes = ["episodes", "people", "lore", "topics", "quotes", "transcripts"];
-              const currentTypes = params.type?.split(",").filter(Boolean) ?? [];
-              const chipClass = (on: boolean) =>
-                `inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-[13px] transition-colors ${
-                  on
-                    ? "border-ink bg-ink text-void font-semibold"
-                    : "border-line-strong text-ink-2 hover:border-ink hover:text-ink"
-                }`;
-              return [
-                <Link
-                  key="all"
-                  href={buildSearchUrl(query, { ...params, type: undefined })}
-                  aria-current={currentTypes.length === 0 ? "true" : undefined}
-                  className={chipClass(currentTypes.length === 0)}
-                >
-                  {currentTypes.length === 0 && <span aria-hidden="true">✓</span>}
-                  All
-                </Link>,
-                ...allTypes.map((t) => {
-                  const isActive = currentTypes.includes(t);
-                  const newTypes = isActive
-                    ? currentTypes.filter((ct) => ct !== t)
-                    : [...currentTypes, t];
-                  const href = buildSearchUrl(query, {
-                    ...params,
-                    type: newTypes.length > 0 && newTypes.length < allTypes.length ? newTypes.join(",") : undefined,
-                  });
-                  return (
-                    <Link
-                      key={t}
-                      href={href}
-                      aria-current={isActive ? "true" : undefined}
-                      className={chipClass(isActive)}
-                    >
-                      {isActive && <span aria-hidden="true">✓</span>}
-                      {t.charAt(0).toUpperCase() + t.slice(1)}
-                    </Link>
-                  );
-                }),
-              ];
-            })()}
-          </div>
-
-          {/* Advanced filters */}
-          <div className="flex flex-wrap gap-2">
-            {/* Content type */}
-            {(["livestream", "original", "short", "clip"] as const).map((ct) => {
-              const isActive = params.contentType === ct;
-              const href = buildSearchUrl(query, { ...params, contentType: isActive ? undefined : ct });
-              return (
-                <Link
-                  key={ct}
-                  href={href}
-                  aria-current={isActive ? "true" : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-full border px-3 font-mono text-[12px] transition-colors ${
-                    isActive
-                      ? "border-ink bg-ink text-void font-semibold"
-                      : "border-line-strong text-ink-2 hover:border-ink"
-                  }`}
-                >
-                  {ct}
-                </Link>
-              );
-            })}
-
-            {/* Transcript filter */}
-            {(["yes", "no"] as const).map((val) => {
-              const isActive = params.transcript === val;
-              const href = buildSearchUrl(query, { ...params, transcript: isActive ? undefined : val });
-              return (
-                <Link
-                  key={`transcript-${val}`}
-                  href={href}
-                  aria-current={isActive ? "true" : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-full border px-3 font-mono text-[12px] transition-colors ${
-                    isActive
-                      ? "border-ink bg-ink text-void font-semibold"
-                      : "border-line-strong text-ink-2 hover:border-ink"
-                  }`}
-                >
-                  {val === "yes" ? "has transcript" : "no transcript"}
-                </Link>
-              );
-            })}
-          </div>
+      <section className="bg-press-yellow text-press-ink">
+        <div className="mx-auto max-w-7xl px-5 pb-10 pt-11">
+          <h1 className="mb-6 break-words text-[clamp(48px,6.4vw,88px)]">
+            {results
+              ? `${results.totalCount.toLocaleString("en-US")} ${results.totalCount === 1 ? "result" : "results"} for ${query}`
+              : "Search the archive"}
+          </h1>
+          <SearchInput key={query} defaultValue={query} />
         </div>
-      )}
+      </section>
 
-      {/* No query yet — explore the archive */}
-      {!results && (
-        <div className="space-y-6">
-          <div>
-            <h2 className="font-mono text-sm font-bold text-text-primary tracking-wider uppercase mb-1">
-              Explore the Archive
-            </h2>
-            <p className="font-mono text-xs text-text-muted">
-              Search for episodes, people, lore, topics, or quotes
-            </p>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: "Browse Episodes", href: "/episodes" },
-              { label: "Browse People", href: "/people" },
-              { label: "Browse Lore", href: "/lore" },
-              { label: "Browse Topics", href: "/topics" },
-            ].map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="group flex items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 font-mono text-sm text-text-primary transition-all hover:border-accent-gold hover:text-accent-gold-text hover:bg-accent-gold/5"
-              >
-                {link.label}
-                <span className="text-text-muted group-hover:text-accent-gold-text transition-colors">&rarr;</span>
-              </Link>
-            ))}
-          </div>
-
-          <div>
-            <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest mb-3">Try searching for:</p>
-            <div className="flex flex-wrap gap-2">
-              {["tarot", "mythology", "quantum", "panel discussion", "astrology", "Lilith", "Cupid and Psyche", "scary tales"].map((q) => (
-                <Link
-                  key={q}
-                  href={`/search?q=${encodeURIComponent(q)}`}
-                  className="rounded-full border border-border bg-surface px-4 py-2 font-mono text-xs text-text-primary transition-all hover:border-accent-gold hover:text-accent-gold-text hover:bg-accent-gold/5 hover:shadow-sm"
-                >
-                  {q}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Query submitted but zero results */}
-      {results && results.totalCount === 0 && (
-        <EmptyState
-          message={`No results found for "${query}".`}
-          suggestion="Try different keywords or check your spelling."
-        />
-      )}
-
-      {/* Results */}
-      {results && results.totalCount > 0 && (
-        <div className="space-y-6">
-          <p className="font-mono text-xs text-text-muted">
-            {results.totalCount} result{results.totalCount !== 1 ? "s" : ""}{" "}
-            for &ldquo;{query}&rdquo;
-          </p>
-
-          {/* ── Episodes ────────────────────────── */}
-          {results.episodes.length > 0 && (
-            <SectionCard title={`Episodes (${results.episodeTotalCount > results.episodes.length ? `${results.episodes.length} of ${results.episodeTotalCount}` : results.episodes.length})`}>
-              <ul className="divide-y divide-border">
-                {results.episodes.map((ep) => (
-                  <li key={ep.id}>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-start gap-x-16 gap-y-10 px-5 pb-24 pt-10">
+        <div className="min-w-0 flex-[999] basis-[560px] space-y-14 max-sm:basis-full">
+          {/* No query yet — somewhere to start */}
+          {!results && (
+            <section aria-labelledby="try-heading">
+              <h2 id="try-heading" className="text-[44px] leading-none">
+                Try one of these
+              </h2>
+              <ul className="mt-5 grid gap-x-10 border-t-3 border-ink sm:grid-cols-2">
+                {SUGGESTED.map((q) => (
+                  <li key={q} className="border-b border-line-strong">
                     <Link
-                      href={`/episodes/${ep.slug}`}
-                      className="group flex items-start gap-3 py-3 px-1 transition-colors hover:bg-elevated rounded"
+                      href={`/search?q=${encodeURIComponent(q)}`}
+                      className="flex min-h-14 items-center text-xl font-semibold hover:text-evidence"
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          {ep.episodeNumber != null && (
-                            <span className="font-mono text-[12px] text-accent-gold-text font-bold">
-                              EP.{String(ep.episodeNumber).padStart(3, "0")}
-                            </span>
-                          )}
-                          {ep.airDate && (
-                            <span className="font-mono text-[12px] text-text-muted">
-                              {formatDate(ep.airDate)}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors">
-                          <HighlightMatch text={ep.title} query={query} />
-                        </p>
-                        {trustedSummary(ep.summaryShort) && (
-                          <p className="mt-0.5 text-xs text-text-muted line-clamp-2">
-                            <HighlightMatch
-                              text={trustedSummary(ep.summaryShort) ?? ""}
-                              query={query}
-                            />
-                          </p>
-                        )}
-                      </div>
+                      {q}
                     </Link>
                   </li>
                 ))}
               </ul>
-              {selectedTypes.length !== 1 && results.episodeTotalCount > results.episodes.length && (
-                <Link
-                  href={buildSearchUrl(query, { ...params, type: "episodes" })}
-                  className="mt-3 inline-flex font-mono text-xs text-accent-gold-text hover:underline"
-                >
-                  View all {results.episodeTotalCount} matching episodes →
-                </Link>
-              )}
-            </SectionCard>
+              <p className="mt-6 text-lg">
+                Or browse{" "}
+                {BROWSE.map((link, i) => (
+                  <span key={link.href}>
+                    {i > 0 && (i === BROWSE.length - 1 ? " and " : ", ")}
+                    <Link href={link.href} className="press-link font-semibold">
+                      {link.label}
+                    </Link>
+                  </span>
+                ))}
+                .
+              </p>
+            </section>
           )}
-          {selectedTypes.length === 1 && selectedTypes[0] === "episodes" && (
+
+          {results && results.totalCount === 0 && (
+            <section>
+              <h2 className="text-[44px] leading-none">Nobody said that, as far as we can find</h2>
+              <p className="mt-4 text-lg leading-normal">
+                Try fewer words or another spelling.
+                {(selectedTypes.length > 0 || params.contentType || params.transcript) && (
+                  <>
+                    {" "}
+                    You can also{" "}
+                    <Link href={`/search?q=${encodeURIComponent(query)}`} className="press-link font-semibold">
+                      search without filters
+                    </Link>
+                    .
+                  </>
+                )}
+              </p>
+            </section>
+          )}
+
+          {results && results.episodes.length > 0 && (
+            <ResultSection
+              id="episodes"
+              title="episodes"
+              singular="episode"
+              total={results.episodeTotalCount}
+              shown={results.episodes.length}
+              allHref={selectedTypes.length !== 1 ? buildSearchUrl(query, { ...params, type: "episodes" }) : undefined}
+            >
+              {results.episodes.map((ep) => (
+                <li key={ep.id}>
+                  <EpisodeRow episode={ep} title={<HighlightMatch text={ep.title} query={query} />}>
+                    {trustedSummary(ep.summaryShort) && (
+                      <HighlightMatch text={trustedSummary(ep.summaryShort) ?? ""} query={query} />
+                    )}
+                  </EpisodeRow>
+                </li>
+              ))}
+            </ResultSection>
+          )}
+          {results && selectedTypes.length === 1 && selectedTypes[0] === "episodes" && (
             <PaginationControls
               basePath="/search"
               meta={{
@@ -316,197 +162,289 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             />
           )}
 
-          {/* ── People ──────────────────────────── */}
-          {results.people.length > 0 && (
-            <SectionCard title={`People (${results.peopleTotalCount > results.people.length ? `${results.people.length} of ${results.peopleTotalCount}` : results.people.length})`}>
-              <ul className="divide-y divide-border">
-                {results.people.map((person) => (
-                  <li key={person.id}>
-                    <Link
-                      href={`/people/${person.slug}`}
-                      className="group flex items-start gap-3 py-3 px-1 transition-colors hover:bg-elevated rounded"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <p className="text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors">
-                            <HighlightMatch
-                              text={person.displayName}
-                              query={query}
-                            />
-                          </p>
-                          <StatusBadge
-                            label={person.personType.replace("_", " ")}
-                            variant={
-                              person.personType === "host"
-                                ? "green"
-                                : person.personType === "recurring"
-                                  ? "purple"
-                                  : "muted"
-                            }
-                          />
-                        </div>
-                        {person.shortBio && (
-                          <p className="text-xs text-text-muted line-clamp-2">
-                            <HighlightMatch
-                              text={person.shortBio}
-                              query={query}
-                            />
-                          </p>
-                        )}
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </SectionCard>
-          )}
-
-          {/* ── Lore ────────────────────────────── */}
-          {results.lore.length > 0 && (
-            <SectionCard title={`Lore (${results.loreTotalCount > results.lore.length ? `${results.lore.length} of ${results.loreTotalCount}` : results.lore.length})`}>
-              <ul className="divide-y divide-border">
-                {results.lore.map((entry) => (
-                  <li key={entry.id}>
-                    <Link
-                      href={`/lore/${entry.slug}`}
-                      className="group flex items-start gap-3 py-3 px-1 transition-colors hover:bg-elevated rounded"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <p className="text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors">
-                            <HighlightMatch
-                              text={entry.title}
-                              query={query}
-                            />
-                          </p>
-                          <StatusBadge
-                            label={entry.canonStatus.replace("_", " ")}
-                            variant={
-                              entry.canonStatus === "canonical"
-                                ? "gold"
-                                : entry.canonStatus === "speculative"
-                                  ? "purple"
-                                  : "green"
-                            }
-                          />
-                        </div>
-                        {entry.summary && (
-                          <p className="text-xs text-text-muted line-clamp-2">
-                            <HighlightMatch
-                              text={entry.summary}
-                              query={query}
-                            />
-                          </p>
-                        )}
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </SectionCard>
-          )}
-
-          {/* ── Topics ───────────────────────────── */}
-          {results.topics.length > 0 && (
-            <SectionCard title={`Topics (${results.topicsTotalCount > results.topics.length ? `${results.topics.length} of ${results.topicsTotalCount}` : results.topics.length})`}>
-              <ul className="divide-y divide-border">
-                {results.topics.map((topic) => (
-                  <li key={topic.id}>
-                    <Link
-                      href={`/topics/${topic.slug}`}
-                      className="group flex items-start gap-3 py-3 px-1 transition-colors hover:bg-elevated rounded"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors">
-                          <HighlightMatch text={topic.title} query={query} />
-                        </p>
-                        {topic.description && (
-                          <p className="mt-0.5 text-xs text-text-muted line-clamp-2">
-                            <HighlightMatch text={topic.description} query={query} />
-                          </p>
-                        )}
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </SectionCard>
-          )}
-
-          {/* ── Quotes ───────────────────────────── */}
-          {results.quotes.length > 0 && (
-            <SectionCard title={`Quotes (${results.quotesTotalCount > results.quotes.length ? `${results.quotes.length} of ${results.quotesTotalCount}` : results.quotes.length})`}>
-              <ul className="divide-y divide-border">
-                {results.quotes.map((quote) => (
-                  <li key={quote.id} className="py-3 px-1">
-                    <blockquote className="border-l-2 border-accent-gold/50 pl-4">
-                      <p className="text-sm text-text-primary italic">
-                        &ldquo;<HighlightMatch text={quote.text} query={query} />&rdquo;
-                      </p>
-                      <div className="mt-1 flex items-center gap-2 font-mono text-xs text-text-muted">
-                        {quote.speakerName && (
-                          <span className="text-accent-gold-text">— {quote.speakerName}</span>
-                        )}
-                        {quote.episodeSlug && quote.episodeTitle && (
-                          <Link
-                            href={`/episodes/${quote.episodeSlug}`}
-                            className="hover:text-accent-gold-text transition-colors"
-                          >
-                            in {quote.episodeTitle}
-                          </Link>
-                        )}
-                      </div>
-                      <QuoteShareButton quoteId={quote.id} quoteText={quote.text} />
-                    </blockquote>
-                  </li>
-                ))}
-              </ul>
-            </SectionCard>
-          )}
-
-          {/* ── Transcripts ──────────────────────── */}
-          {results.transcripts.length > 0 && (
-            <SectionCard title={`Transcripts (${results.transcriptsTotalCount > results.transcripts.length ? `${results.transcripts.length} of ${results.transcriptsTotalCount}` : results.transcripts.length})`}>
-              <ul className="divide-y divide-border">
-                {results.transcripts.map((seg) => (
-                  <li key={seg.id} className="py-3 px-1">
-                    <Link
-                      href={`/episodes/${seg.episodeSlug}?tab=transcript&t=${seg.startSeconds}`}
-                      className="group block transition-colors hover:bg-elevated rounded p-1"
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-mono text-[12px] text-accent-gold-text">
-                          {formatSeconds(seg.startSeconds)}
-                        </span>
-                        {seg.speakerLabel && (
-                          <span className="font-mono text-[12px] text-accent-violet-text font-bold uppercase">
-                            {seg.speakerLabel}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-text-primary line-clamp-2">
+          {results && results.transcripts.length > 0 && (
+            <ResultSection
+              id="transcripts"
+              title="transcript moments"
+              singular="transcript moment"
+              total={results.transcriptsTotalCount}
+              shown={results.transcripts.length}
+            >
+              {results.transcripts.map((seg) => (
+                <li key={seg.id}>
+                  <Link
+                    href={`/episodes/${seg.episodeSlug}?tab=transcript&t=${seg.startSeconds}`}
+                    className="group flex flex-wrap items-baseline gap-x-7 gap-y-1 border-b border-line-strong py-4"
+                  >
+                    <span className="w-24 text-lg font-bold underline underline-offset-4">
+                      {formatSeconds(seg.startSeconds)}
+                    </span>
+                    <span className="min-w-0 flex-1 basis-60">
+                      <span className="line-clamp-3 text-lg leading-normal">
+                        {seg.speakerLabel && <strong>{seg.speakerLabel}: </strong>}
                         <HighlightMatch text={seg.text} query={query} />
-                      </p>
-                      <div className="mt-1 font-mono text-[12px] text-text-muted">
-                        {seg.episodeNumber != null && (
-                          <span className="text-accent-gold-text font-bold mr-1">
-                            EP.{String(seg.episodeNumber).padStart(3, "0")}
-                          </span>
-                        )}
-                        <span className="group-hover:text-accent-gold-text transition-colors">
-                          {seg.episodeTitle}
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </SectionCard>
+                      </span>
+                      <span className="mt-1 block text-[17px] text-ink-2 group-hover:text-evidence">{seg.episodeTitle}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ResultSection>
+          )}
+
+          {results && results.quotes.length > 0 && (
+            <ResultSection
+              id="quotes"
+              title="quotes"
+              singular="quote"
+              total={results.quotesTotalCount}
+              shown={results.quotes.length}
+            >
+              {results.quotes.map((quote) => (
+                <li key={quote.id} className="border-b border-line-strong py-5">
+                  <blockquote className="font-gothic text-[30px] font-medium leading-[1.12]">
+                    &ldquo;
+                    <HighlightMatch text={quote.text} query={query} />
+                    &rdquo;
+                  </blockquote>
+                  <p className="mt-2 text-[17px]">
+                    {quote.speakerName ?? "Unknown speaker"}
+                    {quote.episodeSlug && quote.episodeTitle && (
+                      <>
+                        , in{" "}
+                        <Link href={`/episodes/${quote.episodeSlug}`} className="press-link font-semibold">
+                          {quote.episodeTitle}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                  <QuoteShareButton quoteId={quote.id} quoteText={quote.text} />
+                </li>
+              ))}
+            </ResultSection>
+          )}
+
+          {results && results.people.length > 0 && (
+            <ResultSection
+              id="people"
+              title="people"
+              singular="person"
+              total={results.peopleTotalCount}
+              shown={results.people.length}
+            >
+              {results.people.map((person) => (
+                <EntityResult
+                  key={person.id}
+                  href={`/people/${person.slug}`}
+                  title={person.displayName}
+                  kind={PERSON_TYPE_LABEL[person.personType as PersonType]}
+                  summary={person.shortBio}
+                  query={query}
+                />
+              ))}
+            </ResultSection>
+          )}
+
+          {results && results.lore.length > 0 && (
+            <ResultSection
+              id="lore"
+              title="lore entries"
+              singular="lore entry"
+              total={results.loreTotalCount}
+              shown={results.lore.length}
+            >
+              {results.lore.map((entry) => (
+                <EntityResult
+                  key={entry.id}
+                  href={`/lore/${entry.slug}`}
+                  title={entry.title}
+                  kind={entry.canonStatus.replace("_", " ")}
+                  summary={entry.summary}
+                  query={query}
+                />
+              ))}
+            </ResultSection>
+          )}
+
+          {results && results.topics.length > 0 && (
+            <ResultSection
+              id="topics"
+              title="topics"
+              singular="topic"
+              total={results.topicsTotalCount}
+              shown={results.topics.length}
+            >
+              {results.topics.map((topic) => (
+                <EntityResult
+                  key={topic.id}
+                  href={`/topics/${topic.slug}`}
+                  title={topic.title}
+                  summary={topic.description}
+                  query={query}
+                />
+              ))}
+            </ResultSection>
           )}
         </div>
-      )}
-    </div>
+
+        <aside className="flex-1 basis-72 space-y-8">
+          {query && (
+            <>
+              <FilterList
+                label="Look in"
+                options={[
+                  { label: "Everything", href: buildSearchUrl(query, { ...params, type: undefined }), on: selectedTypes.length === 0 },
+                  ...TYPES.map((t) => ({
+                    label: t.charAt(0).toUpperCase() + t.slice(1),
+                    href: buildSearchUrl(query, { ...params, type: t }),
+                    on: selectedTypes.includes(t),
+                  })),
+                ]}
+              />
+              <FilterList
+                label="Kind of episode"
+                options={["livestream", "original", "short", "clip"].map((ct) => {
+                  const on = params.contentType === ct;
+                  return {
+                    label: ct.charAt(0).toUpperCase() + ct.slice(1),
+                    href: buildSearchUrl(query, { ...params, contentType: on ? undefined : ct }),
+                    on,
+                  };
+                })}
+              />
+              <FilterList
+                label="Transcript"
+                options={(["yes", "no"] as const).map((val) => {
+                  const on = params.transcript === val;
+                  return {
+                    label: val === "yes" ? "Has a transcript" : "No transcript yet",
+                    href: buildSearchUrl(query, { ...params, transcript: on ? undefined : val }),
+                    on,
+                  };
+                })}
+              />
+            </>
+          )}
+          <div className="on-dark rounded-[20px] bg-press-ink px-7 py-7 text-white">
+            <h2 className="text-[34px] leading-none">Want one answer instead?</h2>
+            <p className="mt-3 text-[17px] leading-normal">
+              The Oracle reads the archive and replies with cited timestamps.
+            </p>
+            <Link href="/oracle" className="press-btn mt-5 bg-press-yellow text-press-ink hover:bg-white">
+              Ask the Oracle
+            </Link>
+          </div>
+        </aside>
+      </div>
     </>
+  );
+}
+
+const TYPES = ["episodes", "transcripts", "people", "quotes", "lore", "topics"];
+
+const SUGGESTED = ["tarot", "mythology", "quantum", "panel discussion", "astrology", "Lilith", "Cupid and Psyche", "scary tales"];
+
+const BROWSE = [
+  { label: "episodes", href: "/episodes" },
+  { label: "people", href: "/people" },
+  { label: "lore", href: "/lore" },
+  { label: "topics", href: "/topics" },
+];
+
+function ResultSection({
+  id,
+  title,
+  singular,
+  total,
+  shown,
+  allHref,
+  children,
+}: {
+  id: string;
+  title: string;
+  singular: string;
+  total: number;
+  shown: number;
+  /** Link to every match, shown when this is only the first few. */
+  allHref?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={`${id}-results`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 id={`${id}-results`} className="text-[44px] leading-none">
+          {total.toLocaleString("en-US")} {total === 1 ? singular : title}
+        </h2>
+        {total > shown &&
+          (allHref ? (
+            <Link href={allHref} className="press-link text-lg font-bold">
+              See all
+            </Link>
+          ) : (
+            <p className="text-[17px] text-ink-2">Showing {shown.toLocaleString("en-US")}</p>
+          ))}
+      </div>
+      <ul className="mt-4 border-t-3 border-ink">{children}</ul>
+    </section>
+  );
+}
+
+function EntityResult({
+  href,
+  title,
+  kind,
+  summary,
+  query,
+}: {
+  href: string;
+  title: string;
+  kind?: string;
+  summary?: string | null;
+  query: string;
+}) {
+  return (
+    <li>
+      <Link href={href} className="group block border-b border-line-strong py-4">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-6">
+          <span className="text-xl font-semibold group-hover:text-evidence">
+            <HighlightMatch text={title} query={query} />
+          </span>
+          {kind && <span className="text-[17px] text-ink-2 first-letter:uppercase">{kind}</span>}
+        </span>
+        {summary && (
+          <span className="mt-1 line-clamp-2 text-[17px] leading-normal text-ink-2">
+            <HighlightMatch text={summary} query={query} />
+          </span>
+        )}
+      </Link>
+    </li>
+  );
+}
+
+function FilterList({ label, options }: { label: string; options: { label: string; href: string; on: boolean }[] }) {
+  return (
+    <nav aria-label={label}>
+      <h2 className="font-sans text-lg font-bold">{label}</h2>
+      <ul className="mt-1">
+        {options.map((o) => (
+          <li key={o.label}>
+            <Link
+              href={o.href}
+              aria-current={o.on ? "true" : undefined}
+              className="group flex min-h-11 items-center gap-3 text-lg hover:text-evidence aria-[current=true]:font-bold"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full border-2 border-ink group-aria-[current=true]:border-evidence"
+              >
+                <span className="h-3 w-3 rounded-full group-aria-[current=true]:bg-evidence" />
+              </span>
+              {o.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -528,7 +466,7 @@ function buildSearchUrl(
 }
 
 // ── Highlight component ─────────────────────────────────────────────
-// Wraps matched substrings in a <mark> with accent styling
+// Wraps matched substrings in a <mark>
 
 function HighlightMatch({
   text,
@@ -550,7 +488,7 @@ function HighlightMatch({
         i % 2 === 1 ? (
           <mark
             key={i}
-            className="bg-accent-gold/20 text-accent-gold-text rounded-sm px-0.5"
+            className="bg-press-yellow px-0.5 text-press-ink"
           >
             {part}
           </mark>

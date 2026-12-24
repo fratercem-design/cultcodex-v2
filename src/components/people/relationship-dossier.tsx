@@ -30,9 +30,8 @@ const CONFIDENCE_LABEL: Record<ConfidenceLevel, string> = {
 };
 
 function StateBadge({ state }: { state: RelationType }) {
-  const cls = STATE_CLS[state] ?? "border-border text-text-muted bg-elevated";
   return (
-    <span className={`rounded border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-widest ${cls}`}>
+    <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase">
       {RELATION_LABELS[state]}
     </span>
   );
@@ -70,14 +69,14 @@ function BeatItem({ beat }: { beat: Beat }) {
         {beat.episode && (
           <Link
             href={`/episodes/${beat.episode.slug}`}
-            className="text-accent-gold-text/80 hover:text-accent-gold-text transition-colors"
+            className="text-accent-gold-text hover:text-accent-gold-text transition-colors underline underline-offset-4"
           >
             {beat.episode.episodeNumber != null ? `EP ${beat.episode.episodeNumber} · ` : ""}
             {beat.episode.title}
           </Link>
         )}
         {beat.confidence && (
-          <span className="rounded border border-border px-1 py-px tracking-widest text-text-muted/80">
+          <span className="rounded border border-border px-1 py-px text-text-muted">
             {CONFIDENCE_LABEL[beat.confidence]}
           </span>
         )}
@@ -97,7 +96,7 @@ function EntryCard({ entry, personSlug }: { entry: DossierEntry; personSlug: str
   const recent = earlier.length > 0 ? beats.slice(-RECENT_BEATS) : beats;
 
   return (
-    <div className="rounded border border-border/60 bg-elevated/40 p-3">
+    <div className="border-t-2 border-ink pt-4 pb-5">
       <div className="flex items-center gap-2.5">
         {counterpart.avatarUrl ? (
           <Image
@@ -114,7 +113,7 @@ function EntryCard({ entry, personSlug }: { entry: DossierEntry; personSlug: str
         )}
         <Link
           href={`/people/${counterpart.slug}`}
-          className="font-mono text-xs text-text-primary hover:text-accent-violet-text transition-colors"
+          className="font-mono text-xs text-text-primary hover:text-accent-violet-text transition-colors underline underline-offset-4"
         >
           {counterpart.displayName}
         </Link>
@@ -148,9 +147,9 @@ function EntryCard({ entry, personSlug }: { entry: DossierEntry; personSlug: str
       {beats.some((beat) => HOSTILE.includes(beat.relationType)) && (
         <Link
           href={`/drama/feuds/${feudSlug(personSlug, counterpart.slug)}`}
-          className="mt-3 inline-block font-mono text-[12px] text-red-400/80 hover:text-red-300 transition-colors"
+          className="mt-3 inline-block font-mono text-[12px] text-red-400 hover:text-red-300 transition-colors"
         >
-          Full feud timeline, with the quotes →
+          Full feud timeline, with the quotes
         </Link>
       )}
     </div>
@@ -169,11 +168,9 @@ export function RelationshipDossier({ entries, personName, personSlug }: { entri
   const folded = open.length < entries.length ? entries.slice(OPEN_ENTRIES) : [];
 
   return (
-    <SectionCard title="Relationship Dossier" accent="violet">
-      <p className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-        {"/// evolving_states · cited_to_episodes"}
-      </p>
-      <div className="space-y-5">
+    <SectionCard title="Relationship Dossier">
+      <p className="text-xl font-bold text-ink">Evolving states</p>
+          <div className="space-y-5">
         {open.map((entry) => (
           <EntryCard key={entry.counterpart.id} entry={entry} personSlug={personSlug} />
         ))}

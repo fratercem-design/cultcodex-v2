@@ -34,22 +34,6 @@ export const PERSON_TYPE_TINT: Record<PersonType, string> = {
   mentioned: "text-text-muted",
 };
 
-/** Small indicator-dot background class (chips, strips). */
-export const PERSON_TYPE_DOT: Record<PersonType, string> = {
-  host: "bg-accent-gold/60",
-  recurring: "bg-accent-purple/60",
-  guest: "bg-accent-cyan/40",
-  mentioned: "bg-text-muted/30",
-};
-
-/** Raw hex per type for canvas/SVG surfaces (relationship graph). */
-export const PERSON_TYPE_HEX: Record<PersonType, string> = {
-  host: "#C8392E",
-  recurring: "#4A2D6E",
-  guest: "#62E4C8",
-  mentioned: "#475569",
-};
-
 /** Left-edge accent for cards, so a card's role reads at a glance. */
 export const PERSON_TYPE_EDGE: Record<PersonType, string> = {
   host: "border-l-accent-gold/70",

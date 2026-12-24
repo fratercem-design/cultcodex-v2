@@ -3,14 +3,12 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
 import { getPersonBySlug, getCoAppearances } from "@/lib/queries/people";
 import { getCurrentUser } from "@/lib/auth";
 import { isSubscribed } from "@/lib/subscription";
 import { formatDate } from "@/lib/format/date";
 import { cleanTitle } from "@/lib/format/text";
 import { buildMetadata, articleJsonLd, jsonLdScript } from "@/lib/seo";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function LockedCard({ label }: { label: string }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-6 text-center space-y-2">
+    <div className="border-t-2 border-ink pt-4 pb-5 space-y-2">
       <p className="text-3xl text-text-muted" aria-hidden="true">🔒</p>
       <p className="font-mono text-[12px] text-text-muted">{label}</p>
-      <Link href="/premium" className="inline-block font-mono text-[12px] uppercase tracking-widest text-accent-gold-text hover:underline">
-        Read with Initiate+ →
+      <Link href="/premium" className="inline-block font-mono text-[12px] text-accent-gold-text underline underline-offset-4">
+        Read with Initiate+
       </Link>
     </div>
   );
@@ -71,23 +69,21 @@ export default async function GuestReportPage({ params }: Props) {
 
   return (
     <>
-      <PageHero
-        title={person.displayName.toUpperCase()}
+      <PageHero tone="archive"
+        title={person.displayName}
         subtitle="Guest Intelligence Report"
-        backgroundImage={SECTION_HEADERS.transmissions}
-        label="report"
       />
 
-      <div className="mx-auto max-w-3xl px-4 py-12 space-y-12">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-12 *:max-w-3xl">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+        <nav aria-label="Breadcrumb" className="font-mono text-[12px] uppercase text-text-muted">
           <Link href="/reports" className="hover:text-accent-gold-text transition-colors">Codex Reports</Link>
           <span className="mx-2">/</span>
           <span className="text-accent-cyan">{person.displayName}</span>
         </nav>
 
         {/* Subject header + always-visible stats */}
-        <section className="flex flex-col sm:flex-row items-center gap-5 rounded-2xl border border-border bg-surface p-6">
+        <section className="border-t-2 border-ink pt-4 pb-5 flex flex-col sm:flex-row items-center gap-5">
           {person.avatarUrl ? (
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-accent-cyan/30">
               <Image src={person.avatarUrl} alt={person.displayName} fill className="object-cover" sizes="80px" />
@@ -97,42 +93,42 @@ export default async function GuestReportPage({ params }: Props) {
               {person.displayName.charAt(0).toUpperCase()}
             </div>
           )}
-          <div className="grid grid-cols-3 gap-4 flex-1 text-center sm:text-left">
+          <div className="grid grid-cols-3 gap-4 flex-1 sm:text-left">
             <div>
               <p className="font-display text-2xl font-bold text-accent-gold">{totalAppearances}</p>
-              <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">Appearances</p>
+              <p className="font-mono text-[12px] uppercase text-text-muted">Appearances</p>
             </div>
             <div className="col-span-2">
               <p className="font-mono text-sm text-text-primary">{spanLabel}</p>
-              <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">Active span</p>
+              <p className="font-mono text-[12px] uppercase text-text-muted">Active span</p>
             </div>
           </div>
         </section>
 
         {/* Gate notice for non-members */}
         {!hasAccess && (
-          <section className="rounded-xl border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-surface p-5 text-center space-y-2">
-            <p className="font-mono text-[12px] text-text-muted leading-relaxed max-w-md mx-auto">
+          <section className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-2">
+            <p className="font-mono text-[12px] text-text-muted leading-relaxed max-w-md">
               The full behavioral report — key quotes, recurring patterns, and frequent collaborators —
               opens with Initiate+.
             </p>
-            <Link href="/premium" className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-5 py-2.5 font-mono text-xs font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25">
-              Read the full report — $10/mo →
+            <Link href="/premium" className="press-btn press-btn-sm bg-press-ink text-white hover:bg-press-blue gap-2">
+              Read the full report — $10/mo
             </Link>
           </section>
         )}
 
         {/* Recurring signals */}
         <section className="space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/60">{"/// recurring_signals"}</p>
-          {hasAccess ? (
+          <p className="text-xl font-bold text-ink">Recurring signals</p>
+{hasAccess ? (
             topics.length > 0 ? (
               <div className="flex flex-wrap gap-2">
                 {topics.map((t) => (
                   <Link
                     key={t.topic.slug}
                     href={`/topics/${t.topic.slug}`}
-                    className="rounded-full border border-border px-3 py-1.5 font-mono text-[12px] text-accent-cyan hover:border-accent-cyan/40 transition-colors"
+                    className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
                   >
                     {t.topic.title}
                   </Link>
@@ -148,12 +144,12 @@ export default async function GuestReportPage({ params }: Props) {
 
         {/* Key quotes */}
         <section className="space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">{"/// on_the_record"}</p>
-          {hasAccess ? (
+          <p className="text-xl font-bold text-ink">On the record</p>
+{hasAccess ? (
             quotes.length > 0 ? (
               <div className="space-y-3">
                 {quotes.map((q) => (
-                  <blockquote key={q.id} className="rounded-xl border border-border bg-surface p-4 font-serif text-[15px] text-text-primary leading-relaxed">
+                  <blockquote key={q.id} className="border-t-2 border-ink pt-4 pb-5 font-serif text-[15px] text-text-primary leading-relaxed">
                     &ldquo;{q.text}&rdquo;
                   </blockquote>
                 ))}
@@ -168,15 +164,15 @@ export default async function GuestReportPage({ params }: Props) {
 
         {/* Frequent collaborators */}
         <section className="space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">{"/// frequent_collaborators"}</p>
-          {hasAccess ? (
+          <p className="text-xl font-bold text-ink">Frequent collaborators</p>
+{hasAccess ? (
             coStars.length > 0 ? (
               <div className="grid gap-2 sm:grid-cols-2">
                 {coStars.map((c) => (
                   <Link
                     key={c.slug}
                     href={`/reports/${c.slug}`}
-                    className="group flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 transition-all hover:border-accent-violet/40"
+                    className="border-b border-line-strong py-3 group flex items-center gap-3 transition-all"
                   >
                     {c.avatarUrl ? (
                       <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-border">
@@ -203,16 +199,16 @@ export default async function GuestReportPage({ params }: Props) {
         {/* Appearances */}
         {hasAccess && dated.length > 0 && (
           <section className="space-y-3">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// appearance_log"}</p>
-            <div className="space-y-2">
+            <p className="text-xl font-bold text-ink">Appearance log</p>
+          <div className="space-y-2">
               {dated.slice(0, 12).map((e) => (
                 <Link
                   key={e.id}
                   href={`/episodes/${e.slug}`}
-                  className="group flex items-center gap-3 rounded-lg border border-border bg-surface px-4 py-2.5 transition-all hover:border-accent-gold/30"
+                  className="border-t-2 border-ink pt-4 pb-5 group flex items-center gap-3"
                 >
                   {e.episodeNumber != null && (
-                    <span className="shrink-0 font-mono text-[12px] font-bold text-accent-gold-text/80">EP.{String(e.episodeNumber).padStart(3, "0")}</span>
+                    <span className="shrink-0 font-mono text-[12px] font-bold text-accent-gold-text">EP.{String(e.episodeNumber).padStart(3, "0")}</span>
                   )}
                   <span className="min-w-0 flex-1 truncate text-sm text-text-primary group-hover:text-accent-gold-text transition-colors">{cleanTitle(e.title)}</span>
                   {e.airDate && <span className="shrink-0 font-mono text-[12px] text-text-muted">{formatDate(e.airDate)}</span>}
@@ -222,15 +218,14 @@ export default async function GuestReportPage({ params }: Props) {
           </section>
         )}
 
-        <MysticalDivider />
 
-        <section className="flex flex-wrap items-center justify-center gap-3">
-          <Link href={`/people/${person.slug}`} className="font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors">
-            Full profile →
+        <section className="flex flex-wrap items-center gap-3">
+          <Link href={`/people/${person.slug}`} className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4">
+            Full profile
           </Link>
           {hasAccess && (
-            <Link href="/oracle" className="font-mono text-[12px] uppercase tracking-widest text-accent-violet-text hover:text-accent-violet-text/80 transition-colors">
-              Ask the Oracle about {person.displayName} →
+            <Link href="/oracle" className="font-mono text-[12px] text-accent-violet-text hover:text-accent-violet-text/80 transition-colors underline underline-offset-4">
+              Ask the Oracle about {person.displayName}
             </Link>
           )}
         </section>

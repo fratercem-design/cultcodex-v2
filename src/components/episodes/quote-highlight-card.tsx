@@ -31,22 +31,11 @@ export function QuoteHighlightCard({
   isAuthenticated = false,
 }: QuoteHighlightCardProps) {
   return (
-    <div className="relative rounded-lg border border-border bg-elevated p-5 border-l-[3px] border-l-red-400/50">
-      {/* Decorative quote mark */}
-      <span
-        className="pointer-events-none absolute top-3 left-4 font-serif text-5xl leading-none text-red-400/15 select-none"
-        aria-hidden="true"
-      >
-        {"\u201C"}
-      </span>
-
-      {/* Quote text */}
-      <p className="relative z-10 pl-4 text-base italic leading-relaxed text-text-primary">
-        &ldquo;{text}&rdquo;
-      </p>
+    <div className="border-t-2 border-ink pt-4">
+      <blockquote className="max-w-[60ch] text-xl font-medium leading-snug">&ldquo;{text}&rdquo;</blockquote>
 
       {/* Attribution + share */}
-      <div className="mt-4 flex items-center justify-between pl-4">
+      <div className="mt-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           {speakerName && (
             <>
@@ -54,7 +43,7 @@ export function QuoteHighlightCard({
                 <img
                   src={speakerAvatarUrl}
                   alt=""
-                  className="h-6 w-6 rounded-full border border-accent-gold/30"
+                  className="h-6 w-6 rounded-full"
                 />
               ) : speakerSlug ? (
                 <PersonSigil
@@ -63,14 +52,14 @@ export function QuoteHighlightCard({
                   personType={speakerType ?? "guest"}
                   size={24}
                   decorative
-                  className="rounded-full border border-accent-gold/30"
+                  className="rounded-full"
                 />
               ) : (
                 <div className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-gold/20 text-[12px] font-bold text-accent-gold-text">
                   {speakerName[0]?.toUpperCase()}
                 </div>
               )}
-              <span className="font-mono text-xs font-medium text-accent-gold-text">
+              <span className="text-[17px] font-semibold">
                 {speakerName}
               </span>
             </>
@@ -85,7 +74,7 @@ export function QuoteHighlightCard({
       </div>
 
       {reactions && (
-        <div className="relative z-10 mt-3 pl-4">
+        <div className="mt-3">
           <QuoteReactionBar
             quoteId={id}
             initial={reactions}

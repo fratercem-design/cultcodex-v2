@@ -36,7 +36,7 @@ export function AdminSidebar({ userName, userAvatar }: AdminSidebarProps) {
   };
 
   return (
-    <aside className="fixed left-0 top-0 z-40 flex h-screen w-60 flex-col border-r border-border bg-surface">
+    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-border bg-surface">
       {/* Header */}
       <div className="border-b border-border px-4 py-4">
         <h1 className="font-display text-sm font-bold text-accent-gold-text">

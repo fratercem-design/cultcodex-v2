@@ -27,7 +27,6 @@ import { editorialFrame } from "@/lib/format/editorial-frame";
 import { getExternalLinks } from "@/lib/format/external-links";
 import { ArchiveNotice } from "@/components/notices/archive-notice";
 import { SuggestCorrection } from "@/components/ui/suggest-correction";
-import { ColorLegend } from "@/components/ui/color-legend";
 import { PersonSigil } from "@/components/ui/person-sigil";
 import { ArchetypeTimeline } from "@/components/people/archetype-timeline";
 import { ArchetypeCard } from "@/components/people/archetype-card";
@@ -41,7 +40,6 @@ import {
 } from "@/lib/people/person-type";
 import type { Metadata } from "next";
 import { isIndexablePerson } from "@/lib/people/noise-slugs";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 // ── Lore Summary renderer ─────────────────────────────────────────────────────
 // Handles two formats:
@@ -89,7 +87,7 @@ function LoreSummaryCard({ loreSummary, appearanceCount }: { loreSummary: string
           <ul key={i} className="space-y-1 mb-3 last:mb-0">
             {bullets.map((b, j) => (
               <li key={j} className="flex gap-2 text-sm text-text-primary leading-relaxed">
-                <span className="text-accent-gold-text/80 flex-shrink-0 mt-0.5">·</span>
+                <span className="text-accent-gold-text flex-shrink-0 mt-0.5">·</span>
                 <span>{editorialFrame(reconcileAppearanceCount(b, appearanceCount))}</span>
               </li>
             ))}
@@ -105,11 +103,10 @@ function LoreSummaryCard({ loreSummary, appearanceCount }: { loreSummary: string
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface overflow-hidden">
+    <div className="border-t-3 border-ink">
       {/* Codex entry header */}
-      <div className="flex items-center justify-between border-b border-border px-4 py-2.5 bg-elevated">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">{"/// codex_entry"}</p>
-        <p className="font-mono text-[12px] text-text-muted tracking-widest">AI · ARCHIVAL</p>
+      <div className="flex items-center justify-between py-3">
+        <h2 className="text-[34px]">Codex entry</h2>
       </div>
 
       {/* Sections */}
@@ -123,7 +120,7 @@ function LoreSummaryCard({ loreSummary, appearanceCount }: { loreSummary: string
                 <span className={`font-mono text-xs ${isControversy ? "text-red-400" : "text-accent-gold-text"}`}>
                   {sigil}
                 </span>
-                <h4 className={`font-mono text-[12px] uppercase tracking-[0.12em] font-semibold ${isControversy ? "text-red-400/80" : "text-text-muted"}`}>
+                <h4 className={`font-mono text-[12px] uppercase tracking-[0.12em] font-semibold ${isControversy ? "text-red-400" : "text-text-muted"}`}>
                   {heading}
                 </h4>
               </div>
@@ -312,20 +309,6 @@ export default async function PersonDetailPage({ params }: PageProps) {
 
   // Era presence — bucket every appearance date by era (dates fetched separately
   // so the chart covers the full archive, not just the rendered page).
-  const ERA_BAR_COLOR: Record<string, string> = {
-    gold:    "bg-accent-gold",
-    violet:  "bg-accent-violet",
-    cyan:    "bg-accent-cyan",
-    crimson: "bg-accent-crimson",
-    muted:   "bg-text-muted",
-  };
-  const ERA_TEXT_COLOR: Record<string, string> = {
-    gold:    "text-accent-gold-text",
-    violet:  "text-accent-violet-text",
-    cyan:    "text-accent-cyan",
-    crimson: "text-accent-crimson-text",
-    muted:   "text-text-muted",
-  };
   const eraPresence = ERAS.map((era) => {
     const count = allAppearanceDates.filter(
       (d) => d !== null && getEraForEpisode(d)?.id === era.id
@@ -341,7 +324,7 @@ export default async function PersonDetailPage({ params }: PageProps) {
 
   // Episodes grouped by era for the appearances section
   type EpisodeCard = (typeof uniqueEpisodes)[number];
-  type EraGroup = { eraId: string; eraLabel: string; eraSigil: string; eraColor: string; episodes: EpisodeCard[] };
+  type EraGroup = { eraId: string; eraLabel: string; episodes: EpisodeCard[] };
   const episodesByEra: EraGroup[] = [];
   const unclassified: EpisodeCard[] = [];
   for (const ep of uniqueEpisodes) {
@@ -349,7 +332,7 @@ export default async function PersonDetailPage({ params }: PageProps) {
     if (era) {
       let group = episodesByEra.find((g) => g.eraId === era.id);
       if (!group) {
-        group = { eraId: era.id, eraLabel: era.label, eraSigil: era.sigil, eraColor: era.color, episodes: [] };
+        group = { eraId: era.id, eraLabel: era.label, episodes: [] };
         episodesByEra.push(group);
       }
       group.episodes.push(ep);
@@ -365,18 +348,18 @@ export default async function PersonDetailPage({ params }: PageProps) {
   const typeVariant = PERSON_TYPE_VARIANTS[person.personType] ?? "muted";
 
   const glanceItems = [
-    { icon: "🎭", label: typeLabel },
+    { label: typeLabel },
     ...(totalAppearances > 0
-      ? [{ icon: "🎬", label: `${totalAppearances} appearance${totalAppearances !== 1 ? "s" : ""}` }]
+      ? [{ label: `${totalAppearances} appearance${totalAppearances !== 1 ? "s" : ""}` }]
       : []),
     ...(person._count.quotes > 0
-      ? [{ icon: "💬", label: `${person._count.quotes} quote${person._count.quotes !== 1 ? "s" : ""}` }]
+      ? [{ label: `${person._count.quotes} quote${person._count.quotes !== 1 ? "s" : ""}` }]
       : []),
     ...(person.firstAppearanceEpisode?.airDate
-      ? [{ icon: "📅", label: `First seen ${formatDate(person.firstAppearanceEpisode.airDate)}` }]
+      ? [{ label: `First seen ${formatDate(person.firstAppearanceEpisode.airDate)}` }]
       : []),
     ...(person._count.topics > 0
-      ? [{ icon: "🏷️", label: `${person._count.topics} topic${person._count.topics !== 1 ? "s" : ""}` }]
+      ? [{ label: `${person._count.topics} topic${person._count.topics !== 1 ? "s" : ""}` }]
       : []),
   ];
 
@@ -385,7 +368,6 @@ export default async function PersonDetailPage({ params }: PageProps) {
       <EntityHero
         title={person.displayName}
         subtitle={person.shortBio ?? undefined}
-        backgroundImage={SECTION_HEADERS.voices}
         avatarUrl={person.avatarUrl}
         fallbackAvatar={
           <PersonSigil
@@ -394,11 +376,10 @@ export default async function PersonDetailPage({ params }: PageProps) {
             personType={person.personType}
             size={80}
             decorative
-            className="h-14 w-14 sm:h-20 sm:w-20 rounded-full border-2 border-accent-gold/40 shadow-lg"
+            className="h-14 w-14 sm:h-20 sm:w-20 rounded-full border-2 border-accent-gold/40"
           />
         }
         badges={[{ label: typeLabel, variant: typeVariant }]}
-        label="voice"
       />
       <Breadcrumbs items={[
         { label: "Home", href: "/" },
@@ -406,10 +387,9 @@ export default async function PersonDetailPage({ params }: PageProps) {
         { label: person.displayName },
       ]} />
       <EntityGlanceBar items={glanceItems} />
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-5 py-8">
         <ArchiveNotice
           entityType="person"
-          entityName={person.displayName}
           className="mb-6"
         />
         <div className="grid gap-6 lg:grid-cols-3">
@@ -418,17 +398,11 @@ export default async function PersonDetailPage({ params }: PageProps) {
             {person.loreSummary ? (
               <LoreSummaryCard loreSummary={person.loreSummary} appearanceCount={totalAppearances} />
             ) : person._count.guestAppearances >= 2 && (
-              <div className="rounded-lg border border-border bg-surface overflow-hidden">
-                <div className="flex items-center justify-between border-b border-border px-4 py-2.5 bg-elevated">
-                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// codex_entry"}</p>
-                  <p className="font-mono text-[12px] text-text-muted tracking-widest">PENDING</p>
+              <div className="border-t-3 border-ink">
+                <div className="flex items-center justify-between py-3">
+                  <h2 className="text-[34px]">Codex entry</h2>
                 </div>
-                <div className="px-4 py-5 flex items-center gap-3">
-                  <span className="font-mono text-sm text-text-muted">◈</span>
-                  <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest">
-                    Awaiting archival — profile not yet generated
-                  </p>
-                </div>
+                <p className="pb-2 text-lg text-ink-2">No profile written yet. It appears once enough of their episodes are analyzed.</p>
               </div>
             )}
 
@@ -442,18 +416,15 @@ export default async function PersonDetailPage({ params }: PageProps) {
               </SectionCard>
             )}
 
-            {/* Color legend */}
-            <ColorLegend />
-
             {/* Appearances */}
-            <SectionCard headingLevel={2} title={`Appearances (${totalAppearances})`} accent="gold">
+            <SectionCard headingLevel={2} title={`Appearances (${totalAppearances})`}>
               {uniqueEpisodes.length > 0 ? (
                 <div className="space-y-6">
                   {totalAppearances > uniqueEpisodes.length && (
                     <p className="font-mono text-[12px] text-text-muted">
                       Showing the {uniqueEpisodes.length} most recent of {totalAppearances}.{" "}
                       <Link href={`/episodes?person=${person.slug}`} className="underline hover:text-accent-gold-text">
-                        Browse all appearances →
+                        Browse all appearances
                       </Link>
                     </p>
                   )}
@@ -461,17 +432,11 @@ export default async function PersonDetailPage({ params }: PageProps) {
                     <div key={group.eraId}>
                       <Link
                         href={`/eras/${group.eraId}`}
-                        className={`group mb-3 flex items-center gap-2 ${ERA_TEXT_COLOR[group.eraColor] ?? "text-text-muted"}`}
+                        className="group mb-2 flex items-baseline gap-3 text-lg"
                       >
-                        <span className="font-mono text-[12px]">{group.eraSigil}</span>
-                        <span className="font-mono text-[12px] uppercase tracking-widest opacity-70 group-hover:opacity-100 transition-opacity">
-                          {group.eraLabel}
-                        </span>
-                        <span className="font-mono text-[12px] text-text-muted">
-                          {group.episodes.length} ep{group.episodes.length !== 1 ? "s" : ""}
-                        </span>
-                        <span className="ml-auto font-mono text-[12px] text-text-muted group-hover:text-text-muted transition-colors">
-                          era →
+                        <span className="font-bold underline underline-offset-4 group-hover:text-evidence">{group.eraLabel}</span>
+                        <span className="text-ink-2">
+                          {group.episodes.length} episode{group.episodes.length !== 1 ? "s" : ""}
                         </span>
                       </Link>
                       <div className="grid gap-3">
@@ -491,7 +456,7 @@ export default async function PersonDetailPage({ params }: PageProps) {
                   ))}
                   {unclassified.length > 0 && (
                     <div>
-                      <p className="mb-3 font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                      <p className="mb-3 font-mono text-[12px] uppercase text-text-muted">
                         Unclassified
                       </p>
                       <div className="grid gap-3">
@@ -517,13 +482,13 @@ export default async function PersonDetailPage({ params }: PageProps) {
 
             {/* Quotes */}
             {person.quotes.length > 0 && (
-              <SectionCard headingLevel={2} title={`Quotes (${person._count.quotes})`} accent="red">
+              <SectionCard headingLevel={2} title={`Quotes (${person._count.quotes})`}>
                 <div className="space-y-4">
                   {person._count.quotes > person.quotes.length && (
                     <p className="font-mono text-[12px] text-text-muted">
                       Showing {person.quotes.length} of {person._count.quotes}.{" "}
                       <Link href={`/quotes?speaker=${person.slug}`} className="underline hover:text-accent-crimson">
-                        Browse all quotes →
+                        Browse all quotes
                       </Link>
                     </p>
                   )}
@@ -548,62 +513,33 @@ export default async function PersonDetailPage({ params }: PageProps) {
           <div className="space-y-6">
             <EntityStatsPanel
               stats={[
-                { icon: "🎤", label: "Appearances", value: person._count.guestAppearances },
-                { icon: "📢", label: "Mentions", value: person._count.mentions },
-                { icon: "💬", label: "Quotes", value: person._count.quotes },
-                { icon: "🏷️", label: "Topics", value: person._count.topics },
-                { icon: "🔗", label: "Lore Links", value: person._count.loreConnections },
+                { label: "Appearances", value: person._count.guestAppearances },
+                { label: "Mentions", value: person._count.mentions },
+                { label: "Quotes", value: person._count.quotes },
+                { label: "Topics", value: person._count.topics },
+                { label: "Lore Links", value: person._count.loreConnections },
               ]}
             />
 
             {/* Era Presence */}
             {eraPresence.length > 0 && (
-              <div className="rounded-lg border border-border bg-surface overflow-hidden">
-                <div className="flex items-center justify-between border-b border-border px-4 py-2.5 bg-elevated">
-                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-                    Era Presence
-                  </p>
-                  <p className="font-mono text-[12px] text-text-muted">
-                    {eraPresence.length} era{eraPresence.length !== 1 ? "s" : ""}
-                  </p>
-                </div>
-                <div className="px-4 py-3 space-y-2.5">
-                  {eraPresence.map(({ era, count }) => {
-                    const barColor = ERA_BAR_COLOR[era.color] ?? "bg-text-muted";
-                    const textColor = ERA_TEXT_COLOR[era.color] ?? "text-text-muted";
-                    const pct = Math.round((count / maxEraCount) * 100);
-                    return (
-                      <Link
-                        key={era.id}
-                        href={`/eras/${era.id}`}
-                        className="group block"
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className={`font-mono text-[12px] ${textColor} group-hover:opacity-80 transition-opacity`}>
-                            {era.sigil} {era.label}
-                          </span>
-                          <span className="font-mono text-[12px] text-text-muted tabular-nums">
-                            {count}
-                          </span>
-                        </div>
-                        <div className="h-1 rounded-full bg-border overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${barColor} opacity-60 group-hover:opacity-80 transition-opacity`}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
+              <SectionCard headingLevel={2} title="By era">
+                <ul className="space-y-3">
+                  {eraPresence.map(({ era, count }) => (
+                    <li key={era.id}>
+                      <Link href={`/eras/${era.id}`} className="group block">
+                        <span className="flex justify-between text-[17px]">
+                          <span className="font-semibold group-hover:text-evidence">{era.label}</span>
+                          <span className="tabular-nums">{count}</span>
+                        </span>
+                        <span className="mt-1 block h-3 bg-elevated">
+                          <span className="block h-full bg-press-blue" style={{ width: `${Math.round((count / maxEraCount) * 100)}%` }} />
+                        </span>
                       </Link>
-                    );
-                  })}
-                </div>
-                {eraPresence.length === ERAS.length && (
-                  <div className="border-t border-border/60 px-4 py-2">
-                    <p className="font-mono text-[12px] text-accent-gold-text/80 uppercase tracking-widest">
-                      ◈ Spans all eras
-                    </p>
-                  </div>
-                )}
-              </div>
+                    </li>
+                  ))}
+                </ul>
+              </SectionCard>
             )}
 
             {/* Psychenomicon archetype intelligence card */}
@@ -621,13 +557,13 @@ export default async function PersonDetailPage({ params }: PageProps) {
             <RelationshipDossier entries={relationshipDossier} personName={person.displayName} personSlug={person.slug} />
 
             {coAppearances.length > 0 && (
-              <SectionCard headingLevel={2} title="Frequently Appears With" accent="gold">
+              <SectionCard headingLevel={2} title="Frequently Appears With">
                 <div className="grid grid-cols-3 gap-3">
                   {coAppearances.map((coGuest) => (
                     <Link
                       key={coGuest.id}
                       href={`/people/${coGuest.slug}`}
-                      className="group flex flex-col items-center gap-1.5 text-center"
+                      className="group flex flex-col items-center gap-1.5"
                     >
                       {coGuest.avatarUrl ? (
                         <Image
@@ -653,9 +589,9 @@ export default async function PersonDetailPage({ params }: PageProps) {
                 </div>
                 <Link
                   href={`/graph/path?from=${person.slug}`}
-                  className="mt-4 block w-full rounded border border-accent-violet/30 bg-accent-violet/5 px-3 py-2 text-center font-mono text-[12px] uppercase tracking-widest text-accent-violet-text hover:bg-accent-violet/10 transition-colors"
+                  className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale mt-4 w-full"
                 >
-                  Find a path to anyone →
+                  Find a path to anyone
                 </Link>
               </SectionCard>
             )}
@@ -693,34 +629,13 @@ export default async function PersonDetailPage({ params }: PageProps) {
 
               if (allLinks.length === 0) return null;
 
-              const isYt = (url: string) => url.includes("youtube.com") || url.includes("youtu.be");
               return (
                 <SectionCard headingLevel={2} title="External Links">
-                  <ul className="space-y-2">
+                  <ul>
                     {allLinks.map((link) => (
-                      <li key={link.url}>
-                        <a
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`group flex items-center gap-2 rounded-md border px-3 py-2 transition-colors ${
-                            isYt(link.url)
-                              ? "border-red-800/50 bg-red-950/30 hover:border-red-500/60 hover:bg-red-900/30"
-                              : "border-border bg-surface hover:border-accent-cyan/40 hover:bg-elevated"
-                          }`}
-                        >
-                          <span className="text-sm">
-                            {isYt(link.url) ? "▶" : (link.icon ?? "🔗")}
-                          </span>
-                          <span className={`font-mono text-xs group-hover:underline ${isYt(link.url) ? "text-red-400" : "text-accent-cyan"}`}>
-                            {link.label}
-                          </span>
-                          {isYt(link.url) && (
-                            <span className="ml-1 rounded-sm bg-red-600 px-1 py-0.5 text-[12px] font-bold uppercase text-white tracking-wide">
-                              YouTube
-                            </span>
-                          )}
-                          <span className="ml-auto font-mono text-[12px] text-text-muted">↗</span>
+                      <li key={link.url} className="border-b border-line-strong">
+                        <a href={link.url} target="_blank" rel="noopener noreferrer" className="press-link flex min-h-12 items-center text-lg font-semibold">
+                          {link.label}
                         </a>
                       </li>
                     ))}
@@ -729,6 +644,7 @@ export default async function PersonDetailPage({ params }: PageProps) {
               );
             })()}
 
+            {person.topics.length > 0 && (
             <SectionCard>
               <EntityChipList
                 title="Topics"
@@ -739,7 +655,9 @@ export default async function PersonDetailPage({ params }: PageProps) {
                 }))}
               />
             </SectionCard>
+            )}
 
+            {person.loreConnections.length > 0 && (
             <SectionCard>
               <EntityChipList
                 title="Lore Connections"
@@ -750,6 +668,7 @@ export default async function PersonDetailPage({ params }: PageProps) {
                 }))}
               />
             </SectionCard>
+            )}
 
             {/* Semantic cross-reference — moments across the archive about this person */}
             <Suspense fallback={null}>

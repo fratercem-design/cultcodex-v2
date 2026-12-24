@@ -37,28 +37,28 @@ export function ShareButtons({ url, title, type, quoteText }: ShareButtonsProps)
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center gap-x-5">
       <button
         onClick={shareToTwitter}
-        className="rounded px-2 py-1 font-mono text-[12px] text-text-muted hover:text-accent-gold-text hover:bg-elevated transition-colors"
+        className="min-h-11 text-base font-semibold underline underline-offset-4 hover:text-evidence"
         title="Share on X/Twitter"
       >
-        𝕏
+        Share on X
       </button>
       <button
         onClick={copyLink}
-        className="rounded px-2 py-1 font-mono text-[12px] text-text-muted hover:text-accent-gold-text hover:bg-elevated transition-colors"
+        className="min-h-11 text-base font-semibold underline underline-offset-4 hover:text-evidence"
         title="Copy link"
       >
-        {copied === "link" ? "✓ Copied" : "🔗 Link"}
+        {copied === "link" ? "Link copied" : "Copy link"}
       </button>
       {type === "quote" && quoteText && (
         <button
           onClick={copyEmbed}
-          className="rounded px-2 py-1 font-mono text-[12px] text-text-muted hover:text-accent-gold-text hover:bg-elevated transition-colors"
+          className="min-h-11 text-base font-semibold underline underline-offset-4 hover:text-evidence"
           title="Copy embed code"
         >
-          {copied === "embed" ? "✓ Copied" : "⟨/⟩ Embed"}
+          {copied === "embed" ? "Embed copied" : "Copy embed"}
         </button>
       )}
     </div>

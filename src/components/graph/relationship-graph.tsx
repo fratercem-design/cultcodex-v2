@@ -3,7 +3,6 @@
 import { useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import type { GraphNode, GraphEdge } from "@/lib/queries/graph";
-import { PERSON_TYPE_HEX } from "@/lib/people/person-type";
 
 // ── SVG canvas dimensions ─────────────────────────────────────────────────────
 const W = 1000;
@@ -25,7 +24,13 @@ const ARCHETYPE_COLORS: Record<string, string> = {
   Loyalist: "#818cf8",
 };
 
-const TYPE_COLORS: Record<string, string> = PERSON_TYPE_HEX;
+// Flat press colours that stay readable on the ink panel.
+const TYPE_COLORS: Record<string, string> = {
+  host: "#f6c61c",
+  recurring: "#c9dcf5",
+  guest: "#7f9df0",
+  mentioned: "#a9adc4",
+};
 
 function nodeColor(node: GraphNode): string {
   if (node.archetype) {
@@ -205,9 +210,9 @@ export function RelationshipGraph({ nodes, edges }: Props) {
   return (
     <div className="space-y-3">
       {/* ── Filter bar ──────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-surface px-4 py-3">
+      <div className="border-t-2 border-ink pt-4 pb-5 flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2.5">
-          <label className="font-mono text-[12px] uppercase tracking-widest text-text-muted whitespace-nowrap">
+          <label className="font-mono text-[12px] uppercase text-text-muted whitespace-nowrap">
             Min shared eps
           </label>
           <input
@@ -228,11 +233,8 @@ export function RelationshipGraph({ nodes, edges }: Props) {
 
         <button
           onClick={() => setShowAvatars((v) => !v)}
-          className={`font-mono text-[12px] uppercase tracking-widest px-2.5 py-1 rounded border transition-colors ${
-            showAvatars
-              ? "border-accent-violet/50 text-accent-violet-text bg-accent-violet/10"
-              : "border-border text-text-muted hover:border-border/60"
-          }`}
+          aria-pressed={showAvatars}
+          className={`press-btn press-btn-sm ${showAvatars ? "bg-press-ink text-white" : "border-2 border-ink hover:bg-press-pale"}`}
         >
           Avatars {showAvatars ? "on" : "off"}
         </button>
@@ -240,7 +242,7 @@ export function RelationshipGraph({ nodes, edges }: Props) {
         {selected && (
           <button
             onClick={() => setSelected(null)}
-            className="font-mono text-[12px] uppercase tracking-widest px-2.5 py-1 rounded border border-accent-gold/30 text-accent-gold-text hover:bg-accent-gold/10 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
           >
             Clear focus ×
           </button>
@@ -253,20 +255,16 @@ export function RelationshipGraph({ nodes, edges }: Props) {
 
       {/* ── Graph ───────────────────────────────────────────────────────── */}
       <div
-        className="relative w-full rounded-xl border border-border bg-void overflow-hidden"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 60% at 50% 40%, rgba(110,75,174,0.07) 0%, transparent 70%)",
-        }}
+        className="on-dark relative w-full overflow-x-auto rounded-[20px] bg-press-ink"
       >
-        <p className="absolute top-3 left-4 z-10 font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted select-none">
-          {"/// relationship_map"}
+        <p className="px-4 pt-3 font-mono text-[12px] text-white select-none">
+          {"Relationship map"}
           {selected && selectedNode ? ` — ${selectedNode.name}` : ""}
         </p>
 
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full"
+          className="w-full min-w-[720px]"
           style={{ aspectRatio: `${W} / ${H}` }}
           onClick={() => setSelected(null)}
         >
@@ -375,11 +373,10 @@ export function RelationshipGraph({ nodes, edges }: Props) {
                 )}
                 {/* Name label */}
                 <text
-                  x={pos.x} y={pos.y + r + 12}
+                  x={pos.x} y={pos.y + r + 16}
                   textAnchor="middle"
-                  fill={isSel || isHov ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.52)"}
-                  fontSize={isSel ? 10 : 8}
-                  fontFamily="monospace"
+                  fill={isSel || isHov ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.85)"}
+                  fontSize={isSel ? 17 : 14}
                   style={{ pointerEvents: "none", transition: "font-size 0.1s" }}
                 >
                   {node.name.length > 17 ? node.name.slice(0, 16) + "…" : node.name}
@@ -387,12 +384,11 @@ export function RelationshipGraph({ nodes, edges }: Props) {
                 {/* Archetype on selected */}
                 {isSel && node.archetype && (
                   <text
-                    x={pos.x} y={pos.y + r + 23}
+                    x={pos.x} y={pos.y + r + 32}
                     textAnchor="middle"
                     fill={color}
-                    fontSize={7}
-                    fontFamily="monospace"
-                    style={{ pointerEvents: "none" }}
+                    fontSize={13}
+                      style={{ pointerEvents: "none" }}
                   >
                     {node.archetype}
                   </text>
@@ -414,8 +410,8 @@ export function RelationshipGraph({ nodes, edges }: Props) {
               transform: "translate(12px, -50%)",
             }}
           >
-            <div className="rounded-lg border border-accent-violet/30 bg-void/95 backdrop-blur-sm px-3 py-2.5 space-y-1 min-w-[148px]">
-              <p className="font-display text-xs font-bold text-text-primary leading-snug">
+            <div className="min-w-[160px] space-y-1 rounded-[10px] bg-press-paper px-4 py-3 text-press-ink [&_*]:text-press-ink!">
+              <p className="font-display text-xl font-bold text-text-primary leading-snug">
                 {hoveredNode.name}
               </p>
               {hoveredNode.archetype && (
@@ -424,8 +420,8 @@ export function RelationshipGraph({ nodes, edges }: Props) {
               <p className="font-mono text-[12px] text-text-muted">
                 {hoveredNode.appearances} appearances
               </p>
-              <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest">
-                click to focus
+              <p className="font-mono text-[12px] text-text-muted">
+                Click to focus
               </p>
             </div>
           </div>
@@ -443,12 +439,10 @@ export function RelationshipGraph({ nodes, edges }: Props) {
 
       {/* ── Selected node detail ─────────────────────────────────────────── */}
       {selectedNode && (
-        <div className="rounded-lg border border-accent-violet/20 bg-surface px-5 py-4 flex flex-wrap items-start justify-between gap-4">
+        <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-              {"/// focused"}
-            </p>
-            <p className="font-display text-base font-bold text-text-primary">
+            <p className="text-xl font-bold text-ink">Focused</p>
+          <p className="font-display text-xl font-bold text-text-primary">
               {selectedNode.name}
             </p>
             {selectedNode.archetype && (
@@ -462,9 +456,9 @@ export function RelationshipGraph({ nodes, edges }: Props) {
           <div className="flex gap-2 shrink-0">
             <Link
               href={`/people/${selectedNode.slug}`}
-              className="inline-flex items-center gap-1 rounded border border-accent-gold/30 bg-surface px-3 py-1.5 font-mono text-[12px] text-accent-gold-text hover:bg-accent-gold/10 transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1"
             >
-              View profile →
+              View profile
             </Link>
           </div>
         </div>
@@ -475,8 +469,8 @@ export function RelationshipGraph({ nodes, edges }: Props) {
         {Object.entries(TYPE_COLORS).map(([type, color]) => (
           <div key={type} className="flex items-center gap-1.5">
             <span
-              className="block h-2.5 w-2.5 rounded-full border"
-              style={{ backgroundColor: color, borderColor: color }}
+              className="block size-3.5 rounded-full border-2 border-ink"
+              style={{ backgroundColor: color }}
             />
             <span className="font-mono text-[12px] capitalize text-text-muted">{type}</span>
           </div>

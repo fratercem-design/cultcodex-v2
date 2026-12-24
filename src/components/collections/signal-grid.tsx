@@ -43,7 +43,7 @@ export function SignalGrid({
         <li key={s.slug}>
           <Link
             href={`/topics/${s.slug}`}
-            className={`group flex items-center justify-between gap-3 rounded-md border ${a.border} bg-surface px-3 py-2 transition-colors ${a.hoverBorder} ${a.hoverBg}`}
+            className="border-b border-line-strong py-3 group flex items-center justify-between gap-3 transition-colors"
           >
             <span
               className={`font-sans text-xs font-medium text-text-primary group-hover:${a.title.replace("text-", "text-")} truncate`}
@@ -51,7 +51,7 @@ export function SignalGrid({
               {s.title}
             </span>
             <span
-              className={`font-mono text-[12px] uppercase tracking-wider ${a.eyebrow} flex-shrink-0`}
+              className={`font-mono text-[12px] uppercase ${a.eyebrow} flex-shrink-0`}
             >
               {s.episodeCount} ep{s.episodeCount === 1 ? "" : "s"}
             </span>

@@ -8,7 +8,6 @@ import { PaginationControls } from "@/components/ui/pagination-controls";
 import { getLoreEntries, getLoreCount } from "@/lib/queries/lore";
 import { getLoreAggregates, getArchiveLastUpdated } from "@/lib/queries/stats";
 import { formatRelativeDate } from "@/lib/format/date";
-import { IconScroll, IconCanonical, IconSpeculative, IconCommunity } from "@/components/graphics/codex-icons";
 import {
   DEFAULT_PAGE_SIZE,
   parsePage,
@@ -17,7 +16,6 @@ import {
 } from "@/lib/pagination";
 import type { CanonStatus } from "@/generated/prisma/client";
 import { collectionPageJsonLd, jsonLdScript, socialMetadata } from "@/lib/seo";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 600;
 
@@ -77,11 +75,11 @@ export default async function LorePage({ searchParams }: LorePageProps) {
   const paginationMeta = buildPaginationMeta(page, take, totalCount);
 
   const glanceItems = [
-    { icon: <IconScroll size={14} />, label: `${aggregates.total} lore entries` },
-    ...(aggregates.canonical > 0 ? [{ icon: <IconCanonical size={14} />, label: `${aggregates.canonical} canonical` }] : []),
-    ...(aggregates.speculative > 0 ? [{ icon: <IconSpeculative size={14} />, label: `${aggregates.speculative} speculative` }] : []),
-    ...(aggregates.communityMyth > 0 ? [{ icon: <IconCommunity size={14} />, label: `${aggregates.communityMyth} community myth${aggregates.communityMyth !== 1 ? "s" : ""}` }] : []),
-    ...(lastUpdated ? [{ icon: "\uD83D\uDD04", label: `Updated ${formatRelativeDate(lastUpdated)}` }] : []),
+    { label: `${aggregates.total} lore entries` },
+    ...(aggregates.canonical > 0 ? [{ label: `${aggregates.canonical} canonical` }] : []),
+    ...(aggregates.speculative > 0 ? [{ label: `${aggregates.speculative} speculative` }] : []),
+    ...(aggregates.communityMyth > 0 ? [{ label: `${aggregates.communityMyth} community myth${aggregates.communityMyth !== 1 ? "s" : ""}` }] : []),
+    ...(lastUpdated ? [{ label: `Updated ${formatRelativeDate(lastUpdated)}` }] : []),
   ];
 
   return (
@@ -101,41 +99,24 @@ export default async function LorePage({ searchParams }: LorePageProps) {
         }}
       />
     )}
-    <PageHero
-      title="LORE ARCHIVE"
+    <PageHero tone="myth"
+      title="Lore archive"
       subtitle="Concepts, doctrines, myths, and memes"
-      backgroundImage={SECTION_HEADERS.lore}
-    
-      label="lore_archive"
     />
     <EntityGlanceBar items={glanceItems} />
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-5 py-8">
       {/* Psychenomicon Gateway */}
       <Link
         href="/lore/psychenomicon"
         className="group mb-8 block"
       >
-        <div className="relative rounded-lg border border-accent-gold/30 bg-gradient-to-r from-[#1a0033]/80 via-void to-[#1a0033]/80 p-6 sm:p-8 transition-all hover:border-accent-gold/50 hover:shadow-lg hover:shadow-accent-gold/10 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(200,169,107,0.08),transparent_60%)]" />
-          <div className="relative z-10 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-            <div className="flex-shrink-0 text-4xl sm:text-5xl opacity-80 group-hover:opacity-100 transition-opacity">
-              📜
-            </div>
-            <div className="text-center sm:text-left flex-1">
-              <h3 className="font-display text-lg sm:text-xl font-bold text-accent-gold-text mb-1">
-                THE PSYCHENOMICON
-              </h3>
-              <p className="text-sm text-text-muted leading-relaxed max-w-xl">
-                &ldquo;In the beginning, there was static. Then a voice cut through the noise.&rdquo;
-                <span className="block mt-1 text-xs text-accent-gold-text/80">
-                  The forbidden chronicle of every soul, saga, and spectacle from the Panelverse.
-                </span>
-              </p>
-            </div>
-            <div className="flex-shrink-0 font-mono text-xs text-accent-gold-text/80 group-hover:text-accent-gold-text transition-colors">
-              Enter →
-            </div>
-          </div>
+        <div className="rounded-[20px] bg-press-pale px-8 py-7 text-press-ink">
+          <h2 className="text-[40px]">The Psychenomicon</h2>
+          <p className="mt-3 max-w-[56ch] text-lg leading-normal">
+            &ldquo;In the beginning, there was static. Then a voice cut through the noise.&rdquo; The forbidden
+            chronicle of every soul, saga, and spectacle from the Panelverse.
+          </p>
+          <p className="mt-3 text-lg font-bold underline underline-offset-4 group-hover:text-press-blue">Open the chronicle</p>
         </div>
       </Link>
 

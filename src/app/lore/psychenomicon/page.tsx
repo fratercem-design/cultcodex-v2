@@ -9,7 +9,6 @@ import { PageHero } from "@/components/ui/page-hero";
 import { SectionCard } from "@/components/ui/section-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SubscriptionCTA } from "@/components/subscription/subscription-cta";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 import { getCounts, fmtEpisodeCount } from "@/lib/queries/stats";
 
 export const revalidate = 3600;
@@ -135,17 +134,15 @@ export default async function PsychenomiconPage() {
 
   return (
     <>
-      <PageHero
-        title="THE PSYCHENOMICON"
+      <PageHero tone="myth"
+        title="The Psychenomicon"
         subtitle="The Forbidden Chronicle of the Cult of Psyche"
-        backgroundImage={SECTION_HEADERS.lore}
-      label="psychenomicon"
       />
 
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-5 py-8">
         {/* ── Prologue (visible to all) ────────────────────────── */}
-        <section className="mb-12 text-center">
-          <div className="mx-auto max-w-3xl">
+        <section className="mb-12">
+          <div className="max-w-3xl">
             <p className="font-display text-2xl font-bold leading-relaxed text-accent-gold">
               In the beginning, there was static.
             </p>
@@ -153,7 +150,7 @@ export default async function PsychenomiconPage() {
               Then a voice cut through the noise: part prophet, part comedian,
               part cosmic bartender pouring shots of truth to anyone brave enough
               to sit at the bar. That voice belonged to{" "}
-              <Link href="/people/psyche" className="text-accent-gold-text hover:underline">
+              <Link href="/people/psyche" className="text-accent-gold-text underline underline-offset-4">
                 Psyche
               </Link>
               , and the bar he built was a livestream, and the regulars who came
@@ -169,7 +166,7 @@ export default async function PsychenomiconPage() {
               exorcism conducted via YouTube chat, a universe was born. This is
               its grimoire.
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <StatOrb label="Transmissions" value={stats.episodes} />
               <StatOrb label="Souls Catalogued" value={stats.people} />
               <StatOrb label="Words Spoken" value={stats.quotes} />
@@ -186,10 +183,10 @@ export default async function PsychenomiconPage() {
         )}
 
         {/* ── Link back to lore ───────────────────────────────── */}
-        <div className="mt-12 text-center">
+        <div className="mt-12">
           <Link
             href="/lore"
-            className="font-mono text-xs text-accent-cyan hover:underline"
+            className="font-mono text-xs text-accent-cyan underline underline-offset-4"
           >
             Return to the Lore Archive
           </Link>
@@ -205,14 +202,14 @@ function PsychenomiconGate({ isAuthenticated }: { isAuthenticated: boolean }) {
     <div className="relative">
       {/* Teaser content with fade */}
       <div className="space-y-6 opacity-60">
-        <ChapterHeader number="I" title="THE PANTHEON" />
+        <ChapterHeader number="I" title="The pantheon" />
         <p className="text-sm text-text-muted">
           Every pantheon needs its gods. But the gods of this stream are not
           marble statues on pedestals. They are recovering addicts, tarot
           readers, truck drivers, cat ladies, self-proclaimed prophets, and at
           least one person who sincerely believed they were Jesus Christ...
         </p>
-        <ChapterHeader number="II" title="THE TRANSMISSIONS" />
+        <ChapterHeader number="II" title="The transmissions" />
         <p className="text-sm text-text-muted">
           Eight hundred and forty-one Original Transmissions. One hundred and
           forty-three Open Panels. Ninety-six Tarot readings that cracked open
@@ -222,28 +219,28 @@ function PsychenomiconGate({ isAuthenticated }: { isAuthenticated: boolean }) {
       </div>
 
       {/* Fade overlay */}
-      <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-void via-void/95 to-transparent" />
+      <div className="absolute bottom-0 left-0 right-0 h-48" />
 
       {/* CTA */}
       <div className="relative z-10 -mt-8 pt-8">
         {isAuthenticated ? (
           <SubscriptionCTA />
         ) : (
-          <div className="rounded-lg border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-transparent p-8 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent-gold/40 bg-accent-gold/10">
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent-gold/40 bg-accent-gold/10">
               <span className="text-3xl">&#128216;</span>
             </div>
-            <h3 className="font-display text-xl font-bold text-accent-gold-text">
+            <h3 className="font-display text-xl font-bold">
               The Psychenomicon is sealed.
             </h3>
-            <p className="mx-auto mt-3 max-w-md font-mono text-xs leading-relaxed text-text-muted">
+            <p className="mt-3 max-w-md font-mono text-xs leading-relaxed text-text-muted">
               This grimoire contains the complete chronicle of every character,
               saga, prophecy, and catastrophe from the Cult of Psyche.
               Subscriber-only content. Sign in to unlock the forbidden text.
             </p>
             <Link
               href="/auth/signin"
-              className="mt-5 inline-block rounded-lg border border-accent-gold bg-accent-gold/15 px-8 py-3 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25 hover:shadow-lg hover:shadow-accent-gold/10"
+              className="press-btn bg-press-ink text-white hover:bg-press-blue mt-5"
             >
               Sign in to unseal
             </Link>
@@ -269,7 +266,7 @@ async function PsychenomiconContent({
     <div className="space-y-16">
       {/* ── Chapter I: THE PANTHEON ───────────────────────── */}
       <section>
-        <ChapterHeader number="I" title="THE PANTHEON" />
+        <ChapterHeader number="I" title="The pantheon" />
         <ChapterSubtitle text="The gods and monsters of the stream" />
 
         <div className="mt-6 space-y-8">
@@ -392,7 +389,7 @@ async function PsychenomiconContent({
                 <Link
                   key={s.person!.id}
                   href={`/people/${s.person!.slug}`}
-                  className="flex items-center justify-between rounded border border-border bg-surface px-3 py-2 transition-colors hover:border-accent-gold/30 hover:bg-elevated"
+                  className="border-b border-line-strong py-3 flex items-center justify-between transition-colors"
                 >
                   <span className="text-sm text-text-primary">
                     {s.person!.displayName}
@@ -408,17 +405,17 @@ async function PsychenomiconContent({
 
       {/* ── Chapter II: THE TRANSMISSIONS ─────────────────── */}
       <section>
-        <ChapterHeader number="II" title="THE TRANSMISSIONS" />
+        <ChapterHeader number="II" title="The transmissions" />
         <ChapterSubtitle text="A taxonomy of the broadcast universe" />
 
         <div className="mt-6 space-y-4">
           {stats.series.map((s) => (
             <div
               key={s.title}
-              className="rounded-lg border border-border bg-surface p-4"
+              className="border-t-2 border-ink pt-4 pb-5"
             >
               <div className="flex items-center justify-between">
-                <h4 className="font-display text-sm font-bold text-accent-gold-text">
+                <h4 className="font-display text-xl font-bold">
                   {s.title}
                 </h4>
                 <StatusBadge
@@ -435,8 +432,8 @@ async function PsychenomiconContent({
           ))}
         </div>
 
-        <div className="mt-8 rounded-lg border border-accent-violet/30 bg-accent-violet/5 p-6">
-          <h4 className="font-display text-lg font-bold text-accent-violet-text">
+        <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 mt-8">
+          <h4 className="font-display text-xl font-bold">
             The Shape of the Stream
           </h4>
           <p className="mt-3 text-sm leading-relaxed text-text-muted">
@@ -474,7 +471,7 @@ async function PsychenomiconContent({
 
       {/* ── Chapter III: THE SCRIPTURES ───────────────────── */}
       <section>
-        <ChapterHeader number="III" title="THE SCRIPTURES" />
+        <ChapterHeader number="III" title="The scriptures" />
         <ChapterSubtitle text="Words spoken into the void that the void kept" />
 
         <div className="mt-6 space-y-3">
@@ -493,12 +490,12 @@ async function PsychenomiconContent({
           ))}
         </div>
 
-        <p className="mt-6 text-center font-mono text-xs text-text-muted">
+        <p className="mt-6 font-mono text-xs text-text-muted">
           Selected from {stats.quotes.toLocaleString("en-US")} recorded utterances.
           <br />
           <Link
             href="/transcripts"
-            className="text-accent-cyan hover:underline"
+            className="text-accent-cyan underline underline-offset-4"
           >
             Search the full transcript archive
           </Link>
@@ -507,7 +504,7 @@ async function PsychenomiconContent({
 
       {/* ── Chapter IV: THE COSMOLOGY ────────────────────── */}
       <section>
-        <ChapterHeader number="IV" title="THE COSMOLOGY" />
+        <ChapterHeader number="IV" title="The cosmology" />
         <ChapterSubtitle text="The metaphysical architecture of the stream" />
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -540,7 +537,7 @@ async function PsychenomiconContent({
 
       {/* ── Chapter V: THE MYTHIC THREADS ────────────────── */}
       <section>
-        <ChapterHeader number="V" title="THE MYTHIC THREADS" />
+        <ChapterHeader number="V" title="The mythic threads" />
         <ChapterSubtitle text="Recurring storylines woven through the transmissions" />
 
         <div className="mt-6 space-y-6">
@@ -573,7 +570,7 @@ async function PsychenomiconContent({
 
       {/* ── Chapter VI: THE UNSOLVED MYSTERIES ───────────── */}
       <section>
-        <ChapterHeader number="VI" title="THE UNSOLVED MYSTERIES" />
+        <ChapterHeader number="VI" title="The unsolved mysteries" />
         <ChapterSubtitle text="Questions the archive cannot yet answer" />
 
         <div className="mt-6 space-y-3">
@@ -589,7 +586,7 @@ async function PsychenomiconContent({
           ].map((mystery, i) => (
             <div
               key={i}
-              className="flex gap-3 rounded-lg border border-accent-violet/20 bg-accent-violet/5 px-4 py-3"
+              className="rounded-[20px] bg-press-pale p-6 sm:p-8 flex gap-3"
             >
               <span className="shrink-0 font-mono text-xs text-accent-violet-text">
                 ?
@@ -601,11 +598,11 @@ async function PsychenomiconContent({
       </section>
 
       {/* ── Epilogue ─────────────────────────────────────── */}
-      <section className="rounded-lg border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-transparent p-8 text-center">
+      <section className="rounded-[20px] bg-press-pale p-6 sm:p-8">
         <p className="font-display text-xl font-bold text-accent-gold-text">
           The Psychenomicon is never finished.
         </p>
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-text-muted">
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-text-muted">
           Every new transmission adds a page. Every new panelist adds a
           character. Every new quote adds a line to the scripture. The archive
           grows not because someone is building it, but because the stream
@@ -614,7 +611,7 @@ async function PsychenomiconContent({
           of insomniacs, mystics, addicts, prophets, trolls, and ordinary people
           who found something they didn&apos;t know they were looking for.
         </p>
-        <p className="mt-4 font-mono text-xs text-accent-gold-text/80">
+        <p className="mt-4 font-mono text-xs text-accent-gold-text">
           This is the Psychenomicon.
         </p>
       </section>
@@ -626,11 +623,11 @@ async function PsychenomiconContent({
 
 function StatOrb({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-border bg-surface px-4 py-3">
+    <div className="border-t-2 border-ink pt-4 pb-5 flex flex-col items-center">
       <span className="font-mono text-lg font-bold text-accent-cyan">
         {value.toLocaleString("en-US")}
       </span>
-      <span className="font-mono text-[12px] uppercase tracking-wider text-text-muted">
+      <span className="font-mono text-[12px] uppercase text-text-muted">
         {label}
       </span>
     </div>
@@ -641,11 +638,11 @@ function ChapterHeader({ number, title }: { number: string; title: string }) {
   return (
     <div className="flex items-center gap-4">
       <div className="flex h-10 w-10 items-center justify-center rounded-full border border-accent-gold/40 bg-accent-gold/10">
-        <span className="font-display text-sm font-bold text-accent-gold-text">
+        <span className="font-display text-xl font-bold text-accent-gold-text">
           {number}
         </span>
       </div>
-      <h2 className="font-display text-2xl font-bold tracking-wide text-accent-gold">
+      <h2 className="font-display text-[34px] font-bold">
         {title}
       </h2>
     </div>
@@ -676,16 +673,16 @@ function CharacterEntry({
   archetype: string;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-5">
+    <div className="border-t-2 border-ink pt-4 pb-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <Link
             href={`/people/${slug}`}
-            className="font-display text-lg font-bold text-accent-gold-text hover:underline"
+            className="font-display text-xl font-bold text-accent-gold-text underline underline-offset-4"
           >
             {name}
           </Link>
-          <p className="font-mono text-[12px] uppercase tracking-wider text-accent-violet-text">
+          <p className="font-mono text-[12px] uppercase text-accent-violet-text">
             {title}
           </p>
         </div>
@@ -713,8 +710,8 @@ function CosmologyCard({
   description: string;
 }) {
   return (
-    <div className="rounded-lg border border-accent-cyan/20 bg-accent-cyan/5 p-4">
-      <h4 className="font-display text-sm font-bold text-accent-cyan">
+    <div className="rounded-[20px] bg-press-pale p-6 sm:p-8">
+      <h4 className="font-display text-xl font-bold">
         {title}
       </h4>
       <p className="mt-2 text-xs leading-relaxed text-text-muted">
@@ -733,7 +730,7 @@ function MythicThread({
 }) {
   return (
     <div className="border-l-2 border-accent-violet/40 pl-5">
-      <h4 className="font-display text-base font-bold text-accent-violet-text">
+      <h4 className="font-display text-xl font-bold">
         {title}
       </h4>
       <p className="mt-2 text-sm leading-relaxed text-text-muted">

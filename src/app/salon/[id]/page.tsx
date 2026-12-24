@@ -7,7 +7,6 @@ import { getSalonThread } from "@/lib/queries/salon";
 import { PageHero } from "@/components/ui/page-hero";
 import { buildMetadata } from "@/lib/seo";
 import { SalonThreadView } from "@/components/salon/salon-thread-view";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const dynamic = "force-dynamic";
 
@@ -33,13 +32,13 @@ export default async function SalonThreadPage({ params }: PageProps) {
   if (!unlocked) {
     return (
       <>
-        <PageHero title="THE SALON" subtitle="Oracle members only." label="oracle_only" backgroundImage={SECTION_HEADERS.salon} />
-        <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+        <PageHero tone="myth" title="The salon" subtitle="Oracle members only." />
+        <div className="mx-auto max-w-7xl px-5 py-16 *:max-w-2xl">
           <Link
             href="/premium#system"
-            className="inline-flex items-center gap-2 rounded-lg border border-accent-violet bg-accent-violet/15 px-6 py-3 font-mono text-sm font-bold text-accent-violet-text transition-all hover:bg-accent-violet/25"
+            className="press-btn border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            Become Oracle to enter →
+            Become Oracle to enter
           </Link>
         </div>
       </>
@@ -51,14 +50,14 @@ export default async function SalonThreadPage({ params }: PageProps) {
 
   return (
     <>
-      <PageHero title="THE SALON" subtitle={thread.title} label="oracle_salon" backgroundImage={SECTION_HEADERS.salon} />
-      <div className="mx-auto max-w-3xl px-4 py-12">
-        <Link href="/salon" className="font-mono text-xs text-text-muted hover:text-accent-violet-text">
+      <PageHero tone="myth" title="The salon" subtitle={thread.title} />
+      <div className="mx-auto max-w-7xl px-5 py-12 *:max-w-3xl">
+        <Link href="/salon" className="font-mono text-xs text-text-muted hover:text-accent-violet-text underline underline-offset-4">
           ← All threads
         </Link>
 
-        <div className="mt-4 rounded-xl border border-accent-violet/30 bg-gradient-to-b from-accent-violet/5 to-surface p-6">
-          <h1 className="font-display text-2xl font-bold text-text-primary">{thread.title}</h1>
+        <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 mt-4">
+          <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">{thread.title}</h1>
           <p className="mt-3 font-mono text-sm text-text-muted leading-relaxed whitespace-pre-line">
             {thread.prompt}
           </p>

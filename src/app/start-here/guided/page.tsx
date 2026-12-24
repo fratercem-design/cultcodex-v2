@@ -7,7 +7,6 @@
  */
 import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
 import {
   IconCrystalBall,
   IconTransmission,
@@ -16,7 +15,6 @@ import {
   IconMicrophone,
 } from "@/components/graphics/codex-icons";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/start-here/guided" },
@@ -137,20 +135,18 @@ const accentMap: Record<
 export default function GuidedPathPage() {
   return (
     <>
-      <PageHero
-        title="THE GUIDED PATH"
+      <PageHero tone="archive"
+        title="The guided path"
         subtitle="Five doorways. Pick what's pulling you."
-        backgroundImage={SECTION_HEADERS.threshold}
-      label="guided_path"
       />
 
       <div
-        className="mx-auto max-w-6xl px-4 py-12 space-y-12"
+        className="mx-auto max-w-7xl px-5 py-12 space-y-12"
       >
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted"
+          className="font-mono text-[12px] uppercase text-text-muted"
         >
           <Link href="/start-here" className="hover:text-accent-gold-text transition-colors">
             Enter the Codex
@@ -160,11 +156,9 @@ export default function GuidedPathPage() {
         </nav>
 
         {/* Mythic framing */}
-        <section className="text-center max-w-2xl mx-auto space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan">
-            {"/// path_i · guided_entry"}
-          </p>
-          <p className="font-display text-lg text-text-primary leading-relaxed">
+        <section className="max-w-2xl space-y-3">
+          <p className="text-xl font-bold text-ink">Path i</p>
+          <p className="font-display text-xl text-text-primary leading-relaxed">
             Forget categories. Forget chronology. Forget which host said what in
             year seven.
           </p>
@@ -182,13 +176,13 @@ export default function GuidedPathPage() {
               <Link
                 key={tile.title}
                 href={tile.href}
-                className={`group relative flex flex-col gap-4 rounded-lg border ${a.border} bg-surface p-6 transition-all ${a.hoverBorder} ${a.hoverBg} hover:-translate-y-0.5`}
+                className="border-t-2 border-ink pt-4 pb-5 group relative flex flex-col gap-4"
               >
-                <div className={`${a.icon} transition-transform group-hover:scale-110`}>
+                <div className={`${a.icon} transition-transform`}>
                   {tile.icon}
                 </div>
                 <div className="space-y-2">
-                  <h2 className={`font-display text-lg font-bold ${a.title}`}>
+                  <h2 className="font-display text-[34px] font-bold text-ink">
                     {tile.title}
                   </h2>
                   <p
@@ -204,47 +198,44 @@ export default function GuidedPathPage() {
                   {tile.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="font-mono text-[12px] uppercase tracking-wider px-2 py-0.5 rounded border border-border bg-elevated text-text-muted"
+                      className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
                 <span
-                  className={`font-mono text-[12px] uppercase tracking-widest ${a.question} inline-flex items-center gap-2 group-hover:gap-3 transition-all mt-1`}
+                  className={`font-mono text-[12px] uppercase ${a.question} inline-flex items-center gap-2 group-hover:gap-3 transition-all mt-1`}
                 >
-                  Enter this doorway <span aria-hidden>→</span>
+                  Enter this doorway
                 </span>
               </Link>
             );
           })}
         </section>
 
-        <MysticalDivider />
 
         {/* Escape hatches */}
-        <section className="text-center space-y-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// none of these? try another path"}
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
+        <section className="space-y-4">
+          <p className="text-xl font-bold text-ink">None of these? try another path</p>
+          <div className="flex flex-wrap gap-3">
             <Link
               href="/topics"
-              className="font-mono text-xs uppercase tracking-widest px-4 py-2 rounded border border-accent-cyan/30 text-accent-cyan hover:bg-accent-cyan-dim hover:border-accent-cyan/60 transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
             >
-              Explore all signals →
+              Explore all signals
             </Link>
             <Link
               href="/episodes"
-              className="font-mono text-xs uppercase tracking-widest px-4 py-2 rounded border border-accent-violet/30 text-accent-violet-text hover:bg-accent-violet-dim hover:border-accent-violet/60 transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
             >
-              Full archive →
+              Full archive
             </Link>
             <Link
               href="/search"
-              className="font-mono text-xs uppercase tracking-widest px-4 py-2 rounded border border-accent-gold/30 text-accent-gold-text hover:bg-accent-gold-dim hover:border-accent-gold/60 transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
             >
-              Search directly →
+              Search directly
             </Link>
           </div>
         </section>

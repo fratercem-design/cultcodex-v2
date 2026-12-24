@@ -6,7 +6,7 @@
  * section on a /collections/[slug] page the same visual rhythm.
  *
  * Usage:
- *   <SectionBlock eyebrow="/// signal_chips" accent="gold">…</SectionBlock>
+ *   <SectionBlock eyebrow="Signal chips" accent="gold">…</SectionBlock>
  */
 import { accentFor } from "./collection-accents";
 import type { CollectionAccent } from "@/lib/collections/themed-collections";
@@ -37,7 +37,7 @@ export function SectionBlock({
       <div className="flex-1 min-w-0 space-y-4">
         <div className="space-y-1">
           <p
-            className={`font-mono text-[12px] uppercase tracking-[0.12em] ${a.eyebrow}`}
+            className={`font-mono text-[12px] uppercase ${a.eyebrow}`}
           >
             {eyebrow}
           </p>

@@ -17,11 +17,8 @@ import { trustedSummary } from "@/lib/format/speculative-summary";
 import { renderWithTimestamps } from "@/lib/format/render-timestamps";
 import { HumanReviewBadge } from "@/components/ui/human-review-badge";
 import { SplitSummaryCard } from "@/components/episodes/split-summary";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { EpisodeHero } from "@/components/episodes/episode-hero";
-import { EpisodeGlanceBar } from "@/components/episodes/episode-glance-bar";
 import { SectionCard } from "@/components/ui/section-card";
-import { TerminalPanel } from "@/components/ui/terminal-panel";
 import { MetaRow } from "@/components/ui/meta-row";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { EntityChipList } from "@/components/archive/entity-chip-list";
@@ -55,9 +52,11 @@ import { TranscriptBadge } from "@/components/ui/transcript-badge";
 import { ProvenanceBadge } from "@/components/ui/provenance-badge";
 import { SuggestCorrection } from "@/components/ui/suggest-correction";
 import { AnnotationSection } from "@/components/annotations/annotation-section";
-import { ColorLegend } from "@/components/ui/color-legend";
+import { getTier } from "@/lib/subscription-tiers";
 import Link from "next/link";
 import type { Metadata } from "next";
+
+const initiateTier = getTier("access");
 
 // ISR: rendered on first visit as a signed-out visitor with no query string,
 // then served from cache (refreshed at most every 10 minutes). Nothing here
@@ -240,109 +239,64 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
         ),
       }}
     />
-    {episode.series && (
-      <nav className="mx-auto max-w-7xl px-4 pt-4">
-        <ol className="flex items-center gap-2 font-mono text-xs text-text-muted">
-          <li><Link href="/series" className="hover:text-accent-cyan transition-colors">Series</Link></li>
-          <li>/</li>
-          <li><Link href={`/series/${episode.series.slug}`} className="hover:text-accent-cyan transition-colors">{episode.series.title}</Link></li>
-          <li>/</li>
-          <li className="text-text-primary">{epNum ?? episode.title}</li>
-        </ol>
-      </nav>
-    )}
     <EpisodeHero
       title={cleanTitle(episode.title)}
       subtitle={summaryShort ?? ""}
-      thumbnailUrl={episode.thumbnailUrl}
       episodeNumber={episode.episodeNumber}
-      contentType={episode.contentType}
-      series={episode.series ? { title: episode.series.title, slug: episode.series.slug } : null}
-    />
-    <Breadcrumbs items={[
-      { label: "Home", href: "/" },
-      { label: "Episodes", href: "/episodes" },
-      { label: episode.title },
-    ]} />
-    <EpisodeGlanceBar
-      contentType={episode.contentType}
-      series={episode.series ? { title: episode.series.title, slug: episode.series.slug } : null}
       airDate={episode.airDate}
       duration={episode.duration}
-      guestCount={actualGuests.length}
-      era={
-        era
-          ? { id: era.id, label: era.label, sigil: era.sigil, color: era.color }
-          : null
-      }
+      contentType={episode.contentType}
+      series={episode.series ? { title: episode.series.title, slug: episode.series.slug } : null}
+      era={era ? { id: era.id, label: era.label } : null}
     />
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <div className="grid gap-6 lg:grid-cols-3">
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-9">
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-3">
         {/* Main content */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Video embed */}
-          {episode.youtubeVideoId && episode.status !== "unavailable" && (
-            <ViewerYouTubeEmbed
-              videoId={episode.youtubeVideoId}
-              title={episode.title}
-            />
-          )}
-
-          {/* Rumble embed — show when no YouTube available */}
-          {episode.rumbleVideoId && (!episode.youtubeVideoId || episode.status === "unavailable") && (
-            <div className="relative w-full overflow-hidden rounded-lg border border-emerald-500/20 bg-void aspect-video">
-              <ViewerRumbleEmbed
-                embedId={episode.rumbleEmbedId ?? episode.rumbleVideoId}
-                title={episode.title}
-              />
-            </div>
-          )}
-
-          {/* Unavailable notice — only if NO playable source exists */}
-          {episode.status === "unavailable" && !episode.rumbleVideoId && (
-            <div className="relative w-full overflow-hidden rounded-lg border border-amber-500/30 bg-amber-500/5 aspect-video flex flex-col items-center justify-center gap-3 text-center px-6">
-              <svg className="h-10 w-10 text-amber-500/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
-              </svg>
-              <p className="font-mono text-sm text-amber-400">Video unavailable</p>
-              <p className="font-mono text-[12px] text-text-muted">This episode&apos;s video has been privatized or removed. Browse the transcript, quotes, and metadata below.</p>
-            </div>
-          )}
-
-          {/* No media at all — archive stub */}
-          {!episode.youtubeVideoId && !episode.rumbleVideoId && episode.status !== "unavailable" && (
-            <div className="relative w-full overflow-hidden rounded-lg border border-border bg-surface aspect-video flex flex-col items-center justify-center gap-3 text-center px-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-gold/10">
-                <span className="text-2xl">📼</span>
+          <div className="on-dark space-y-5 rounded-[20px] bg-press-ink p-4 text-white sm:p-7">
+            {episode.youtubeVideoId && episode.status !== "unavailable" ? (
+              <ViewerYouTubeEmbed videoId={episode.youtubeVideoId} title={episode.title} />
+            ) : episode.rumbleVideoId ? (
+              // Rumble — used when YouTube has no playable copy
+              <div className="relative aspect-video w-full overflow-hidden rounded-[10px]">
+                <ViewerRumbleEmbed embedId={episode.rumbleEmbedId ?? episode.rumbleVideoId} title={episode.title} />
               </div>
-              <p className="font-mono text-sm text-text-muted">No video linked yet</p>
-              <p className="font-mono text-[12px] text-text-muted">This episode is archived from metadata. Check the transcript, summary, and quotes below.</p>
-            </div>
-          )}
-
-          {/* Watch externally CTAs */}
-          <div className="flex flex-wrap gap-2">
-            {episode.youtubeVideoId && episode.status !== "unavailable" && (
-              <a
-                href={`https://www.youtube.com/watch?v=${episode.youtubeVideoId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded border border-red-500/30 bg-red-500/10 px-4 py-2 font-mono text-xs text-red-400 transition hover:bg-red-500/20"
-              >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path fill="#fff" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-                Watch on YouTube
-              </a>
+            ) : (
+              <div className="py-8">
+                <h2 className="text-4xl">
+                  {episode.status === "unavailable" ? "This video is gone" : "No video linked yet"}
+                </h2>
+                <p className="mt-3 max-w-[56ch] text-lg leading-normal">
+                  {episode.status === "unavailable"
+                    ? "It was made private or removed. The transcript, quotes and details the archive kept are below."
+                    : "This episode is archived from its metadata. Check the transcript, summary and quotes below."}
+                </p>
+              </div>
             )}
-            {episode.rumbleVideoId && (
-              <a
-                href={`https://rumble.com/${episode.rumbleVideoId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 font-mono text-xs text-emerald-400 transition hover:bg-emerald-500/20"
-              >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-                Watch on Rumble
-              </a>
+
+            {((episode.youtubeVideoId && episode.status !== "unavailable") || episode.rumbleVideoId) && (
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-lg font-semibold">
+                {episode.youtubeVideoId && episode.status !== "unavailable" && (
+                  <a
+                    href={`https://www.youtube.com/watch?v=${episode.youtubeVideoId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-press-yellow"
+                  >
+                    Watch on YouTube
+                  </a>
+                )}
+                {episode.rumbleVideoId && (
+                  <a
+                    href={`https://rumble.com/${episode.rumbleVideoId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-press-yellow"
+                  >
+                    Watch on Rumble
+                  </a>
+                )}
+              </div>
             )}
           </div>
 
@@ -409,7 +363,7 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
 
                     {/* Guests (inline for mobile) — hosts filtered out */}
                     {actualGuests.length > 0 && (
-                      <SectionCard headingLevel={2} title={`Guests (${actualGuests.length})`} accent="gold">
+                      <SectionCard headingLevel={2} title={`Guests (${actualGuests.length})`}>
                         <div className="flex flex-wrap gap-1.5">
                           {actualGuests.map((g) => (
                             <Link
@@ -426,7 +380,7 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
 
                     {/* Topics (inline for mobile) */}
                     {episode.topics.length > 0 && (
-                      <SectionCard headingLevel={2} title={`Topics (${episode.topics.length})`} accent="cyan">
+                      <SectionCard headingLevel={2} title={`Topics (${episode.topics.length})`}>
                         <div className="flex flex-wrap gap-1.5">
                           {episode.topics.map((t) => (
                             <Link
@@ -508,7 +462,7 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
                         .slice(0, 3);
                       if (topicsWithDesc.length === 0) return null;
                       return (
-                        <SectionCard headingLevel={2} title="🐇 Go Deeper">
+                        <SectionCard headingLevel={2} title="Go deeper">
                           <p className="text-xs text-text-muted mb-4">
                             Explore the ideas at the heart of this episode
                           </p>
@@ -552,13 +506,11 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
                   // URL's HTML entirely (it only existed inside the JSON-LD and
                   // RSC <script> payloads, which are not page text to Google).
                   transcript: (
-                    <TerminalPanel header="TRANSCRIPT">
-                      <ViewerTranscript
-                        blocks={transcriptBlocks}
-                        hasVideoEmbed={!!episode.youtubeVideoId || !!episode.rumbleEmbedId}
-                        episodeSlug={episode.slug}
-                      />
-                    </TerminalPanel>
+                    <ViewerTranscript
+                      blocks={transcriptBlocks}
+                      hasVideoEmbed={!!episode.youtubeVideoId || !!episode.rumbleEmbedId}
+                      episodeSlug={episode.slug}
+                    />
                   ),
                 } : {}),
                 decode: (
@@ -613,7 +565,7 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Meta */}
-          <SectionCard headingLevel={2} title="Metadata">
+          <SectionCard headingLevel={2} title="Details">
             <div className="space-y-0">
               {epNum && <MetaRow label="Episode" value={epNum} />}
               <MetaRow label="Aired" value={formatDate(episode.airDate)} />
@@ -667,34 +619,26 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
             commentCount={commentsData.totalCount}
           />
 
-          {/* Color legend */}
-          <ColorLegend />
-
           {/* Upgrade CTA — hidden client-side once the viewer is a member */}
           <HideForMembers>
-            <div className="rounded-lg border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-surface p-5 space-y-3">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">{"/// initiate_layer"}</p>
-              <p className="font-mono text-xs font-bold text-accent-gold-text">Observers see the surface.</p>
-              <ul className="space-y-1.5">
+            <section className="on-dark rounded-[20px] bg-press-blue p-6 text-white">
+              <h2 className="text-4xl">See under the surface</h2>
+              <ul className="mt-4">
                 {[
-                  "Decode Mode — AI analysis of every episode",
+                  "Decode Mode: AI analysis of every episode",
                   "Ask the Oracle across the whole archive",
-                  "The Psychenomicon — the archive's living myth engine",
-                  "Add annotations & help shape the canon",
+                  "The Psychenomicon, the archive's living myth engine",
+                  "Add annotations and help shape the canon",
                 ].map((f) => (
-                  <li key={f} className="flex items-start gap-2 font-mono text-[12px] text-text-muted">
-                    <span className="text-accent-gold-text mt-0.5">✦</span>
+                  <li key={f} className="border-t border-white py-2.5 text-[17px] leading-snug">
                     {f}
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/premium"
-                className="block w-full rounded-lg border border-accent-gold bg-accent-gold/15 px-4 py-2.5 text-center font-mono text-xs font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25"
-              >
-                Become Initiate+ — $10/mo
+              <Link href="/premium" className="press-btn mt-3 w-full bg-press-yellow text-press-ink hover:bg-white">
+                Join for ${initiateTier.priceMonthly} a month
               </Link>
-            </div>
+            </section>
           </HideForMembers>
 
           {/* Guests — hosts filtered out */}
@@ -720,15 +664,6 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
                 }))}
               />
             </SectionCard>
-          )}
-
-          {/* Era neighbors — prev/next published episode within the same era */}
-          {era && (eraNeighbors.previous || eraNeighbors.next) && (
-            <EraNeighbors
-              era={{ id: era.id, label: era.label, sigil: era.sigil, color: era.color }}
-              previous={eraNeighbors.previous}
-              next={eraNeighbors.next}
-            />
           )}
 
           {/* Semantic cross-references — related moments from other episodes */}
@@ -761,6 +696,7 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
           )}
         </div>
       </div>
+      <EraNeighbors previous={eraNeighbors.previous} next={eraNeighbors.next} />
     </div>
     </EpisodeViewerProvider>
   );

@@ -17,10 +17,7 @@ export async function SavedSearchesBlock({ userId, limit = 4 }: Props) {
     <section className="space-y-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div className="space-y-1">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text">
-            {"/// saved_searches"}
-          </p>
-          <h2 className="font-display text-xl font-bold text-accent-violet-text">
+          <h2 className="font-display text-[34px] font-bold text-ink">
             Searches{" "}
             <span className="font-mono text-sm font-normal text-text-muted">
               · {all.length}
@@ -30,15 +27,15 @@ export async function SavedSearchesBlock({ userId, limit = 4 }: Props) {
       </div>
 
       {all.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface/50 p-8 text-center space-y-3">
+        <div className="border-t-2 border-ink pt-4 pb-5 space-y-3">
           <p className="text-sm text-text-muted">
-            No saved searches yet. Save complex queries from <Link href="/search/deep" className="text-accent-violet-text hover:underline">Deep Search</Link> or the Oracle.
+            No saved searches yet. Save complex queries from <Link href="/search/deep" className="text-accent-violet-text underline underline-offset-4">Deep Search</Link> or the Oracle.
           </p>
           <Link
             href="/search/deep"
-            className="inline-flex items-center gap-2 rounded border border-border px-4 py-2 font-mono text-[12px] uppercase tracking-widest text-text-primary transition-colors hover:border-text-muted/50 hover:bg-surface"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            Open Deep Search <span aria-hidden>→</span>
+            Open Deep Search
           </Link>
         </div>
       ) : (
@@ -48,14 +45,14 @@ export async function SavedSearchesBlock({ userId, limit = 4 }: Props) {
             return (
               <li
                 key={s.id}
-                className="group flex items-start justify-between gap-3 rounded-lg border border-accent-violet/10 bg-surface p-3 hover:border-accent-violet/40 transition-colors"
+                className="rounded-[20px] bg-press-pale p-6 sm:p-8 group flex items-start justify-between gap-3"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     {s.pinned && (
                       <span className="text-[12px] text-accent-violet-text" aria-label="Pinned">★</span>
                     )}
-                    <span className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                    <span className="font-mono text-[12px] uppercase text-text-muted">
                       {s.kind}
                     </span>
                     {eraLabel && (

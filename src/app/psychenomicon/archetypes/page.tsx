@@ -24,18 +24,16 @@ export default async function ArchetypesIndexPage() {
   if (!canRead) {
     return (
       <div className="min-h-screen bg-void flex items-center justify-center">
-        <div className="text-center space-y-4 px-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text">
-            {"/// initiate_only"}
-          </p>
+        <div className="space-y-4 px-4">
+          <p className="text-xl font-bold text-ink">Initiate only</p>
           <p className="font-display text-xl font-bold text-text-primary">
             Archetype atlas sealed.
           </p>
           <Link
             href="/premium#access"
-            className="inline-flex items-center gap-2 rounded border border-accent-violet/50 bg-accent-violet/10 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/20 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            Become Initiate+ →
+            Become Initiate+
           </Link>
         </div>
       </div>
@@ -47,12 +45,12 @@ export default async function ArchetypesIndexPage() {
 
   return (
     <div className="min-h-screen bg-void">
-      <header className="border-b border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void py-10 px-4">
-        <div className="mx-auto max-w-5xl space-y-2">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
+      <header className="border-b border-accent-violet/20 py-10 px-4">
+        <div className="max-w-5xl space-y-2">
+          <p className="font-mono text-[12px] uppercase text-accent-violet-text">
             ψ PSYCHENOMICON · ARCHETYPES ψ
           </p>
-          <h1 className="font-display text-2xl font-bold text-text-primary">
+          <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">
             The Archetype Atlas
           </h1>
           <p className="text-xs text-text-muted max-w-2xl">
@@ -69,14 +67,12 @@ export default async function ArchetypesIndexPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-6">
         {archetypes.length === 0 ? (
-          <div className="py-20 text-center space-y-3">
-            <p className="font-mono text-4xl text-accent-violet-text/55">ψ</p>
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-              {"/// no_archetypes_recorded"}
-            </p>
-            <p className="text-sm text-text-muted max-w-sm mx-auto">
+          <div className="py-20 space-y-3">
+            <p className="font-mono text-4xl text-accent-violet-text">ψ</p>
+            <p className="text-xl font-bold text-ink">No archetypes recorded</p>
+          <p className="text-sm text-text-muted max-w-sm">
               Archetypes will appear here as entities are tagged across the
               Psychenomicon chapters.
             </p>
@@ -89,17 +85,17 @@ export default async function ArchetypesIndexPage() {
                 <Link
                   key={archetype.slug}
                   href={`/psychenomicon/archetypes/${archetype.slug}`}
-                  className="group rounded-lg border border-border bg-surface p-5 hover:border-accent-violet/40 hover:bg-accent-violet/5 transition-all space-y-4"
+                  className="border-t-2 border-ink pt-4 pb-5 group space-y-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <p
-                        className="font-display text-lg font-bold leading-tight"
+                        className="font-display text-xl font-bold leading-tight"
                         style={{ color: hex }}
                       >
                         {archetype.name}
                       </p>
-                      <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                      <p className="font-mono text-[12px] uppercase text-text-muted">
                         {archetype.entityCount}{" "}
                         {archetype.entityCount === 1 ? "entity" : "entities"}
                       </p>
@@ -146,8 +142,8 @@ export default async function ArchetypesIndexPage() {
                     </div>
                   )}
 
-                  <p className="font-mono text-[12px] text-accent-violet-text/70 group-hover:text-accent-violet-text transition-colors">
-                    Open atlas →
+                  <p className="font-mono text-[12px] text-accent-violet-text group-hover:text-accent-violet-text transition-colors">
+                    Open atlas
                   </p>
                 </Link>
               );
@@ -158,15 +154,15 @@ export default async function ArchetypesIndexPage() {
         <div className="pt-6 border-t border-border flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/psychenomicon"
-            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors"
+            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4"
           >
             ← Return to Psychenomicon
           </Link>
           <Link
             href="/psychenomicon/entities"
-            className="font-mono text-[12px] text-accent-violet-text/70 hover:text-accent-violet-text transition-colors"
+            className="font-mono text-[12px] text-accent-violet-text hover:text-accent-violet-text transition-colors underline underline-offset-4"
           >
-            All entities →
+            All entities
           </Link>
         </div>
       </div>

@@ -6,9 +6,9 @@ interface PageShellProps {
 
 export function PageShell({ title, subtitle, children }: PageShellProps) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-5 py-8">
       <div className="mb-8">
-        <h1 className="font-mono text-2xl font-bold tracking-tight text-accent-gold">
+        <h1 className="font-mono font-bold text-[clamp(44px,6.4vw,92px)] text-ink">
           {title}
         </h1>
         {subtitle && (

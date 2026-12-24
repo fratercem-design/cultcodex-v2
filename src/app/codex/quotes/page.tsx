@@ -15,7 +15,6 @@ import { getSavedQuotes } from "@/lib/queries/codex";
 import { PageHero } from "@/components/ui/page-hero";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate } from "@/lib/format/date";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/codex/quotes" },
@@ -32,20 +31,18 @@ export default async function CodexQuotesPage() {
   return (
     <div>
       <PageHero
-        title="SAVED QUOTES"
+        title="Saved quotes"
         subtitle={
           rows.length === 0
             ? "No moments saved yet."
             : `${rows.length} moment${rows.length === 1 ? "" : "s"} in your codex`
         }
-        backgroundImage={SECTION_HEADERS.codex}
-      label="saved_quotes"
       />
 
       <div
-        className="mx-auto max-w-4xl px-4 py-10 space-y-6"
+        className="mx-auto max-w-7xl px-5 py-10 space-y-6"
       >
-        <nav className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+        <nav className="font-mono text-[12px] uppercase text-text-muted">
           <Link href="/codex" className="hover:text-accent-gold-text transition-colors">
             ← Back to your codex
           </Link>
@@ -57,12 +54,12 @@ export default async function CodexQuotesPage() {
               message="No moments saved yet"
               suggestion="Browse /quotes and tap the star to start collecting lines that land."
             />
-            <div className="text-center">
+            <div>
               <Link
                 href="/quotes"
-                className="inline-flex items-center gap-2 rounded border border-accent-violet/40 bg-accent-violet/10 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text transition-all hover:bg-accent-violet/20"
+                className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
               >
-                Browse quotes <span aria-hidden>→</span>
+                Browse quotes
               </Link>
             </div>
           </>
@@ -71,9 +68,9 @@ export default async function CodexQuotesPage() {
             {rows.map((row) => (
               <li
                 key={row.id}
-                className="rounded-lg border border-accent-violet/10 bg-surface p-6 hover:border-accent-violet/40 transition-colors"
+                className="rounded-[20px] bg-press-pale p-6 sm:p-8"
               >
-                <blockquote className="font-display text-base leading-relaxed text-text-primary">
+                <blockquote className="font-display text-xl leading-relaxed text-text-primary">
                   &ldquo;{row.quote.text}&rdquo;
                 </blockquote>
                 {row.quote.context && (
@@ -95,12 +92,12 @@ export default async function CodexQuotesPage() {
                     {row.quote.speaker ? (
                       <Link
                         href={`/people/${row.quote.speaker.slug}`}
-                        className="font-mono text-[12px] uppercase tracking-widest text-accent-violet-text hover:underline"
+                        className="font-mono text-[12px] text-accent-violet-text underline underline-offset-4"
                       >
                         {row.quote.speaker.displayName}
                       </Link>
                     ) : (
-                      <span className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                      <span className="font-mono text-[12px] uppercase text-text-muted">
                         Unknown speaker
                       </span>
                     )}
@@ -111,7 +108,7 @@ export default async function CodexQuotesPage() {
                         </span>
                         <Link
                           href={`/episodes/${row.quote.episode.slug}#quote-${row.quote.id}`}
-                          className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors"
+                          className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4"
                         >
                           {row.quote.episode.episodeNumber != null && (
                             <>
@@ -124,7 +121,7 @@ export default async function CodexQuotesPage() {
                       </>
                     )}
                   </div>
-                  <span className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                  <span className="font-mono text-[12px] uppercase text-text-muted">
                     saved {formatDate(row.createdAt)}
                   </span>
                 </div>

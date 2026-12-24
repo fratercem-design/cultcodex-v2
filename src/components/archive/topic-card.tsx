@@ -17,9 +17,9 @@ export function TopicCard({ topic }: TopicCardProps) {
   return (
     <Link
       href={`/topics/${topic.slug}`}
-      className="group block rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-purple/30 hover:bg-elevated"
+      className="border-t-2 border-ink pt-4 pb-5 group block"
     >
-      <h3 className="font-sans text-sm font-medium text-text-primary group-hover:text-accent-violet-text transition-colors">
+      <h3 className="font-sans text-xl font-medium transition-colors text-ink group-hover:text-evidence">
         {topic.title}
       </h3>
       {topic.description && (

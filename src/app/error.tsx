@@ -18,32 +18,29 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
-      <span className="text-5xl">⚠️</span>
-      <h1 className="mt-4 font-display text-2xl font-bold text-accent-gold">
-        Something Went Wrong
-      </h1>
-      <p className="mt-2 font-mono text-sm text-text-muted">
-        This page couldn&apos;t load. If the archive is briefly unavailable, trying again
-        in a minute usually works.
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-14">
+      <h1 className="heading-1">Something went wrong</h1>
+      <p className="mt-6 max-w-[54ch] text-xl leading-normal">
+        This page couldn&apos;t load. If the archive is briefly unavailable, trying again in a minute
+        usually works.
       </p>
       {error.digest && (
-        <p className="mt-1 font-mono text-[12px] text-text-muted">
+        <p className="mt-3 text-[17px] text-ink-2">
           Error ID: {error.digest}
         </p>
       )}
-      <div className="mt-6 flex gap-3">
+      <div className="mt-8 flex flex-wrap gap-3">
         <button
           onClick={reset}
-          className="rounded-lg border border-accent-gold bg-accent-gold/10 px-4 py-2 font-mono text-xs text-accent-gold-text transition-colors hover:bg-accent-gold/20"
+          className="press-btn bg-press-ink text-white hover:bg-press-blue"
         >
-          Try Again
+          Try again
         </button>
         <Link
           href="/"
-          className="rounded-lg border border-border px-4 py-2 font-mono text-xs text-text-muted transition-colors hover:border-accent-gold/30 hover:text-text-primary"
+          className="press-btn border-2 border-ink text-ink hover:bg-press-pale"
         >
-          Return Home
+          Go to the homepage
         </Link>
       </div>
     </div>

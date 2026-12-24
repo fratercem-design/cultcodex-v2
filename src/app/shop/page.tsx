@@ -10,10 +10,8 @@ import {
   PRICING_APPROVED,
   itemsForHouse,
   productUrl,
-  type House,
   type MerchItem,
 } from "@/lib/merch";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = buildMetadata({
   title: "Vestments of the Cult — CultCodex Shop",
@@ -22,43 +20,36 @@ export const metadata: Metadata = buildMetadata({
   path: "/shop",
 });
 
-const HOUSE_ACCENT: Record<House, { text: string; border: string; rule: string }> = {
-  signal:  { text: "text-accent-gold-text",       border: "border-accent-gold/30",   rule: "bg-accent-gold/40" },
-  shadow:  { text: "text-accent-violet-text", border: "border-accent-violet/40", rule: "bg-accent-violet/50" },
-  archive: { text: "text-accent-cyan",        border: "border-accent-cyan/30",   rule: "bg-accent-cyan/40" },
-};
-
 function ProductCard({ item }: { item: MerchItem }) {
-  const accent = HOUSE_ACCENT[item.house];
   return (
     <a
       href={productUrl(item)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group flex flex-col rounded-lg border ${accent.border} bg-surface transition-colors hover:border-accent-gold/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-gold`}
+      className="group flex flex-col"
     >
-      <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-t-lg bg-void p-6">
+      <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-[20px] bg-press-ink p-6">
         <Image
           src={item.art}
           alt={item.name}
           width={360}
           height={430}
-          className="max-h-[240px] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+          className="max-h-[240px] w-auto object-contain transition-transform duration-300"
         />
       </div>
-      <div className="flex flex-1 flex-col gap-2 border-t border-border p-4">
-        <p className={`font-mono text-[12px] uppercase tracking-[0.24em] ${accent.text}`}>
+      <div className="flex flex-1 flex-col gap-2 pt-4">
+        <p className="text-[17px] text-ink-2">
           {item.product}
         </p>
-        <h3 className="font-serif text-lg font-bold text-text-primary">{item.name}</h3>
+        <h3 className="text-2xl font-bold group-hover:text-evidence">{item.name}</h3>
         <p className="flex-1 text-sm text-text-muted">{item.blurb}</p>
-        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-text-muted">
+        <p className="font-mono text-[12px] uppercase text-text-muted">
           {item.colourways.join(" · ")}
         </p>
         <div className="mt-1 flex items-baseline justify-between border-t border-border pt-3">
-          <span className="font-mono text-base tabular-nums text-accent-gold-text">${item.price}</span>
-          <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted group-hover:text-accent-gold-text">
-            View →
+          <span className="text-xl font-bold tabular-nums">${item.price}</span>
+          <span className="text-[17px] underline underline-offset-4">
+            View
           </span>
         </div>
       </div>
@@ -69,17 +60,15 @@ function ProductCard({ item }: { item: MerchItem }) {
 export default function ShopPage() {
   return (
     <>
-      <PageHero
-        title="VESTMENTS OF THE CULT"
+      <PageHero tone="play"
+        title="Vestments of the cult"
         subtitle="Ten designs, three houses, and the editions that cannot be reprinted"
-        backgroundImage={SECTION_HEADERS.initiation}
-        label="the shop"
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 space-y-14">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-14">
         {!PRICING_APPROVED && (
-          <div className="rounded-lg border border-accent-sulphur/40 bg-accent-sulphur/5 px-4 py-3 font-mono text-[12px] text-text-muted">
-            <span className="text-accent-sulphur">Coming soon —</span> the designs below are
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 font-mono text-[12px] text-text-muted">
+            <span className="text-accent-gold-text">Coming soon —</span> the designs below are
             final, but the store is not open yet. Prices are provisional and the product links
             go live when the shop opens.
           </div>
@@ -93,22 +82,21 @@ export default function ShopPage() {
 
         {HOUSE_ORDER.map((house) => {
           const meta = HOUSES[house];
-          const accent = HOUSE_ACCENT[house];
           const items = itemsForHouse(house);
           return (
             <section key={house} aria-labelledby={`house-${house}`}>
-              <div className="mb-6 border-t border-border pt-5">
+              <div className="mb-6 border-t-3 border-ink pt-5">
                 <a
                   href={meta.href}
                   target={meta.href.startsWith("http") ? "_blank" : undefined}
                   rel={meta.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className={`font-mono text-[12px] uppercase tracking-[0.24em] ${accent.text} hover:underline`}
+                  className="press-link text-[17px]"
                 >
                   {meta.handle}
                 </a>
                 <h2
                   id={`house-${house}`}
-                  className="mt-2 font-serif text-2xl font-black tracking-tight text-text-primary"
+                  className="mt-2 font-serif text-[34px] font-black"
                 >
                   {meta.title}
                 </h2>
@@ -124,12 +112,12 @@ export default function ShopPage() {
         })}
 
         <section aria-labelledby="editions" className="border-t border-border pt-5">
-          <p className="font-mono text-[12px] uppercase tracking-[0.24em] text-accent-sulphur">
-            made by hand
+          <p className="font-mono text-[12px] uppercase text-accent-gold-text">
+            Made by hand
           </p>
           <h2
             id="editions"
-            className="mt-2 font-serif text-2xl font-black tracking-tight text-text-primary"
+            className="mt-2 font-serif text-[34px] font-black"
           >
             The Numbered Editions
           </h2>
@@ -141,11 +129,11 @@ export default function ShopPage() {
             {EDITIONS.map((ed) => (
               <article
                 key={ed.name}
-                className="rounded-lg border border-border border-t-2 border-t-accent-sulphur/60 bg-surface p-5"
+                className="border-t-2 border-ink pt-4 pb-5"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <h3 className="font-serif text-lg font-bold text-text-primary">{ed.name}</h3>
-                  <span className="font-mono text-[12px] uppercase tracking-[0.18em] text-accent-sulphur">
+                  <h3 className="font-serif text-xl font-bold">{ed.name}</h3>
+                  <span className="font-mono text-[12px] uppercase text-accent-gold-text">
                     {ed.run}
                   </span>
                 </div>
@@ -155,7 +143,7 @@ export default function ShopPage() {
           </div>
           <p className="mt-5 font-mono text-[12px] text-text-muted">
             Editions are enquiry-only —{" "}
-            <Link href="/contact" className="text-accent-gold-text hover:underline">
+            <Link href="/contact" className="text-accent-gold-text underline underline-offset-4">
               get in touch
             </Link>{" "}
             for availability.

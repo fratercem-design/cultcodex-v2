@@ -100,7 +100,7 @@ export default async function AdminClapsPage() {
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-display text-lg font-bold text-text-primary">{h.nickname}</span>
               <span className="font-mono text-sm text-accent-cyan">👏 × {h.tokens}</span>
-              {h.hidden && <span className="font-mono text-[12px] uppercase text-red-400/70">hidden</span>}
+              {h.hidden && <span className="font-mono text-[12px] uppercase text-red-400">hidden</span>}
               {h.claps.some((c) => c.spotlightUntil && c.spotlightUntil > now) && (
                 <span className="font-mono text-[12px] uppercase text-accent-gold-text">clapping now</span>
               )}

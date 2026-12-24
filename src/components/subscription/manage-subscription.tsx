@@ -39,7 +39,7 @@ export function ManageSubscription({
 
   if (isAdmin) {
     return (
-      <div className="rounded-lg border border-accent-gold/30 bg-surface p-4">
+      <div className="rounded-[20px] bg-press-pale p-6 sm:p-8">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs text-accent-gold-text font-bold">ADMIN</span>
@@ -51,7 +51,7 @@ export function ManageSubscription({
             <button
               onClick={openPortal}
               disabled={loading}
-              className="rounded border border-border px-3 py-1.5 font-mono text-[12px] text-text-muted transition-colors hover:text-text-primary hover:border-accent-gold/30 disabled:opacity-50"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale disabled:opacity-50"
             >
               {loading ? "..." : "Test billing portal"}
             </button>
@@ -66,7 +66,7 @@ export function ManageSubscription({
 
   if (status === "active" && periodEnd) {
     return (
-      <div className="rounded-lg border border-accent-gold/30 bg-surface p-4">
+      <div className="rounded-[20px] bg-press-pale p-6 sm:p-8">
         <div className="flex items-center justify-between">
           <div>
             <span className="font-mono text-xs text-accent-gold-text font-bold">
@@ -79,7 +79,7 @@ export function ManageSubscription({
           <button
             onClick={openPortal}
             disabled={loading}
-            className="rounded border border-border px-3 py-1.5 font-mono text-[12px] text-text-muted transition-colors hover:text-text-primary hover:border-accent-gold/30 disabled:opacity-50"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale disabled:opacity-50"
           >
             {loading ? "..." : "Manage"}
           </button>

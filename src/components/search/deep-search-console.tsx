@@ -126,7 +126,7 @@ export function DeepSearchConsole() {
     <div className="space-y-8">
       {/* Concept chip input */}
       <div className="space-y-3">
-        <label className="block text-xs font-medium uppercase tracking-widest text-text-muted">
+        <label className="block text-xs font-medium uppercase text-text-muted">
           Concepts — up to 5
         </label>
         <div
@@ -169,7 +169,7 @@ export function DeepSearchConsole() {
       {/* Threshold + Era filters */}
       <div className="flex flex-wrap gap-6 items-start">
         <div className="space-y-2">
-          <label className="block text-xs font-medium uppercase tracking-widest text-text-muted">
+          <label className="block text-xs font-medium uppercase text-text-muted">
             Match sensitivity
           </label>
           <div className="flex gap-2">
@@ -191,13 +191,13 @@ export function DeepSearchConsole() {
         </div>
 
         <div className="space-y-2">
-          <label className="block text-xs font-medium uppercase tracking-widest text-text-muted">
+          <label className="block text-xs font-medium uppercase text-text-muted">
             Filter by era
           </label>
           <select
             value={eraId}
             onChange={(e) => setEraId(e.target.value)}
-            className="rounded-lg px-3 py-1.5 text-sm text-text-primary border focus:border-accent-violet/60 focus:outline-none"
+            className="press-input"
             style={{ backgroundColor: "var(--term-panel)", borderColor: "var(--term-line-2)" }}
           >
             <option value="">All eras</option>
@@ -253,8 +253,8 @@ export function DeepSearchConsole() {
 
       {/* Subscription gate */}
       {gated && (
-        <div className="rounded-xl border border-violet-900/50 bg-violet-950/30 p-6 text-center space-y-3">
-          <p className="text-violet-200 font-medium">Deep Search is a subscriber feature.</p>
+        <div className="border-t-2 border-ink pt-4 pb-5 space-y-3">
+          <p className="text-ink font-medium">Deep Search is a subscriber feature.</p>
           <p className="text-sm text-text-muted">Subscribe to search the full transcript archive for several concepts at once.</p>
           <Link
             href="/premium"
@@ -273,14 +273,14 @@ export function DeepSearchConsole() {
       {/* Results */}
       {state === "done" && (
         <div className="space-y-4">
-          <p className="text-xs text-text-muted uppercase tracking-widest">
+          <p className="text-xs text-text-muted uppercase">
             {results.length === 0 ? "No matches found — try broader concepts or lower sensitivity." : `${results.length} segment${results.length !== 1 ? "s" : ""} matched all concepts`}
           </p>
 
           {results.map((r) => (
             <article
               key={r.segmentId}
-              className="rounded-xl border p-5 space-y-3 transition-colors hover:border-accent-violet/30"
+              className="border-t-2 border-ink pt-4 pb-5 space-y-3"
               style={{ borderColor: "var(--term-line)", backgroundColor: "var(--term-panel)" }}
             >
               <div className="flex items-start justify-between gap-3">
@@ -295,14 +295,14 @@ export function DeepSearchConsole() {
                 </Link>
                 <Link
                   href={`/episodes/${r.episodeSlug}?t=${r.startSeconds}`}
-                  className="shrink-0 text-xs text-text-muted hover:text-text-primary transition-colors font-mono"
+                  className="shrink-0 text-xs text-text-muted hover:text-text-primary transition-colors font-mono underline underline-offset-4"
                 >
                   {formatTime(r.startSeconds)}–{formatTime(r.endSeconds)}
                 </Link>
               </div>
 
               {r.speakerLabel && (
-                <p className="text-xs text-text-muted uppercase tracking-wide">{r.speakerLabel}</p>
+                <p className="text-xs text-text-muted uppercase">{r.speakerLabel}</p>
               )}
 
               <blockquote className="text-sm text-text-primary leading-relaxed border-l-2 border-accent-violet/40 pl-3">

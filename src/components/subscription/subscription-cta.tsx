@@ -38,7 +38,7 @@ export function SubscriptionCTA({ variant = "card" }: SubscriptionCTAProps) {
       <button
         onClick={handleSubscribe}
         disabled={loading}
-        className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-6 py-3 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25 hover:shadow-lg hover:shadow-accent-gold/10 disabled:opacity-50"
+        className="press-btn bg-press-ink text-white hover:bg-press-blue gap-2 disabled:opacity-50"
       >
         {loading ? "Redirecting..." : "Become Initiate+ — $10/month"}
       </button>
@@ -46,28 +46,25 @@ export function SubscriptionCTA({ variant = "card" }: SubscriptionCTAProps) {
   }
 
   return (
-    <div className="rounded-lg border border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-transparent p-6 text-center space-y-3">
-      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-        {"/// observer_mode"}
-      </p>
-      <h3 className="font-display text-xl font-bold text-accent-gold-text">
+    <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+      <h3 className="font-display text-xl font-bold">
         Observers see the surface.
       </h3>
-      <p className="font-mono text-xs text-text-muted leading-relaxed max-w-sm mx-auto">
+      <p className="font-mono text-xs text-text-muted leading-relaxed max-w-sm">
         Initiates see everything underneath — Decode Mode, the Oracle,
         and the intelligence layer. $10/month.
       </p>
-      <div className="flex flex-wrap justify-center gap-3 pt-1">
+      <div className="flex flex-wrap gap-3 pt-1">
         <button
           onClick={handleSubscribe}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-6 py-2.5 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25 hover:shadow-lg hover:shadow-accent-gold/10 disabled:opacity-50"
+          className="press-btn bg-press-ink text-white hover:bg-press-blue gap-2 disabled:opacity-50"
         >
           {loading ? "Redirecting..." : "Become Initiate+ — $10/mo →"}
         </button>
         <Link
           href="/premium"
-          className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 font-mono text-xs text-text-muted hover:text-text-primary hover:border-text-muted/60 transition-colors"
+          className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
         >
           Compare tiers
         </Link>

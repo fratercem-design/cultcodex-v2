@@ -21,20 +21,9 @@ const EMPTY: AllLiveStatus = {
   nightmareFrequencies: { isLive: false, videoId: null, title: null },
 };
 
-interface BannerEntry {
-  key: string;
-  label: string;
-  title: string | null;
-  href: string;
-  accentBg: string;
-  accentBorder: string;
-  accentText: string;
-  dotColor: string;
-}
-
 export function LiveBanner() {
   const [status, setStatus] = useState<AllLiveStatus>(EMPTY);
-  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     async function check() {
@@ -51,72 +40,34 @@ export function LiveBanner() {
     return () => clearInterval(id);
   }, []);
 
-  const entries: BannerEntry[] = [];
-
-  const cultLive = status.cultOfPsyche.isLive || status.nightmareFrequencies.isLive;
-  const cultTitle = status.cultOfPsyche.isLive
-    ? status.cultOfPsyche.title
-    : status.nightmareFrequencies.title;
-
-  if (cultLive) {
-    entries.push({
-      key: "cultOfPsyche",
-      label: "CULT OF PSYCHE",
-      title: cultTitle,
-      href: "/cult-live",
-      accentBg: "bg-red-950/70",
-      accentBorder: "border-red-500/30",
-      accentText: "text-red-300",
-      dotColor: "bg-red-400",
-    });
-  }
-
-  // Psyche's Nightmares status is tracked; its banner is rolled into the cult banner above.
-
-  const visible = entries.filter((e) => !dismissed.has(e.key));
-  if (visible.length === 0) return null;
+  // Psyche's Nightmares status is tracked, but it has no banner of its own.
+  const live = status.cultOfPsyche.isLive
+    ? status.cultOfPsyche
+    : status.nightmareFrequencies.isLive
+      ? status.nightmareFrequencies
+      : null;
+  if (!live || dismissed) return null;
 
   return (
-    <div className="relative z-[60]">
-      {visible.map((entry) => (
-        <div
-          key={entry.key}
-          className={`flex items-center justify-between gap-3 border-b px-4 py-2 ${entry.accentBg} ${entry.accentBorder} backdrop-blur-sm`}
-        >
-          <Link
-            href={entry.href}
-            className="flex flex-1 items-center justify-center gap-3 min-w-0"
-          >
-            {/* Pulsing dot */}
-            <span className="relative flex h-2 w-2 flex-shrink-0">
-              <span className={`absolute inline-flex h-full w-full animate-ping rounded-full ${entry.dotColor} opacity-75`} />
-              <span className={`relative inline-flex h-2 w-2 rounded-full ${entry.dotColor}`} />
-            </span>
-
-            <span className={`font-mono text-xs font-bold tracking-[0.18em] uppercase ${entry.accentText}`}>
-              {entry.label} — LIVE NOW
-            </span>
-
-            {entry.title && (
-              <span className="hidden sm:inline font-mono text-xs text-white/50 truncate max-w-sm">
-                {entry.title}
-              </span>
-            )}
-
-            <span className={`font-mono text-xs ${entry.accentText} opacity-70`}>→</span>
-          </Link>
-
-          {/* Dismiss */}
-          <button
-            type="button"
-            aria-label="Dismiss"
-            onClick={() => setDismissed((prev) => new Set([...prev, entry.key]))}
-            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded text-white/70 hover:text-white transition-colors"
-          >
-            ✕
-          </button>
-        </div>
-      ))}
+    <div className="on-dark flex items-center bg-press-ink text-press-paper">
+      <Link
+        href="/cult-live"
+        className="flex min-h-11 flex-1 flex-wrap items-center justify-center gap-x-3.5 gap-y-1 py-2.5 pl-5 text-base"
+      >
+        <span className="inline-flex items-center gap-2 font-bold text-press-yellow">
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-press-yellow" />
+          Live now
+        </span>
+        <span className="underline underline-offset-4">{live.title ?? "Cult of Psyche"}</span>
+      </Link>
+      <button
+        type="button"
+        aria-label="Dismiss"
+        onClick={() => setDismissed(true)}
+        className="inline-flex size-11 shrink-0 items-center justify-center text-xl hover:text-press-yellow"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
     </div>
   );
 }

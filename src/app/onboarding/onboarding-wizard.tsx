@@ -316,7 +316,7 @@ export function OnboardingWizard({ displayName }: WizardProps) {
         </div>
 
         <button style={btnPrimary} onClick={submitStep1}>
-          BIND THE NAME →
+          BIND THE NAME
         </button>
       </div>
     );
@@ -369,7 +369,7 @@ export function OnboardingWizard({ displayName }: WizardProps) {
             onClick={submitStep2}
             disabled={!vibeChoice}
           >
-            GRANT THE CARD →
+            GRANT THE CARD
           </button>
         </div>
       </div>
@@ -504,12 +504,12 @@ export function OnboardingWizard({ displayName }: WizardProps) {
               fontSize: 13,
             }}
           >
-            Browse the full archive →
+            Browse the full archive
           </Link>
         )}
 
         <button style={btnPrimary} onClick={() => goTo(5)}>
-          CONTINUE →
+          CONTINUE
         </button>
       </div>
     );

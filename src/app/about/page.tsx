@@ -3,7 +3,6 @@ import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/page-hero";
 import { SectionCard } from "@/components/ui/section-card";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 
 export const metadata: Metadata = buildMetadata({
@@ -35,17 +34,15 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        title="ABOUT CULTCODEX"
+        title="About CultCodex"
         subtitle="The searchable memory of the Cult of Psyche"
-        backgroundImage={SECTION_HEADERS.threshold}
-        label="the archive"
       />
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
-        <div className="rounded-lg border border-accent-gold/20 bg-accent-gold/5 px-4 py-3 font-mono text-[12px] text-text-muted">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
+        <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 font-mono text-[12px] text-text-muted">
           An independent fan archive of the Cult of Psyche universe — not an official publication.
         </div>
 
-        <SectionCard title="What CultCodex Is" accent="gold">
+        <SectionCard title="What CultCodex Is">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>
               CultCodex is the searchable memory of the Cult of Psyche livestream
@@ -58,14 +55,14 @@ export default function AboutPage() {
               Search by word, theme, or person. Trace a running joke from its first
               mention to its latest callback. Follow a guest across every appearance
               and watch how their role shifts. Or simply ask the{" "}
-              <Link href="/oracle" className="text-accent-gold-text hover:underline">Oracle</Link>{" "}
+              <Link href="/oracle" className="text-accent-gold-text underline underline-offset-4">Oracle</Link>{" "}
               a question and get an answer drawn straight from the transcripts — with
               citations to the exact moment it happened.
             </p>
           </div>
         </SectionCard>
 
-        <SectionCard title="The Cult of Psyche Universe" accent="violet">
+        <SectionCard title="The Cult of Psyche Universe">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>
               The Cult of Psyche is an ongoing occult-and-drama livestream world spread across three
@@ -78,7 +75,7 @@ export default function AboutPage() {
                     href={c.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-xs font-semibold text-accent-cyan hover:underline"
+                    className="font-mono text-xs font-semibold text-accent-cyan underline underline-offset-4"
                   >
                     {c.handle}
                   </a>
@@ -89,7 +86,7 @@ export default function AboutPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="The Oracle" accent="cyan">
+        <SectionCard title="The Oracle">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>
               The Oracle is the archive&apos;s answer engine. Ask it anything about the
@@ -101,14 +98,14 @@ export default function AboutPage() {
               It is a guide through the signal, not an authority on anyone&apos;s private
               life. How it&apos;s generated — and where it can be wrong — is documented in
               full on the{" "}
-              <Link href="/about/methodology" className="text-accent-gold-text hover:underline">
+              <Link href="/about/methodology" className="text-accent-gold-text underline underline-offset-4">
                 methodology page
               </Link>.
             </p>
           </div>
         </SectionCard>
 
-        <SectionCard title="Where the Archive Comes From" accent="muted">
+        <SectionCard title="Where the Archive Comes From">
           <div className="space-y-3 text-sm text-text-muted leading-relaxed">
             <p>
               Episode metadata comes from YouTube. Transcripts come from captions and our own
@@ -120,56 +117,56 @@ export default function AboutPage() {
             <p>
               We show our work. The full sourcing, the role of AI, known limitations, and the
               correction process all live on the{" "}
-              <Link href="/about/methodology" className="text-accent-gold-text hover:underline">
+              <Link href="/about/methodology" className="text-accent-gold-text underline underline-offset-4">
                 methodology &amp; transparency log
               </Link>.
             </p>
           </div>
         </SectionCard>
 
-        <SectionCard title="Independent & Unofficial" accent="red">
+        <SectionCard title="Independent & Unofficial">
           <div className="space-y-3 text-sm text-text-muted leading-relaxed">
             <p>
               CultCodex is an independent fan project. It is not an official Cult of Psyche
               publication, and the profiles and summaries here describe on-stream performance and
               discussion — not verified real-world claims. If something is wrong, harmful, or out of
               date, tell us and we&apos;ll fix it: see{" "}
-              <Link href="/corrections" className="text-accent-gold-text hover:underline">corrections</Link>.
+              <Link href="/corrections" className="text-accent-gold-text underline underline-offset-4">corrections</Link>.
             </p>
           </div>
         </SectionCard>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-3 pt-2">
           <Link
             href="/episodes"
-            className="inline-flex items-center gap-2 rounded-lg border border-accent-gold bg-accent-gold/15 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-accent-gold-text transition-all hover:bg-accent-gold/25"
+            className="press-btn press-btn-sm bg-press-ink text-white hover:bg-press-blue gap-2"
           >
             Explore the Archive
           </Link>
           <Link
             href="/oracle"
-            className="inline-flex items-center gap-2 rounded-lg border border-accent-cyan/40 bg-accent-cyan/10 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-accent-cyan transition-all hover:bg-accent-cyan/20"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
             Ask the Oracle
           </Link>
           <Link
             href="/premium"
-            className="inline-flex items-center gap-2 rounded-lg border border-accent-violet/40 bg-accent-violet/10 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-accent-violet-text transition-all hover:bg-accent-violet/20"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
             Become an Initiate
           </Link>
         </div>
 
         <div className="flex items-center justify-center gap-4 text-xs pt-2">
-          <Link href="/about/methodology" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/about/methodology" className="font-mono text-accent-gold-text underline underline-offset-4">
             Methodology
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/faq" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/faq" className="font-mono text-accent-gold-text underline underline-offset-4">
             FAQ
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/content-policy" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/content-policy" className="font-mono text-accent-gold-text underline underline-offset-4">
             Content Policy
           </Link>
         </div>

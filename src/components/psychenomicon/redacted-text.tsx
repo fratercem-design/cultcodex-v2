@@ -55,15 +55,15 @@ function RedactedBlock({ tier }: RedactedBlockProps) {
 
   return (
     <span className={`inline-flex items-center gap-2 rounded border ${borderCls} ${bgCls} px-3 py-1 my-0.5`}>
-      <span className="font-mono text-[12px] text-text-muted select-none tracking-wider">
+      <span className="font-mono text-[12px] text-text-muted select-none">
         ████████████████████
       </span>
       <Link
         href={href}
-        className={`font-mono text-[12px] uppercase tracking-[0.12em] ${textCls} hover:underline whitespace-nowrap`}
+        className={`font-mono text-[12px] uppercase ${textCls} hover:underline whitespace-nowrap`}
         onClick={(e) => e.stopPropagation()}
       >
-        Read with {label} →
+        Read with {label}
       </Link>
     </span>
   );
@@ -88,13 +88,13 @@ export function RedactedText({ text, viewerTier, className }: RedactedTextProps)
         if (seg.type === "locked") {
           // Initiate+ and Oracle can see this
           if (viewerTier === "access" || viewerTier === "system") {
-            return <span key={i} className="text-accent-gold-text/90">{seg.content}</span>;
+            return <span key={i} className="text-accent-gold-text">{seg.content}</span>;
           }
           return <RedactedBlock key={i} content={seg.content} tier="locked" />;
         }
         // oracle
         if (viewerTier === "system") {
-          return <span key={i} className="text-accent-violet-text/90">{seg.content}</span>;
+          return <span key={i} className="text-accent-violet-text">{seg.content}</span>;
         }
         return <RedactedBlock key={i} content={seg.content} tier="oracle" />;
       })}

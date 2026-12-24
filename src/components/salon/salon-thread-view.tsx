@@ -97,7 +97,7 @@ export function SalonThreadView({
                 {p.user.displayName}
               </span>
               {p.user.memberTitle && (
-                <span className="font-mono text-[12px] uppercase tracking-widest text-accent-violet-text">
+                <span className="font-mono text-[12px] uppercase text-accent-violet-text">
                   {p.user.memberTitle}
                 </span>
               )}
@@ -123,14 +123,14 @@ export function SalonThreadView({
             rows={4}
             maxLength={4000}
             disabled={status === "sending"}
-            className="w-full rounded-lg border border-border bg-void px-4 py-3 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-violet/60 focus:outline-none resize-y disabled:opacity-50"
+            className="press-input w-full resize-y disabled:opacity-50"
           />
           <div className="flex items-center justify-between">
             <span className="font-mono text-[12px] text-text-muted">{content.length}/4000</span>
             <button
               type="submit"
               disabled={!content.trim() || status === "sending"}
-              className="rounded-lg border border-accent-violet bg-accent-violet/15 px-6 py-2.5 font-mono text-sm font-bold text-accent-violet-text transition-all hover:bg-accent-violet/25 disabled:opacity-40"
+              className="press-btn border-2 border-ink text-ink hover:bg-press-pale disabled:opacity-40"
             >
               {status === "sending" ? "Posting…" : "Post"}
             </button>

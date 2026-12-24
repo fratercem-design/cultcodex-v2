@@ -46,7 +46,7 @@ export function TranscriptBadge({ segmentCount, className }: TranscriptBadgeProp
       )}
       title={`${segmentCount} transcript segments`}
     >
-      <span className="text-[12px] leading-none tracking-tighter" aria-hidden="true">{config.indicator}</span>
+      <span className="text-[12px] leading-none" aria-hidden="true">{config.indicator}</span>
       {config.label}
     </span>
   );

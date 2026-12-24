@@ -72,7 +72,7 @@ export function TimelineExplorer({ items }: { items: TimelineItem[] }) {
   return (
     <div className="space-y-6">
       {/* Era filter */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => setEraFilter(null)}
           className={`rounded-full border px-3 py-1.5 font-mono text-[12px] uppercase tracking-widest transition-colors ${
@@ -88,7 +88,7 @@ export function TimelineExplorer({ items }: { items: TimelineItem[] }) {
             <button
               key={era.id}
               onClick={() => { setEraFilter(era.id); setSelected(null); }}
-              className="rounded-full border px-3 py-1.5 font-mono text-[12px] uppercase tracking-widest transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
               style={{
                 borderColor: active ? `${hex}99` : "var(--term-line)",
                 backgroundColor: active ? `${hex}1a` : "transparent",
@@ -102,7 +102,7 @@ export function TimelineExplorer({ items }: { items: TimelineItem[] }) {
       </div>
 
       {/* Histogram */}
-      <div className="rounded-xl border border-border bg-surface p-4">
+      <div className="border-t-2 border-ink pt-4 pb-5">
         <div className="flex items-end gap-[3px] h-32 overflow-x-auto pb-1">
           {visibleMonths.map((k) => {
             const count = byMonth.get(k)!.length;
@@ -129,7 +129,7 @@ export function TimelineExplorer({ items }: { items: TimelineItem[] }) {
             );
           })}
         </div>
-        <p className="mt-2 text-center font-mono text-[12px] uppercase tracking-widest text-text-muted">
+        <p className="mt-2 font-mono text-[12px] uppercase text-text-muted">
           {visibleMonths.length} months · click a bar to inspect
         </p>
       </div>
@@ -138,8 +138,8 @@ export function TimelineExplorer({ items }: { items: TimelineItem[] }) {
       {activeKey && (
         <div className="space-y-3">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-lg font-bold text-text-primary">{labelForKey(activeKey)}</h2>
-            <span className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+            <h2 className="font-display text-[34px] font-bold text-ink">{labelForKey(activeKey)}</h2>
+            <span className="font-mono text-[12px] uppercase text-text-muted">
               {selectedItems.length} transmission{selectedItems.length === 1 ? "" : "s"}
             </span>
           </div>
@@ -148,10 +148,10 @@ export function TimelineExplorer({ items }: { items: TimelineItem[] }) {
               <Link
                 key={ep.slug}
                 href={`/episodes/${ep.slug}`}
-                className="group flex items-center gap-3 rounded-lg border border-border bg-surface px-4 py-2.5 transition-all hover:border-accent-gold/30 hover:bg-elevated"
+                className="border-t-2 border-ink pt-4 pb-5 group flex items-center gap-3"
               >
                 {ep.episodeNumber != null && (
-                  <span className="shrink-0 font-mono text-[12px] font-bold text-accent-gold-text/80">
+                  <span className="shrink-0 font-mono text-[12px] font-bold text-accent-gold-text">
                     EP.{String(ep.episodeNumber).padStart(3, "0")}
                   </span>
                 )}

@@ -44,14 +44,14 @@ export default async function ThreadsIndexPage() {
   if (!canRead) {
     return (
       <div className="min-h-screen bg-void flex items-center justify-center">
-        <div className="text-center space-y-4 px-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text">{"/// initiate_only"}</p>
+        <div className="space-y-4 px-4">
+          <p className="text-xl font-bold text-ink">Initiate only</p>
           <p className="font-display text-xl font-bold text-text-primary">The thread registry is sealed.</p>
           <Link
             href="/premium"
-            className="inline-flex items-center gap-2 rounded border border-accent-violet/50 bg-accent-violet/10 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/20 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            Become Initiate+ →
+            Become Initiate+
           </Link>
         </div>
       </div>
@@ -86,12 +86,12 @@ export default async function ThreadsIndexPage() {
 
   return (
     <div className="min-h-screen bg-void">
-      <header className="border-b border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void py-10 px-4">
-        <div className="mx-auto max-w-5xl space-y-2">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
+      <header className="border-b border-accent-violet/20 py-10 px-4">
+        <div className="max-w-5xl space-y-2">
+          <p className="font-mono text-[12px] uppercase text-accent-violet-text">
             ψ PSYCHENOMICON · THREADS ψ
           </p>
-          <h1 className="font-display text-2xl font-bold text-text-primary">Thread Registry</h1>
+          <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">Thread Registry</h1>
           <p className="text-xs text-text-muted">
             {totalThreads.toLocaleString("en-US")} thread{totalThreads !== 1 ? "s" : ""} tracked &middot;&nbsp;
             <span className="text-accent-gold-text">{counts.emerging} emerging</span>
@@ -103,7 +103,7 @@ export default async function ThreadsIndexPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 py-10 space-y-12">
+      <div className="mx-auto max-w-7xl px-5 py-10 space-y-12">
         {STATUS_ORDER.map((status) => {
           const group = byStatus[status];
           if (group.length === 0) return null;
@@ -113,7 +113,7 @@ export default async function ThreadsIndexPage() {
             <section key={status} className="space-y-4">
               <div className="flex items-center gap-3">
                 <div className={`h-2 w-2 rounded-full flex-shrink-0 ${meta.dot}`} />
-                <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${meta.heading}`}>
+                <p className={`font-mono text-[12px] uppercase ${meta.heading}`}>
                   {meta.label} — {totalForStatus}{group.length < totalForStatus ? ` · showing ${group.length}` : ""}
                 </p>
                 <div className="h-px flex-1 bg-border" />
@@ -124,13 +124,13 @@ export default async function ThreadsIndexPage() {
                   <Link
                     key={thread.slug}
                     href={`/psychenomicon/threads/${thread.slug}`}
-                    className="group rounded-lg border border-border bg-surface p-5 space-y-3 hover:border-accent-violet/40 hover:bg-accent-violet/5 transition-all"
+                    className="border-t-2 border-ink pt-4 pb-5 group space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-mono text-xs font-bold text-text-primary group-hover:text-accent-violet-text transition-colors leading-snug">
                         {thread.title}
                       </p>
-                      <span className={`flex-shrink-0 inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[12px] uppercase ${meta.badge}`}>
+                      <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase flex-shrink-0 inline-flex items-center">
                         {meta.label}
                       </span>
                     </div>
@@ -143,7 +143,7 @@ export default async function ThreadsIndexPage() {
 
                     {thread._count.chapterLinks > 0 && (
                       <div className="space-y-1.5 pt-1 border-t border-border/60">
-                        <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+                        <p className="font-mono text-[12px] uppercase text-text-muted">
                           {thread._count.chapterLinks} chapter{thread._count.chapterLinks !== 1 ? "s" : ""}
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -175,7 +175,7 @@ export default async function ThreadsIndexPage() {
         })}
 
         {totalThreads === 0 && (
-          <p className="text-center text-sm text-text-muted italic py-16">
+          <p className="text-sm text-text-muted italic py-16">
             No threads recorded yet. Generate a chapter to begin.
           </p>
         )}

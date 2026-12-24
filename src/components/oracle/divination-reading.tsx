@@ -58,7 +58,7 @@ export function DivinationReading({ slug, reversed, text, done }: { slug: string
       <div className="space-y-5 text-left">
         {sections.map((s, i) =>
           s.label === "THE OMEN" ? (
-            <p key={i} className="pt-2 text-center font-serif text-lg sm:text-xl italic text-accent-cyan/90">{s.body}</p>
+            <p key={i} className="pt-2 text-center font-serif text-lg sm:text-xl italic text-accent-cyan">{s.body}</p>
           ) : (
             <div key={i} className="space-y-1.5">
               {s.label && <p className="font-mono text-[11px] uppercase tracking-[0.22em]" style={{ color }}>{s.label}</p>}

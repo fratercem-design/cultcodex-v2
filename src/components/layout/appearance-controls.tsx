@@ -1,20 +1,16 @@
 "use client";
 
-// Floating appearance controls (bottom-left): a small terminal-styled button
-// that opens two switches — "Ambient visuals" (matrix rain + CRT scanlines) and
-// "High contrast". State lives in localStorage via @/lib/appearance and is
-// mirrored as <html> classes; this component just reflects and flips it.
+// Display settings, in the footer: a button that opens the "High contrast" and
+// "Ambient audio" switches. State lives in localStorage via @/lib/appearance and is
+// mirrored as an <html> class; this component just reflects and flips it.
 
 import { useEffect, useRef, useState } from "react";
 import {
-  getAmbient,
   getContrast,
   getAudioPref,
-  setAmbient,
   setContrast,
   setAudioPref,
   subscribeAppearance,
-  type AmbientPref,
   type ContrastPref,
   type AudioPref,
 } from "@/lib/appearance";
@@ -52,7 +48,6 @@ function Switch({
 
 export function AppearanceControls() {
   const [open, setOpen] = useState(false);
-  const [ambient, setAmb] = useState<AmbientPref>("on");
   const [contrast, setCon] = useState<ContrastPref>("normal");
   const [audio, setAud] = useState<AudioPref>("off");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -60,7 +55,6 @@ export function AppearanceControls() {
   // Mirror persisted state (and any cross-tab changes) into local state.
   useEffect(() => {
     const sync = () => {
-      setAmb(getAmbient());
       setCon(getContrast());
       setAud(getAudioPref());
     };
@@ -111,16 +105,9 @@ export function AppearanceControls() {
     <div ref={rootRef} className="appearance-controls">
       {open && (
         <div className="appearance-panel" role="group" aria-label="Appearance settings">
-          <div className="appearance-panel__title">DISPLAY</div>
-          <Switch
-            label="Ambient visuals"
-            hint="Matrix rain & CRT scanlines"
-            checked={ambient === "on"}
-            onChange={() => setAmbient(ambient === "on" ? "off" : "on")}
-          />
           <Switch
             label="High contrast"
-            hint="Brighter text, darker background"
+            hint="Black text on white, stronger lines"
             checked={contrast === "high"}
             onChange={() => setContrast(contrast === "high" ? "normal" : "high")}
           />
@@ -136,23 +123,11 @@ export function AppearanceControls() {
       )}
       <button
         type="button"
-        className="appearance-fab"
-        aria-label="Appearance settings"
+        className="press-link min-h-11 cursor-pointer text-press-paper hover:text-press-yellow"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        {/* Adjustments / sliders glyph — display settings */}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M18 18h2"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          <circle cx="16" cy="6" r="2.2" stroke="currentColor" strokeWidth="1.6" />
-          <circle cx="8" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.6" />
-          <circle cx="16" cy="18" r="2.2" stroke="currentColor" strokeWidth="1.6" />
-        </svg>
+        Display settings
       </button>
     </div>
   );

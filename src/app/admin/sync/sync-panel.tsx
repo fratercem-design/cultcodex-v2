@@ -397,7 +397,7 @@ export function SyncPanel({
           <button
             onClick={() => handleTranscriptSync(false, true)}
             disabled={transcriptLoading}
-            className="w-full flex items-center justify-center gap-2 rounded border border-accent-cyan/40 bg-accent-cyan/5 hover:bg-accent-cyan/10 px-4 py-2 font-mono text-[12px] uppercase tracking-widest text-accent-cyan/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 rounded border border-accent-cyan/40 bg-accent-cyan/5 hover:bg-accent-cyan/10 px-4 py-2 font-mono text-[12px] uppercase tracking-widest text-accent-cyan transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             title="Clears the no_captions mark and retries all previously-failed episodes using youtube-transcript fallback."
           >
             ↻ Reset &amp; retry no-caption episodes
@@ -405,7 +405,7 @@ export function SyncPanel({
           <button
             onClick={() => handleTranscriptSync(true)}
             disabled={transcriptLoading}
-            className="w-full flex items-center justify-center gap-2 rounded border border-accent-gold/40 bg-accent-gold/5 hover:bg-accent-gold/10 px-4 py-2 font-mono text-[12px] uppercase tracking-widest text-accent-gold-text/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 rounded border border-accent-gold/40 bg-accent-gold/5 hover:bg-accent-gold/10 px-4 py-2 font-mono text-[12px] uppercase tracking-widest text-accent-gold-text transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             title="Re-try episodes previously marked as having no captions."
           >
             ↻ Retry no-caption episodes
@@ -427,7 +427,7 @@ export function SyncPanel({
                     )}
                   </div>
                   {transcriptResult.summary.timedOut && (
-                    <p className="font-mono text-[12px] text-accent-gold-text/80">
+                    <p className="font-mono text-[12px] text-accent-gold-text">
                       ⏱ Hit the time budget and returned early — nothing was lost. Click again to continue.
                     </p>
                   )}
@@ -441,7 +441,7 @@ export function SyncPanel({
                           <span className="text-text-muted truncate flex-1">{r.slug}</span>
                           {r.segments && <span className="text-text-muted">{r.segments}s</span>}
                           {r.reason && r.status !== "ok" && <span className="text-yellow-500/60 truncate">{r.reason}</span>}
-                          {r.error && <span className="text-red-400/70 truncate">{r.error}</span>}
+                          {r.error && <span className="text-red-400 truncate">{r.error}</span>}
                         </div>
                       ))}
                     </div>
@@ -558,7 +558,7 @@ export function SyncPanel({
                         <div key={i} className="flex items-center gap-2 font-mono text-[12px]">
                           <span className={r.ok ? "text-accent-gold-text" : "text-red-400"}>{r.ok ? "✓" : "✗"}</span>
                           <span className="text-text-muted truncate flex-1">{r.title}</span>
-                          {r.error && <span className="text-red-400/70 truncate">{r.error}</span>}
+                          {r.error && <span className="text-red-400 truncate">{r.error}</span>}
                         </div>
                       ))}
                     </div>
@@ -636,7 +636,7 @@ export function SyncPanel({
                         <div key={i} className="flex items-center gap-2 font-mono text-[12px]">
                           <span className={r.ok ? "text-accent-crimson-text" : "text-red-400"}>{r.ok ? "✓" : "✗"}</span>
                           <span className="text-text-muted truncate flex-1">{r.name}</span>
-                          {r.error && <span className="text-red-400/70 truncate">{r.error}</span>}
+                          {r.error && <span className="text-red-400 truncate">{r.error}</span>}
                         </div>
                       ))}
                     </div>
@@ -698,7 +698,7 @@ export function SyncPanel({
                   )}
                 </div>
                 {(avatarResult.results ?? []).filter((r) => r.status === "ok").slice(0, 10).map((r) => (
-                  <p key={r.name} className="font-mono text-[12px] text-accent-gold-text/80">
+                  <p key={r.name} className="font-mono text-[12px] text-accent-gold-text">
                     ✓ {r.name} → {r.channelTitle}
                   </p>
                 ))}

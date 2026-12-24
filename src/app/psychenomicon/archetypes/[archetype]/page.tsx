@@ -49,18 +49,16 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
   if (!canRead) {
     return (
       <div className="min-h-screen bg-void flex items-center justify-center">
-        <div className="text-center space-y-4 px-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text">
-            {"/// initiate_only"}
-          </p>
+        <div className="space-y-4 px-4">
+          <p className="text-xl font-bold text-ink">Initiate only</p>
           <p className="font-display text-xl font-bold text-text-primary">
             Archetype atlas sealed.
           </p>
           <Link
             href="/premium#access"
-            className="inline-flex items-center gap-2 rounded border border-accent-violet/50 bg-accent-violet/10 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/20 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            Become Initiate+ →
+            Become Initiate+
           </Link>
         </div>
       </div>
@@ -87,8 +85,8 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
           background: `linear-gradient(to bottom, ${hex}0d, transparent)`,
         }}
       >
-        <div className="mx-auto max-w-5xl space-y-3">
-          <nav className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-widest text-text-muted">
+        <div className="max-w-5xl space-y-3">
+          <nav className="flex items-center gap-2 font-mono text-[12px] uppercase text-text-muted">
             <Link
               href="/psychenomicon"
               className="hover:text-text-muted transition-colors"
@@ -113,52 +111,52 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
               aria-hidden
             />
             <h1
-              className="font-display text-3xl font-bold"
+              className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink"
               style={{ color: hex }}
             >
               {detail.name}
             </h1>
           </div>
-          <p className="font-mono text-[12px] text-text-muted uppercase tracking-widest">
+          <p className="font-mono text-[12px] text-text-muted uppercase">
             archetype atlas
           </p>
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 py-10 space-y-12">
+      <div className="mx-auto max-w-7xl px-5 py-10 space-y-12">
 
         {/* ── Stats Row ──────────────────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="rounded-lg border border-border bg-surface px-5 py-4 space-y-1">
+          <div className="border-t-2 border-ink pt-4 pb-5 space-y-1">
             <p
               className="font-display text-2xl font-bold tabular-nums"
               style={{ color: hex }}
             >
               {detail.entities.length}
             </p>
-            <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+            <p className="font-mono text-[12px] uppercase text-text-muted">
               entities tagged
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-surface px-5 py-4 space-y-1">
+          <div className="border-t-2 border-ink pt-4 pb-5 space-y-1">
             <p
               className="font-display text-2xl font-bold tabular-nums"
               style={{ color: hex }}
             >
               {totalAppearances}
             </p>
-            <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+            <p className="font-mono text-[12px] uppercase text-text-muted">
               episode appearances
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-surface px-5 py-4 space-y-1">
+          <div className="border-t-2 border-ink pt-4 pb-5 space-y-1">
             <p
               className="font-display text-2xl font-bold tabular-nums"
               style={{ color: hex }}
             >
               {Object.keys(detail.eraDistribution).length}
             </p>
-            <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted">
+            <p className="font-mono text-[12px] uppercase text-text-muted">
               eras spanned
             </p>
           </div>
@@ -168,10 +166,7 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
         {totalAppearances > 0 && (
           <section className="space-y-4">
             <div className="space-y-1">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-                {"/// era_distribution"}
-              </p>
-              <h2 className="font-display text-lg font-bold text-text-primary">
+              <h2 className="font-display text-[34px] font-bold text-ink">
                 When this archetype showed up
               </h2>
             </div>
@@ -220,10 +215,7 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
         {detail.coArchetypes.length > 0 && (
           <section className="space-y-4">
             <div className="space-y-1">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-                {"/// often_paired_with"}
-              </p>
-              <h2 className="font-display text-lg font-bold text-text-primary">
+              <h2 className="font-display text-[34px] font-bold text-ink">
                 Compound currents
               </h2>
               <p className="font-mono text-[12px] text-text-muted">
@@ -237,7 +229,7 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
                   <Link
                     key={co.name}
                     href={`/psychenomicon/archetypes/${co.slug}`}
-                    className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[12px] transition-colors hover:bg-current/5"
+                    className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
                     style={{ borderColor: `${coHex}55`, color: coHex }}
                   >
                     {co.name}
@@ -252,22 +244,17 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
         {/* ── Entities ───────────────────────────────────────────── */}
         <section className="space-y-4">
           <div className="space-y-1">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-              {"/// entities_carrying_this_archetype"}
-            </p>
-            <h2 className="font-display text-lg font-bold text-text-primary">
+            <h2 className="font-display text-[34px] font-bold text-ink">
               Who holds this current
             </h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {detail.entities.map((entity) => {
-              const statusStyle =
-                STATUS_STYLES[entity.status] ?? STATUS_STYLES.active;
               return (
                 <Link
                   key={entity.slug}
                   href={`/psychenomicon/entities/${entity.slug}`}
-                  className="group rounded-lg border border-border bg-surface p-4 hover:border-accent-violet/40 hover:bg-accent-violet/5 transition-all space-y-3"
+                  className="border-t-2 border-ink pt-4 pb-5 group space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -295,14 +282,14 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
                           {entity.name}
                         </p>
                         {entity.primaryArchetype && (
-                          <p className="font-mono text-[12px] text-accent-violet-text/70 mt-0.5">
+                          <p className="font-mono text-[12px] text-accent-violet-text mt-0.5">
                             {entity.primaryArchetype}
                           </p>
                         )}
                       </div>
                     </div>
                     <span
-                      className={`flex-shrink-0 font-mono text-[12px] uppercase px-1.5 py-0.5 rounded border ${statusStyle}`}
+                      className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase flex-shrink-0"
                     >
                       {entity.status}
                     </span>
@@ -320,7 +307,7 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
                       {entity.behaviorPatterns.slice(0, 2).map((p) => (
                         <span
                           key={p}
-                          className="rounded border border-border px-1.5 py-0.5 font-mono text-[12px] text-text-muted"
+                          className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase"
                         >
                           {p}
                         </span>
@@ -329,8 +316,8 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
                   )}
 
                   {entity.personSlug && (
-                    <p className="font-mono text-[12px] text-accent-gold-text/80 group-hover:text-accent-gold-text/80 transition-colors">
-                      ◈ archive profile →
+                    <p className="font-mono text-[12px] text-accent-gold-text group-hover:text-accent-gold-text/80 transition-colors">
+                      ◈ archive profile
                     </p>
                   )}
                 </Link>
@@ -343,15 +330,15 @@ export default async function ArchetypeDetailPage({ params }: PageProps) {
         <div className="pt-6 border-t border-border flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/psychenomicon/archetypes"
-            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors"
+            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4"
           >
             ← All archetypes
           </Link>
           <Link
             href="/psychenomicon"
-            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors"
+            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4"
           >
-            Return to Psychenomicon →
+            Return to Psychenomicon
           </Link>
         </div>
       </div>

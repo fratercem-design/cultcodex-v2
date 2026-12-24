@@ -38,8 +38,8 @@ describe("SortFilterBar", () => {
         currentSort="oldest"
       />,
     );
-    const oldestBtn = screen.getByText("Oldest");
-    expect(oldestBtn.className).toContain("text-accent-gold-text");
+    expect(screen.getByText("Oldest")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Newest")).toHaveAttribute("aria-pressed", "false");
   });
 
   it("renders filter options when provided", () => {

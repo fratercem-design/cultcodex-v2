@@ -21,7 +21,6 @@ import {
 import { formatDate } from "@/lib/format/date";
 import { formatDuration } from "@/lib/format/duration";
 import { formatSeconds } from "@/lib/format/duration";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 600;
 
@@ -43,8 +42,8 @@ export default async function TranscriptsPage({ searchParams }: TranscriptsPageP
   const stats = await getTranscriptStats();
 
   const glanceItems = [
-    { icon: "\uD83C\uDFA4", label: `${stats.episodeCount} transcribed episodes` },
-    { icon: "\uD83D\uDCC4", label: `${stats.totalSegments.toLocaleString("en-US")} segments` },
+    { label: `${stats.episodeCount} transcribed episodes` },
+    { label: `${stats.totalSegments.toLocaleString("en-US")} segments` },
   ];
 
   if (isSearch) {
@@ -56,14 +55,12 @@ export default async function TranscriptsPage({ searchParams }: TranscriptsPageP
 
     return (
       <>
-        <PageHero
-          title="TRANSCRIPTS"
+        <PageHero tone="archive"
+          title="Transcripts"
           subtitle={`${results.totalCount.toLocaleString("en-US")} result${results.totalCount !== 1 ? "s" : ""} for "${query}"`}
-          backgroundImage={SECTION_HEADERS.search}
-        label="transcripts"
         />
         <EntityGlanceBar items={glanceItems} />
-        <div className="mx-auto max-w-7xl px-4 py-8">
+        <div className="mx-auto max-w-7xl px-5 py-8">
           <TranscriptSearchBox defaultValue={query} />
 
           {results.hits.length === 0 ? (
@@ -79,7 +76,7 @@ export default async function TranscriptsPage({ searchParams }: TranscriptsPageP
                 </span>
                 <Link
                   href="/transcripts"
-                  className="ml-auto font-mono text-xs text-accent-cyan hover:underline"
+                  className="ml-auto font-mono text-xs text-accent-cyan underline underline-offset-4"
                 >
                   Clear search
                 </Link>
@@ -89,7 +86,7 @@ export default async function TranscriptsPage({ searchParams }: TranscriptsPageP
                   <Link
                     key={hit.segmentId}
                     href={`/episodes/${hit.episodeSlug}?tab=transcript&t=${hit.startSeconds}`}
-                    className="group block rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-cyan/40 hover:bg-elevated"
+                    className="border-t-2 border-ink pt-4 pb-5 group block"
                   >
                     <div className="mb-1 flex items-center gap-2">
                       <span className="font-mono text-[12px] text-accent-gold-text">
@@ -130,14 +127,12 @@ export default async function TranscriptsPage({ searchParams }: TranscriptsPageP
 
   return (
     <>
-      <PageHero
-        title="TRANSCRIPTS"
+      <PageHero tone="archive"
+        title="Transcripts"
         subtitle="Search every word spoken across the archive"
-        backgroundImage={SECTION_HEADERS.search}
-      label="transcripts"
       />
       <EntityGlanceBar items={glanceItems} />
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-5 py-8">
         {/* Search prominently at top */}
         <SectionCard title="Search Transcripts">
           <p className="mb-3 text-xs text-text-muted">
@@ -155,7 +150,7 @@ export default async function TranscriptsPage({ searchParams }: TranscriptsPageP
         </div>
 
         {/* Episode directory */}
-        <h2 className="mb-4 font-display text-lg font-bold text-accent-cyan">
+        <h2 className="mb-4 font-display text-[34px] font-bold text-ink">
           Episode Directory
         </h2>
 
@@ -171,7 +166,7 @@ export default async function TranscriptsPage({ searchParams }: TranscriptsPageP
                 <Link
                   key={ep.id}
                   href={`/episodes/${ep.slug}?tab=transcript`}
-                  className="group block rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-cyan/40 hover:bg-elevated"
+                  className="border-t-2 border-ink pt-4 pb-5 group block"
                 >
                   <div className="flex items-center gap-3">
                     <span className="flex h-8 w-12 items-center justify-center rounded bg-accent-gold/10 font-mono text-xs font-bold text-accent-gold-text">
@@ -219,11 +214,11 @@ function TranscriptSearchBox({ defaultValue }: { defaultValue: string }) {
           name="q"
           defaultValue={defaultValue}
           placeholder="Search by keyword, name, or phrase..."
-          className="flex-1 rounded-lg border border-border bg-background px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-cyan/50 focus:outline-none focus:ring-1 focus:ring-accent-cyan/30"
+          className="press-input flex-1"
         />
         <button
           type="submit"
-          className="rounded-lg border border-accent-cyan/30 bg-accent-cyan/10 px-5 py-2.5 font-mono text-xs font-bold text-accent-cyan transition-colors hover:bg-accent-cyan/20"
+          className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale"
         >
           Search
         </button>
@@ -235,12 +230,12 @@ function TranscriptSearchBox({ defaultValue }: { defaultValue: string }) {
 // ── Stat card ─────────────────────────────────────────────────────
 function StatCard({ icon, label, value }: { icon: string; label: string; value: string | number }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-3 text-center">
+    <div className="border-t-2 border-ink pt-4 pb-5">
       <span className="text-lg">{icon}</span>
       <p className="mt-1 font-mono text-lg font-bold text-accent-cyan">
         {typeof value === "number" ? value.toLocaleString("en-US") : value}
       </p>
-      <p className="font-mono text-[12px] text-text-muted uppercase tracking-wider">{label}</p>
+      <p className="font-mono text-[12px] text-text-muted uppercase">{label}</p>
     </div>
   );
 }

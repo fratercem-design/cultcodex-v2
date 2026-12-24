@@ -21,12 +21,12 @@ export function ArchiveStatsDisplay({ stats }: ArchiveStatsProps) {
         <Link
           key={item.key}
           href={item.href}
-          className="rounded-lg border border-border bg-surface p-3 text-center transition-colors hover:border-accent-gold/50 hover:bg-surface-raised"
+          className="border-t-2 border-ink pt-4 pb-5"
         >
           <p className="font-mono text-2xl font-bold text-accent-gold">
             {stats[item.key]}
           </p>
-          <p className="mt-0.5 font-mono text-[12px] uppercase tracking-wider text-text-muted">
+          <p className="mt-0.5 font-mono text-[12px] uppercase text-text-muted">
             {item.label}
           </p>
         </Link>

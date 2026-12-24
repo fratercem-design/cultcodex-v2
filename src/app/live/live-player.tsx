@@ -18,7 +18,7 @@ export function LivePlayer({ videoId }: LivePlayerProps) {
       </div>
 
       {/* Chat */}
-      <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="border-t-3 border-ink flex flex-col">
         <div className="border-b border-border px-4 py-2">
           <p className="font-mono text-xs font-bold text-accent-gold-text">
             LIVE CHAT

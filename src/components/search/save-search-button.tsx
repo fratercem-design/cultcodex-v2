@@ -90,23 +90,23 @@ export function SaveSearchButton({ buildPayload, defaultLabel = "", variant = "g
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border p-6 shadow-2xl space-y-4"
+            className="border-t-2 border-ink pt-4 pb-5 w-full max-w-md space-y-4"
             style={{ backgroundColor: "var(--term-panel)", borderColor: "var(--term-line)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              <h2 className="text-lg font-semibold text-text-primary">Save this search</h2>
+              <h2 className="text-[34px] font-semibold">Save this search</h2>
               <p className="mt-1 text-xs text-text-muted">
                 Re-run it any time from <span className="text-violet-300">My Codex</span>.
               </p>
             </div>
 
             <label className="block space-y-1.5">
-              <span className="block text-xs uppercase tracking-widest text-text-muted">Label</span>
+              <span className="block text-xs uppercase text-text-muted">Label</span>
               <input
                 type="text"
                 value={label}
@@ -115,14 +115,14 @@ export function SaveSearchButton({ buildPayload, defaultLabel = "", variant = "g
                 placeholder="e.g. Betrayal × Wanda"
                 autoFocus
                 maxLength={120}
-                className="w-full rounded-lg border px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:border-accent-violet/60 focus:outline-none"
+                className="press-input w-full"
                 style={{ backgroundColor: "var(--term-bg)", borderColor: "var(--term-line-2)" }}
               />
             </label>
 
             {status === "auth" && (
               <p className="text-xs text-amber-400">
-                You need to be signed in. <a href="/auth/signin" className="underline">Sign in →</a>
+                You need to be signed in. <a href="/auth/signin" className="underline">Sign in</a>
               </p>
             )}
             {status === "error" && <p className="text-xs text-red-400">{errorMsg}</p>}

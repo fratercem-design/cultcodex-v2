@@ -163,17 +163,17 @@ export default async function MemberProfilePage({ params }: Props) {
         <div className="absolute top-4 right-4">
           {isAdmin ? (
             <span
-              className="rounded-full border px-3 py-1 font-mono text-[12px] uppercase tracking-widest"
+              className="rounded-full border px-3 py-1 font-mono text-[12px] uppercase"
               style={{ borderColor: bannerTheme.accent + "80", color: bannerTheme.accent, background: "rgba(0,0,0,0.4)" }}
             >
               Admin
             </span>
           ) : isOracle ? (
             <span
-              className="rounded-full border px-3 py-1 font-mono text-[12px] uppercase tracking-widest"
+              className="rounded-full border px-3 py-1 font-mono text-[12px] uppercase"
               style={{ borderColor: bannerTheme.accent + "80", color: bannerTheme.accent, background: "rgba(0,0,0,0.4)" }}
             >
-              ✦ Oracle
+              Oracle
             </span>
           ) : null}
         </div>
@@ -183,7 +183,7 @@ export default async function MemberProfilePage({ params }: Props) {
           <div className="absolute top-4 left-4">
             <Link
               href="/settings/profile"
-              className="flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/40 px-3 py-1.5 font-mono text-[12px] text-white/70 transition-colors hover:border-white/40 hover:text-white backdrop-blur-sm"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5"
             >
               ✎ Edit page
             </Link>
@@ -217,10 +217,10 @@ export default async function MemberProfilePage({ params }: Props) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-3xl px-4 pb-16">
+      <div className="mx-auto max-w-7xl px-5 pb-16 *:max-w-3xl">
         {/* Name + title block — padded for avatar overlap */}
-        <div className="pt-16 pb-6 text-center">
-          <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">
+        <div className="pt-16 pb-6">
+          <h1 className="font-display font-bold text-white text-[clamp(44px,6.4vw,92px)]">
             {member.displayName}
           </h1>
           {member.memberTitle && (
@@ -228,9 +228,9 @@ export default async function MemberProfilePage({ params }: Props) {
               {member.memberTitle}
             </p>
           )}
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             <span
-              className="rounded-full border px-2.5 py-0.5 font-mono text-[12px] uppercase tracking-widest"
+              className="rounded-full border px-2.5 py-0.5 font-mono text-[12px] uppercase"
               style={{
                 borderColor: bannerTheme.accent + "50",
                 color: bannerTheme.accent,
@@ -262,14 +262,14 @@ export default async function MemberProfilePage({ params }: Props) {
 
           {/* Social links */}
           {links.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               {links.map((link, i) => (
                 <a
                   key={i}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[12px] transition-all hover:opacity-100"
+                  className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5"
                   style={{
                     borderColor: bannerTheme.accent + "40",
                     color: bannerTheme.accent,
@@ -289,14 +289,14 @@ export default async function MemberProfilePage({ params }: Props) {
           {/* Bio */}
           {member.bio && (
             <section
-              className="rounded-xl border p-6"
+              className="border-t-2 border-ink pt-4 pb-5"
               style={{ borderColor: bannerTheme.accent + "20", background: "rgba(0,0,0,0.2)" }}
             >
               <p
-                className="font-mono text-[12px] uppercase tracking-[0.12em] mb-3"
+                className="font-mono text-[12px] uppercase mb-3"
                 style={{ color: bannerTheme.accent + "80" }}
               >
-                {"/// about"}
+                {"About"}
               </p>
               <p className="font-mono text-sm leading-relaxed text-text-primary whitespace-pre-wrap">
                 {member.bio}
@@ -313,7 +313,7 @@ export default async function MemberProfilePage({ params }: Props) {
             ].map((s) => (
               <div
                 key={s.label}
-                className="rounded-xl border p-4 text-center"
+                className="border-t-2 border-ink pt-4 pb-5"
                 style={{ borderColor: bannerTheme.accent + "20", background: "rgba(0,0,0,0.2)" }}
               >
                 <p
@@ -332,10 +332,10 @@ export default async function MemberProfilePage({ params }: Props) {
             <section>
               <div className="mb-4 flex items-center gap-3">
                 <p
-                  className="font-mono text-[12px] uppercase tracking-[0.12em]"
+                  className="font-mono text-[12px] uppercase"
                   style={{ color: bannerTheme.accent + "80" }}
                 >
-                  {"/// card archive"}
+                  {"Card archive"}
                 </p>
                 {collectionStats && collectionStats.ownedCount > 0 && (
                   <span className="font-mono text-[12px] text-text-muted">
@@ -352,15 +352,15 @@ export default async function MemberProfilePage({ params }: Props) {
                   style={{ borderColor: bannerTheme.accent + "15" }}
                 />
               </div>
-              <div className="flex flex-wrap gap-3 justify-center">
+              <div className="flex flex-wrap gap-3">
                 {cards.map((card) => (
                   <TradingCard key={`${card.id}-${card.isFoil}`} card={card} size="sm" noTilt />
                 ))}
               </div>
               {isOwner && (
-                <p className="mt-4 text-center font-mono text-[12px] text-text-muted">
+                <p className="mt-4 font-mono text-[12px] text-text-muted">
                   <Link href="/cards" className="hover:text-text-primary transition-colors" style={{ color: bannerTheme.accent }}>
-                    Open your full collection →
+                    Open your full collection
                   </Link>
                 </p>
               )}
@@ -372,12 +372,12 @@ export default async function MemberProfilePage({ params }: Props) {
             className="flex justify-center gap-6 pt-4 border-t"
             style={{ borderColor: bannerTheme.accent + "15" }}
           >
-            <Link href="/members" className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors">
+            <Link href="/members" className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors underline underline-offset-4">
               ← Member Roll
             </Link>
             {!isOracle && (
-              <Link href="/premium" className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors">
-                Get Oracle Access →
+              <Link href="/premium" className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4">
+                Get Oracle Access
               </Link>
             )}
           </div>

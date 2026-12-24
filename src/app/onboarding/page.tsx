@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 /** Shown under both states — the procedure is the promise we make about all of this. */
 function ProcedureLink() {
   return (
-    <div className="mx-auto mt-8 max-w-lg rounded border border-border bg-surface/60 p-4 text-center">
+    <div className="border-t-2 border-ink pt-4 pb-5 mt-8 max-w-lg">
       <p className="font-mono text-[12px] leading-relaxed text-text-muted">
         Every step of initiation — and every red line we hold ourselves to — is written down and
         public.
@@ -25,7 +25,7 @@ function ProcedureLink() {
         href="/onboarding/procedure"
         className="mt-2 inline-block font-mono text-xs text-accent-cyan underline underline-offset-4 hover:text-accent-gold-text"
       >
-        Read The First Gate Procedure →
+        Read The First Gate Procedure
       </Link>
     </div>
   );

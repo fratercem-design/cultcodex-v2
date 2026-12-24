@@ -54,62 +54,50 @@ export function SortFilterBar({
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {/* Sort controls */}
-      <div className="flex items-center gap-2">
-        <span className="font-mono text-[12px] uppercase tracking-wider text-text-muted">
-          Sort
-        </span>
-        <div className="flex rounded border border-border overflow-hidden">
-          {sortOptions.map((opt) => (
-            <button
-              key={opt.value}
-              onClick={() => updateParams("sort", opt.value)}
-              className={`px-3 py-1 font-mono text-[12px] transition-colors ${
-                currentSort === opt.value
-                  ? "bg-accent-gold/15 text-accent-gold-text"
-                  : "text-text-muted hover:text-text-primary hover:bg-elevated"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Filter controls (optional) */}
+    <div className="flex flex-wrap items-center gap-x-10 gap-y-1">
+      <Choices
+        label="Sort"
+        options={sortOptions}
+        current={currentSort}
+        onPick={(value) => updateParams("sort", value)}
+      />
       {filterLabel && filterOptions && (
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[12px] uppercase tracking-wider text-text-muted">
-            {filterLabel}
-          </span>
-          <div className="flex rounded border border-border overflow-hidden">
-            <button
-              onClick={() => updateParams("filter", "all")}
-              className={`px-3 py-1 font-mono text-[12px] transition-colors ${
-                !currentFilter || currentFilter === "all"
-                  ? "bg-accent-gold/15 text-accent-gold-text"
-                  : "text-text-muted hover:text-text-primary hover:bg-elevated"
-              }`}
-            >
-              All
-            </button>
-            {filterOptions.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => updateParams("filter", opt.value)}
-                className={`px-3 py-1 font-mono text-[12px] transition-colors ${
-                  currentFilter === opt.value
-                    ? "bg-accent-gold/15 text-accent-gold-text"
-                    : "text-text-muted hover:text-text-primary hover:bg-elevated"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <Choices
+          label={filterLabel}
+          options={[{ label: "All", value: "all" }, ...filterOptions]}
+          current={currentFilter || "all"}
+          onPick={(value) => updateParams("filter", value)}
+        />
       )}
+    </div>
+  );
+}
+
+function Choices({
+  label,
+  options,
+  current,
+  onPick,
+}: {
+  label: string;
+  options: SortOption[];
+  current: string;
+  onPick: (value: string) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-x-5">
+      <span className="text-[17px] text-ink-2">{label}</span>
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          onClick={() => onPick(opt.value)}
+          aria-pressed={current === opt.value}
+          className="min-h-11 text-lg font-semibold decoration-press-red decoration-3 underline-offset-8 hover:text-evidence aria-pressed:underline"
+        >
+          {opt.label}
+        </button>
+      ))}
     </div>
   );
 }

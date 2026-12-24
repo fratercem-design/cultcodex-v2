@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ChapterCover } from "@/components/psychenomicon/chapter-cover";
 import { DEFAULT_FREE_COUNT, envFreeChapterNumbers } from "@/lib/psychenomicon";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/psychenomicon/chapters" },
@@ -85,36 +86,35 @@ export default async function ChaptersIndexPage({
 
   return (
     <div className="min-h-screen bg-void">
-      {/* Hero */}
-      <section className="border-b border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void py-10 px-4">
-        <div className="mx-auto max-w-4xl flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-2">
-            <Link href="/psychenomicon" className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70 hover:text-accent-violet-text transition-colors">
-              ← The Psychenomicon
+      <PageHero
+        tone="myth"
+        title="The Chronicle"
+        subtitle={
+          <>
+            {total.toLocaleString("en-US")} chapters, in broadcast order. Page {page} of {totalPages}. Part of{" "}
+            <Link href="/psychenomicon" className="font-semibold underline underline-offset-4">
+              the Psychenomicon
             </Link>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-text-primary">The Chronicle</h1>
-            <p className="text-xs text-text-muted">
-              {total.toLocaleString("en-US")} chapters, in broadcast order &middot; page {page} of {totalPages}
-            </p>
-          </div>
-        </div>
-      </section>
+            .
+          </>
+        }
+      />
 
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
         {!canRead && (
-          <div className="rounded border border-accent-gold/30 bg-accent-gold/5 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 flex flex-wrap items-center justify-between gap-2">
             <p className="font-mono text-[12px] text-text-muted">
-              <span className="uppercase tracking-[0.12em] text-accent-gold-text mr-2">{"/// free_preview"}</span>
-              A few chapters are unsealed for all. The full chronicle is Initiate+.
+              <span className="text-xl font-bold text-ink">Free preview</span>
+A few chapters are unsealed for all. The full chronicle is Initiate+.
             </p>
-            <Link href="/premium#access" className="font-mono text-[12px] font-bold text-accent-gold-text hover:underline">
-              Become Initiate+ — $10/mo →
+            <Link href="/premium#access" className="font-mono text-[12px] font-bold text-accent-gold-text underline underline-offset-4">
+              Become Initiate+ — $10/mo
             </Link>
           </div>
         )}
         {groups.map((g) => (
           <section key={g.label} className="space-y-2">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80 sticky top-0 bg-void/90 backdrop-blur-sm py-1.5 z-10">
+            <p className="font-mono text-[12px] uppercase text-accent-gold-text sticky top-0 bg-void/90 py-1.5 z-10">
               {g.label}
             </p>
             <div className="space-y-1.5">
@@ -146,7 +146,7 @@ export default async function ChaptersIndexPage({
                     )}
                     {!canRead && (
                       free ? (
-                        <span className="flex-shrink-0 rounded border border-accent-gold/40 bg-accent-gold/10 px-1.5 py-0.5 font-mono text-[12px] font-bold uppercase text-accent-gold-text">
+                        <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase flex-shrink-0">
                           Free
                         </span>
                       ) : (
@@ -165,14 +165,14 @@ export default async function ChaptersIndexPage({
         {/* Pagination */}
         <nav className="flex items-center justify-between gap-3 border-t border-border pt-6" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={pageHref(page - 1)} className="font-mono text-[12px] uppercase tracking-widest text-accent-violet-text hover:underline">
+            <Link href={pageHref(page - 1)} className="font-mono text-[12px] text-accent-violet-text underline underline-offset-4">
               ← Earlier
             </Link>
           ) : <span />}
           <span className="font-mono text-[12px] text-text-muted">{page} / {totalPages}</span>
           {page < totalPages ? (
-            <Link href={pageHref(page + 1)} className="font-mono text-[12px] uppercase tracking-widest text-accent-violet-text hover:underline">
-              Later →
+            <Link href={pageHref(page + 1)} className="font-mono text-[12px] text-accent-violet-text underline underline-offset-4">
+              Later
             </Link>
           ) : <span />}
         </nav>

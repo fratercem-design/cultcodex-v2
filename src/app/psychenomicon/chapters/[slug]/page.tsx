@@ -134,11 +134,11 @@ export default async function ChapterPage({ params }: PageProps) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdScript(paywallLd) }}
         />
-        <div className="mx-auto max-w-2xl space-y-6">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text">
-            {"/// psychenomicon"} · {chapterLabel}
+        <div className="max-w-2xl space-y-6">
+          <p className="font-mono text-[12px] uppercase text-accent-violet-text">
+            {"Psychenomicon"} · {chapterLabel}
           </p>
-          <h1 className="font-display text-3xl font-bold text-text-primary">
+          <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)]">
             {gateRow.title}
           </h1>
 
@@ -164,7 +164,7 @@ export default async function ChapterPage({ params }: PageProps) {
               {gateRow.emergingSignals.slice(0, 12).map((signal) => (
                 <span
                   key={signal}
-                  className="rounded border border-border px-2 py-1 font-mono text-[12px] text-text-secondary"
+                  className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase"
                 >
                   {signal}
                 </span>
@@ -172,8 +172,8 @@ export default async function ChapterPage({ params }: PageProps) {
             </div>
           )}
 
-          <div className="paywalled-chapter-body rounded border border-accent-violet/40 bg-accent-violet/5 p-6 space-y-4">
-            <p className="font-display text-lg font-bold text-text-primary">
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 paywalled-chapter-body space-y-4">
+            <p className="font-display text-xl font-bold text-text-primary">
               The rest of this chapter is sealed.
             </p>
             <p className="font-mono text-xs text-text-muted">
@@ -182,9 +182,9 @@ export default async function ChapterPage({ params }: PageProps) {
             </p>
             <Link
               href="/premium#access"
-              className="inline-flex items-center gap-2 rounded border border-accent-violet/50 bg-accent-violet/10 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/20 transition-colors"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
             >
-              Become Initiate+ →
+              Become Initiate+
             </Link>
           </div>
 
@@ -195,7 +195,7 @@ export default async function ChapterPage({ params }: PageProps) {
             ← All chapters
           </Link>
           <p className="pt-2">
-            <Link href="/psychenomicon/chapters" className="font-mono text-[12px] text-accent-gold-text/80 hover:underline">
+            <Link href="/psychenomicon/chapters" className="font-mono text-[12px] text-accent-gold-text underline underline-offset-4">
               ← All chapters
             </Link>
           </p>
@@ -277,30 +277,28 @@ export default async function ChapterPage({ params }: PageProps) {
       {/* Free-preview banner for non-subscribers */}
       {isFreePreview && !subscribed && (
         <div className="border-b border-accent-gold/30 bg-accent-gold/5 px-4 py-2.5">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-            <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">
-              {"/// free_preview"}
-            </span>
-            <span className="font-mono text-[12px] text-text-muted">
+          <div className="flex max-w-3xl flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-xl font-bold text-ink">Free preview</span>
+          <span className="font-mono text-[12px] text-text-muted">
               This chapter is unsealed for all. The rest of the record awaits initiates.
             </span>
             <Link
               href="/premium#access"
-              className="font-mono text-[12px] font-bold text-accent-gold-text hover:underline"
+              className="font-mono text-[12px] font-bold text-accent-gold-text underline underline-offset-4"
             >
-              Become Initiate+ →
+              Become Initiate+
             </Link>
           </div>
         </div>
       )}
       {/* Chapter header */}
       <header className={`border-b py-10 px-4 ${chapter.isMajorEvent ? "border-accent-gold/30 bg-gradient-to-b from-accent-gold/5 to-void" : "border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void"}`}>
-        <div className="mx-auto max-w-3xl text-center space-y-3">
-          <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${chapter.isMajorEvent ? "text-accent-gold-text/80" : "text-accent-violet-text/70"}`}>
+        <div className="max-w-3xl space-y-3">
+          <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${chapter.isMajorEvent ? "text-accent-gold-text" : "text-accent-violet-text"}`}>
             ψ PSYCHENOMICON · CH.{String(chapter.chapterNumber).padStart(3, "0")} ψ
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-text-primary leading-tight">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)]">
               {chapter.isMajorEvent && <span className="text-accent-gold-text mr-2">✦</span>}
               {chapter.title}
             </h1>
@@ -310,7 +308,7 @@ export default async function ChapterPage({ params }: PageProps) {
                   ? "border-red-500/40 text-red-400 bg-red-500/10"
                   : (chapter as { status?: string }).status === "evolving"
                   ? "border-accent-gold/40 text-accent-gold-text bg-accent-gold/10"
-                  : "border-accent-violet/30 text-accent-violet-text/70 bg-accent-violet/5"
+                  : "border-accent-violet/30 text-accent-violet-text bg-accent-violet/5"
               }`}>
                 {(chapter as { status?: string }).status}
               </span>
@@ -319,7 +317,7 @@ export default async function ChapterPage({ params }: PageProps) {
           {chapter.episode && (
             <p className="font-mono text-xs text-text-muted">
               Source:{" "}
-              <Link href={`/episodes/${chapter.episode.slug}`} className="text-text-primary hover:text-accent-violet-text transition-colors">
+              <Link href={`/episodes/${chapter.episode.slug}`} className="text-text-primary hover:text-accent-violet-text transition-colors underline underline-offset-4">
                 {chapter.episode.episodeNumber ? `EP.${String(chapter.episode.episodeNumber).padStart(3, "0")} · ` : ""}
                 {chapter.episode.title}
               </Link>
@@ -333,12 +331,12 @@ export default async function ChapterPage({ params }: PageProps) {
 
           {/* Archetype badges */}
           {archetypes.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+            <div className="flex flex-wrap gap-1.5 pt-1">
               {archetypes.map((a) => (
                 <Link
                   key={a.name}
                   href={`/psychenomicon/entities/${a.name.toLowerCase().replace(/\s+/g, "-")}`}
-                  className="inline-flex items-center gap-1.5 rounded border border-accent-violet/30 bg-accent-violet/10 px-2.5 py-1 font-mono text-[12px] text-accent-violet-text hover:bg-accent-violet/20 transition-colors"
+                  className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5"
                 >
                   <span className="text-text-muted">{a.name}</span>
                   <span>·</span>
@@ -360,9 +358,9 @@ export default async function ChapterPage({ params }: PageProps) {
             className="w-full object-cover object-top"
             style={{ maxHeight: "520px" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-void pointer-events-none" />
+          <div className="absolute inset-0 pointer-events-none" />
           <div className="absolute bottom-3 right-4">
-            <span className="font-mono text-[12px] uppercase tracking-widest text-white/30">
+            <span className="font-mono text-[12px] uppercase text-white/30">
               AI-generated · Psychenomicon Art
             </span>
           </div>
@@ -377,7 +375,7 @@ export default async function ChapterPage({ params }: PageProps) {
       </div>
 
       {/* Main layout */}
-      <div className="mx-auto max-w-7xl px-4 py-10 grid gap-10 lg:grid-cols-3">
+      <div className="mx-auto max-w-7xl px-5 py-10 grid gap-10 lg:grid-cols-3">
         {/* Chapter body */}
         <article className="lg:col-span-2 space-y-8">
           <ScrollReveal delay={100}>
@@ -396,9 +394,9 @@ export default async function ChapterPage({ params }: PageProps) {
           {/* Emerging signals */}
           {chapter.emergingSignals.length > 0 && (
             <ScrollReveal delay={300}>
-              <div className="rounded-lg border border-accent-gold/20 bg-accent-gold/5 p-5 space-y-3">
-                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">{"/// emerging_signals"}</p>
-                {chapter.emergingSignals.map((signal, i) => (
+              <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-3">
+                <p className="text-xl font-bold text-ink">Emerging signals</p>
+{chapter.emergingSignals.map((signal, i) => (
                   <div key={i} className="flex items-start gap-2.5">
                     <span className="text-accent-gold-text font-mono text-[12px] mt-0.5 flex-shrink-0">▸</span>
                     <p className="text-xs text-text-muted leading-relaxed">{signal}</p>
@@ -412,10 +410,8 @@ export default async function ChapterPage({ params }: PageProps) {
           {(artUrls.scene_01 || artUrls.scene_02 || artUrls.scene_03) && (
             <ScrollReveal delay={400}>
               <div className="space-y-3">
-                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-                  {"/// visual_record"}
-                </p>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <p className="text-xl font-bold text-ink">Visual record</p>
+          <div className="grid gap-3 sm:grid-cols-3">
                   {([
                     { key: "scene_01" as const, label: "I" },
                     { key: "scene_02" as const, label: "II" },
@@ -427,7 +423,7 @@ export default async function ChapterPage({ params }: PageProps) {
                         <img
                           src={artUrls[key]}
                           alt={`Scene ${label} — ${chapter.title}`}
-                          className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="w-full object-cover transition-transform duration-500"
                           style={{ aspectRatio: "2/3" }}
                         />
                         <div className="absolute bottom-2 left-2">
@@ -464,7 +460,7 @@ export default async function ChapterPage({ params }: PageProps) {
                 href={`/psychenomicon/chapters/${nextChapter.slug}`}
                 className="group flex flex-col gap-1 max-w-[45%] text-right"
               >
-                <span className="font-mono text-[12px] text-text-muted group-hover:text-accent-violet-text transition-colors">Next →</span>
+                <span className="font-mono text-[12px] text-text-muted group-hover:text-accent-violet-text transition-colors">Next</span>
                 <span className="font-mono text-[12px] text-text-muted">CH.{String(nextChapter.chapterNumber).padStart(3, "0")}</span>
                 <span className="text-xs text-text-primary group-hover:text-accent-violet-text transition-colors line-clamp-2">{nextChapter.title}</span>
               </Link>
@@ -477,19 +473,19 @@ export default async function ChapterPage({ params }: PageProps) {
           {/* Entities in this chapter */}
           {chapter.entityAppearances.length > 0 && (
             <div className="space-y-3">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// entities_present"}</p>
-              {chapter.entityAppearances.map((ea) => (
+              <p className="text-xl font-bold text-ink">Entities present</p>
+{chapter.entityAppearances.map((ea) => (
                 <Link
                   key={ea.entity.slug}
                   href={`/psychenomicon/entities/${ea.entity.slug}`}
-                  className="group flex items-start gap-3 rounded border border-border bg-surface p-3 hover:border-accent-violet/40 hover:bg-accent-violet/5 transition-all"
+                  className="border-t-2 border-ink pt-4 pb-5 group flex items-start gap-3"
                 >
                   <div className="flex-1 min-w-0">
                     <p className="font-mono text-xs font-medium text-text-primary group-hover:text-accent-violet-text transition-colors">
                       {ea.entity.name}
                     </p>
                     {ea.archetypeAt && (
-                      <p className="font-mono text-[12px] text-accent-violet-text/80 mt-0.5">{ea.archetypeAt}</p>
+                      <p className="font-mono text-[12px] text-accent-violet-text mt-0.5">{ea.archetypeAt}</p>
                     )}
                     {ea.significance && (
                       <p className="text-[12px] text-text-muted leading-relaxed mt-1 line-clamp-2">{ea.significance}</p>
@@ -503,12 +499,12 @@ export default async function ChapterPage({ params }: PageProps) {
           {/* Active threads */}
           {chapter.threadChapters.length > 0 && (
             <div className="space-y-3">
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// thread_connections"}</p>
-              {chapter.threadChapters.map((tc) => (
+              <p className="text-xl font-bold text-ink">Thread connections</p>
+{chapter.threadChapters.map((tc) => (
                 <Link
                   key={tc.thread.slug}
                   href={`/psychenomicon/threads/${tc.thread.slug}`}
-                  className="group flex items-center gap-2.5 rounded border border-border bg-surface px-3 py-2.5 hover:border-accent-gold/30 transition-all"
+                  className="border-b border-line-strong py-3 group flex items-center gap-2.5 transition-all"
                 >
                   <div className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${tc.thread.status === "emerging" ? "bg-accent-gold animate-pulse" : "bg-accent-violet"}`} />
                   <p className="font-mono text-[12px] text-text-primary group-hover:text-accent-gold-text transition-colors truncate">

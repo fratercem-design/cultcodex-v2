@@ -30,11 +30,6 @@ export interface SiteCounts {
   transcribedPct: number; // 0-100, rounded integer
 }
 
-// Back-compat alias used by TerminalSidebar's imported type.
-// The sidebar reads episodes / topics / people / transcribedEpisodes — all
-// present on SiteCounts — so the alias is structurally compatible.
-export type ArchiveCounts = SiteCounts;
-
 interface CountsRow {
   episodes: number;
   segments: number;

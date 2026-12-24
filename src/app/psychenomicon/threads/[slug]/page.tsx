@@ -39,14 +39,14 @@ export default async function ThreadPage({ params }: PageProps) {
   if (!canRead) {
     return (
       <div className="min-h-screen bg-void flex items-center justify-center">
-        <div className="text-center space-y-4 px-4">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text">{"/// initiate_only"}</p>
+        <div className="space-y-4 px-4">
+          <p className="text-xl font-bold text-ink">Initiate only</p>
           <p className="font-display text-xl font-bold text-text-primary">This thread is sealed.</p>
           <Link
             href="/premium#access"
-            className="inline-flex items-center gap-2 rounded border border-accent-violet/50 bg-accent-violet/10 px-5 py-2 font-mono text-xs font-bold text-accent-violet-text hover:bg-accent-violet/20 transition-colors"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            Become Initiate+ →
+            Become Initiate+
           </Link>
         </div>
       </div>
@@ -82,24 +82,24 @@ export default async function ThreadPage({ params }: PageProps) {
   return (
     <div className="min-h-screen bg-void">
       {/* Header */}
-      <header className="border-b border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void py-10 px-4">
-        <div className="mx-auto max-w-3xl space-y-3">
+      <header className="border-b border-accent-violet/20 py-10 px-4">
+        <div className="max-w-3xl space-y-3">
           <div className="flex items-center gap-3">
             <Link
               href="/psychenomicon"
-              className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70 hover:text-accent-violet-text transition-colors"
+              className="font-mono text-[12px] text-accent-violet-text hover:text-accent-violet-text transition-colors underline underline-offset-4"
             >
               ← Psychenomicon
             </Link>
             <span className="text-border">/</span>
-            <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">thread</span>
+            <span className="font-mono text-[12px] uppercase text-text-muted">thread</span>
           </div>
 
           <div className="flex flex-wrap items-start gap-4">
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center gap-2">
                 <div className={`h-2 w-2 rounded-full flex-shrink-0 ${style.dot}`} />
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-text-primary leading-tight">
+                <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">
                   {thread.title}
                 </h1>
               </div>
@@ -109,7 +109,7 @@ export default async function ThreadPage({ params }: PageProps) {
             </div>
 
             <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
-              <span className={`inline-flex items-center rounded border px-2.5 py-1 font-mono text-[12px] uppercase ${style.badge}`}>
+              <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase inline-flex items-center">
                 {style.label}
               </span>
               <span className="font-mono text-[12px] text-text-muted">
@@ -121,16 +121,16 @@ export default async function ThreadPage({ params }: PageProps) {
       </header>
 
       {/* Content */}
-      <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
+      <div className="mx-auto max-w-7xl px-5 py-10 space-y-8 *:max-w-3xl">
 
         {/* Thread status callout */}
         {thread.status === "resolved" && (
-          <div className="rounded-lg border border-border bg-surface px-5 py-4 text-xs text-text-muted italic">
+          <div className="border-t-2 border-ink pt-4 pb-5 text-xs text-text-muted italic">
             This thread has been resolved. It no longer appears in active chapter signals.
           </div>
         )}
         {thread.status === "emerging" && (
-          <div className="rounded-lg border border-accent-gold/20 bg-accent-gold/5 px-5 py-4 flex items-start gap-3">
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 flex items-start gap-3">
             <span className="text-accent-gold-text text-sm flex-shrink-0 mt-0.5">▸</span>
             <p className="text-xs text-text-muted leading-relaxed">
               This thread is <span className="text-accent-gold-text font-medium">emerging</span> — patterns are forming but not yet fully named. Watch for escalation.
@@ -141,8 +141,8 @@ export default async function ThreadPage({ params }: PageProps) {
         {/* Chapter timeline */}
         {chapters.length > 0 ? (
           <section className="space-y-4">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// chapter_appearances"}</p>
-            <div className="relative pl-6">
+            <p className="text-xl font-bold text-ink">Chapter appearances</p>
+          <div className="relative pl-6">
               <div className="absolute left-[9px] top-2 bottom-2 w-px bg-border" />
               <div className="space-y-4">
                 {chapters.map((c, i) => {
@@ -154,7 +154,7 @@ export default async function ThreadPage({ params }: PageProps) {
                       }`} />
                       <Link
                         href={`/psychenomicon/chapters/${c.slug}`}
-                        className="group block rounded-lg border border-border bg-surface p-4 hover:border-accent-violet/40 hover:bg-accent-violet/5 transition-all space-y-2"
+                        className="border-t-2 border-ink pt-4 pb-5 group block space-y-2"
                       >
                         <div className="flex flex-wrap items-center gap-2">
                           <span className={`font-mono text-[12px] flex-shrink-0 ${c.isMajorEvent ? "text-accent-gold-text" : "text-text-muted"}`}>
@@ -173,7 +173,7 @@ export default async function ThreadPage({ params }: PageProps) {
                           <div className="space-y-1 pt-1">
                             {c.emergingSignals.slice(0, 2).map((s, j) => (
                               <div key={j} className="flex items-start gap-2">
-                                <span className="text-accent-gold-text/80 font-mono text-[12px] flex-shrink-0 mt-0.5">▸</span>
+                                <span className="text-accent-gold-text font-mono text-[12px] flex-shrink-0 mt-0.5">▸</span>
                                 <p className="text-[12px] text-text-muted leading-relaxed line-clamp-1">{s}</p>
                               </div>
                             ))}
@@ -194,7 +194,7 @@ export default async function ThreadPage({ params }: PageProps) {
         <div className="border-t border-border pt-6 flex items-center justify-between">
           <Link
             href="/psychenomicon"
-            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors"
+            className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4"
           >
             ← Return to Psychenomicon
           </Link>

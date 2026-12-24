@@ -1,15 +1,12 @@
 
-import { PageHero } from "@/components/ui/page-hero";
-import { SECTION_HEADERS } from "@/lib/section-headers";
-import { EntityGlanceBar } from "@/components/ui/entity-glance-bar";
+import { MapArt } from "@/components/graphics/press-cards";
+import { RegularsList } from "@/components/archive/regulars-list";
 import { PersonCard } from "@/components/archive/person-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SortFilterBar } from "@/components/archive/sort-filter-bar";
 import { PaginationControls } from "@/components/ui/pagination-controls";
 import { getPeopleCards, getPersonCount, getSpecialMentions, type PeopleSort } from "@/lib/queries/people";
-import { getPeopleAggregates, getArchiveLastUpdated } from "@/lib/queries/stats";
-import { formatRelativeDate } from "@/lib/format/date";
-import { IconPerson, IconMicrophone, IconRecurring, IconMask } from "@/components/graphics/codex-icons";
+import { getPeopleAggregates } from "@/lib/queries/stats";
 import Link from "next/link";
 import {
   DEFAULT_PAGE_SIZE,
@@ -17,7 +14,6 @@ import {
   paginationArgs,
   buildPaginationMeta,
 } from "@/lib/pagination";
-import { PERSON_TYPE_DOT, PERSON_TYPE_EDGE, PERSON_TYPE_SECTION, PERSON_TYPE_TINT } from "@/lib/people/person-type";
 import type { PersonType } from "@/generated/prisma/client";
 import { collectionPageJsonLd, jsonLdScript, socialMetadata } from "@/lib/seo";
 
@@ -59,9 +55,11 @@ const SECTIONS = ["host", "recurring", "guest"] as const;
 
 type PersonCardRow = Awaited<ReturnType<typeof getPeopleCards>>[number];
 
+const appearances = (person: PersonCardRow) => person._count.guestAppearances + person._count.mentions;
+
 function PeopleGrid({ people }: { people: PersonCardRow[] }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-x-10 border-t-3 border-ink sm:grid-cols-2">
       {people.map((person) => (
         <PersonCard
           key={person.id}
@@ -72,7 +70,7 @@ function PeopleGrid({ people }: { people: PersonCardRow[] }) {
             loreSummary: person.loreSummary,
             avatarUrl: person.avatarUrl,
             personType: person.personType,
-            appearanceCount: person._count.guestAppearances + person._count.mentions,
+            appearanceCount: appearances(person),
           }}
         />
       ))}
@@ -95,10 +93,9 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
       ? (currentFilter as PersonType)
       : undefined;
 
-  const [totalCount, aggregates, lastUpdated, specialMentions] = await Promise.all([
+  const [totalCount, aggregates, specialMentions] = await Promise.all([
     getPersonCount(typeFilter),
     getPeopleAggregates(),
-    getArchiveLastUpdated(),
     // Only fetch special mentions on the unfiltered default view
     typeFilter ? Promise.resolve([]) : getSpecialMentions(),
   ]);
@@ -129,15 +126,9 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
   // unreachable database), so say that instead of rendering an empty directory.
   const archiveUnavailable = aggregates.total === 0;
 
-  const glanceItems = [
-    ...(archiveUnavailable ? [] : [{ icon: <IconPerson size={14} />, label: `${aggregates.total} people` }]),
-    ...(aggregates.hosts > 0 ? [{ icon: <IconMicrophone size={14} />, label: `${aggregates.hosts} host${aggregates.hosts !== 1 ? "s" : ""}` }] : []),
-    ...(aggregates.recurring > 0 ? [{ icon: <IconRecurring size={14} />, label: `${aggregates.recurring} recurring` }] : []),
-    ...(aggregates.guests > 0 ? [{ icon: <IconMask size={14} />, label: `${aggregates.guests} guest${aggregates.guests !== 1 ? "s" : ""}` }] : []),
-    // Label the remainder so the category math visibly sums to the total
-    ...(aggregates.mentioned > 0 ? [{ icon: <IconPerson size={14} />, label: `${aggregates.mentioned} mentioned` }] : []),
-    ...(lastUpdated ? [{ icon: "🔄", label: `Updated ${formatRelativeDate(lastUpdated)}` }] : []),
-  ];
+  const [hosts, regulars, guests] = sectionRows;
+  // The default sort is by appearances, so the first host is the main one.
+  const [mainHost, ...otherHosts] = hosts;
 
   const mentionsPreview = specialMentions.slice(0, MENTIONS_PREVIEW);
   const mentionsOverflow = specialMentions.length - mentionsPreview.length;
@@ -159,36 +150,27 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
         }}
       />
     )}
-    <PageHero
-      title="PEOPLE"
-      subtitle="Guests, hosts, and figures of the archive"
-      backgroundImage={SECTION_HEADERS.voices}
-      label="voices"
-    />
-    <EntityGlanceBar items={glanceItems} />
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      {/* Graph teaser */}
-      <div className="mb-3 flex items-center justify-between gap-4 rounded-lg border border-accent-violet/20 bg-accent-violet/5 px-4 py-3">
-        <p className="font-mono text-[12px] text-text-muted">
-          <span className="text-accent-violet-text font-bold">Relationship Map</span>
-          {" "}— see who appeared with whom across the entire archive, as a live network graph.
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-12">
+      <h1 className="heading-1">
+        {archiveUnavailable ? "People" : `${aggregates.total.toLocaleString("en-US")} people`}
+      </h1>
+      {!archiveUnavailable && (
+        <p className="mt-6 max-w-[52ch] text-xl leading-normal">
+          {aggregates.hosts.toLocaleString("en-US")} {aggregates.hosts === 1 ? "host" : "hosts"},{" "}
+          {aggregates.recurring.toLocaleString("en-US")} regulars, {aggregates.guests.toLocaleString("en-US")} guests and{" "}
+          {aggregates.mentioned.toLocaleString("en-US")} people who were only talked about.
         </p>
-        <Link
-          href="/graph"
-          className="shrink-0 inline-flex items-center gap-1 rounded border border-accent-violet/40 bg-surface px-3 py-1.5 font-mono text-[12px] font-bold text-accent-violet-text hover:bg-accent-violet/10 transition-colors whitespace-nowrap"
-        >
-          View map →
-        </Link>
+      )}
+      <div className="mt-6">
+        <SortFilterBar
+          basePath="/people"
+          sortOptions={SORT_OPTIONS}
+          currentSort={currentSort}
+          filterLabel="Show"
+          filterOptions={FILTER_OPTIONS}
+          currentFilter={currentFilter}
+        />
       </div>
-
-      <SortFilterBar
-        basePath="/people"
-        sortOptions={SORT_OPTIONS}
-        currentSort={currentSort}
-        filterLabel="Type"
-        filterOptions={FILTER_OPTIONS}
-        currentFilter={currentFilter}
-      />
 
       {archiveUnavailable ? (
         <EmptyState
@@ -196,105 +178,121 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
           suggestion="People will be back shortly. Try again in a few minutes."
         />
       ) : typeFilter ? (
-        sorted.length === 0 ? (
-          <EmptyState message="No people match the current filters" />
-        ) : (
-          <>
-            <PeopleGrid people={sorted} />
-            <PaginationControls meta={paginationMeta} basePath="/people" />
-          </>
-        )
+        <div className="mt-8">
+          {sorted.length === 0 ? (
+            <EmptyState message="No people match the current filters" />
+          ) : (
+            <>
+              <PeopleGrid people={sorted} />
+              <PaginationControls meta={paginationMeta} basePath="/people" />
+            </>
+          )}
+        </div>
       ) : (
         <>
-          {/* Colour key: the same role colours run through cards, badges and the graph */}
-          <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[12px] text-text-muted">
-            {SECTIONS.map((type) => (
-              <a key={type} href={`#${type}`} className="inline-flex items-center gap-1.5 hover:text-text-primary transition-colors">
-                <span className={`h-2 w-2 rounded-full ${PERSON_TYPE_DOT[type]}`} />
-                {PERSON_TYPE_SECTION[type].title}
-              </a>
-            ))}
-            <a href="#mentions" className="inline-flex items-center gap-1.5 hover:text-text-primary transition-colors">
-              <span className={`h-2 w-2 rounded-full ${PERSON_TYPE_DOT.mentioned}`} />
-              Mentioned
-            </a>
+          <div className="mt-10 flex flex-wrap items-start gap-x-16 gap-y-12">
+            {mainHost && (
+              <section
+                id="host"
+                aria-labelledby="host-heading"
+                className="on-dark min-w-0 flex-1 basis-80 rounded-[20px] bg-press-red px-7 py-9 text-white"
+              >
+                <p className="text-lg font-semibold">The host</p>
+                <h2 id="host-heading" className="mt-3 break-words text-[clamp(64px,8vw,104px)] leading-[0.8]">
+                  {mainHost.displayName}
+                </h2>
+                {mainHost.shortBio && <p className="mt-6 line-clamp-6 text-[19px] leading-normal">{mainHost.shortBio}</p>}
+                <p className="mt-4 font-gothic text-[44px] font-semibold leading-none">
+                  {appearances(mainHost).toLocaleString("en-US")} appearances
+                </p>
+                <Link
+                  href={`/people/${mainHost.slug}`}
+                  className="press-btn mt-6 bg-white text-press-ink hover:bg-press-yellow"
+                >
+                  Open profile
+                </Link>
+                {otherHosts.length > 0 && (
+                  <p className="mt-6 text-[17px] leading-relaxed">
+                    Also hosted by{" "}
+                    {otherHosts.slice(0, 5).map((h, i) => (
+                      <span key={h.id}>
+                        {i > 0 && ", "}
+                        <Link href={`/people/${h.slug}`} className="font-semibold underline underline-offset-4">
+                          {h.displayName}
+                        </Link>
+                      </span>
+                    ))}
+                    {sectionCounts.host > 6 && (
+                      <>
+                        {" "}
+                        and{" "}
+                        <Link href="/people?filter=host" className="font-semibold underline underline-offset-4">
+                          {sectionCounts.host - 6} more
+                        </Link>
+                      </>
+                    )}
+                    .
+                  </p>
+                )}
+              </section>
+            )}
+            {regulars.length > 0 && (
+              <RegularsList
+                people={regulars.map((p) => ({ slug: p.slug, name: p.displayName, count: appearances(p) }))}
+                totalPeople={aggregates.total}
+                byAppearances={sortMode === "most"}
+              />
+            )}
           </div>
 
-          {SECTIONS.map((type, i) => {
-            const rows = sectionRows[i];
-            if (rows.length === 0) return null;
-            const total = sectionCounts[type];
-            return (
-              <section key={type} id={type} className="mb-10 scroll-mt-24">
-                <div className={`mb-4 flex items-end justify-between gap-4 border-l-2 pl-3 ${PERSON_TYPE_EDGE[type]}`}>
-                  <div>
-                    <h2 className={`font-mono text-sm font-bold uppercase tracking-[0.14em] ${PERSON_TYPE_TINT[type]}`}>
-                      {PERSON_TYPE_SECTION[type].title}
-                      <span className="ml-2 font-normal text-text-muted">{total}</span>
-                    </h2>
-                    <p className="mt-0.5 font-mono text-[12px] text-text-muted">{PERSON_TYPE_SECTION[type].blurb}</p>
-                  </div>
-                  {total > rows.length && (
-                    <Link
-                      href={`/people?filter=${type}&sort=${sortMode}`}
-                      className="shrink-0 font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors"
-                    >
-                      All {total} →
-                    </Link>
-                  )}
-                </div>
-                <PeopleGrid people={rows} />
-              </section>
-            );
-          })}
+          <Link
+            href="/graph"
+            className="group mt-14 flex flex-wrap items-center gap-x-14 gap-y-7 rounded-[20px] bg-press-pale p-7 text-press-ink sm:p-9"
+          >
+            <MapArt className="h-auto min-w-0 max-w-[380px] flex-1 basis-64" />
+            <span className="flex-1 basis-64">
+              <span className="block font-gothic text-5xl font-bold leading-[0.95]">Who appeared with whom</span>
+              <span className="mt-2.5 block text-[19px] leading-normal">
+                The relationship map draws every shared panel across the archive.{" "}
+                <strong className="underline underline-offset-4 group-hover:text-press-blue">Open the map</strong>
+              </span>
+            </span>
+          </Link>
+
+          {guests.length > 0 && (
+            <section id="guest" aria-labelledby="guest-heading" className="mt-16 scroll-mt-6">
+              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+                <h2 id="guest-heading" className="text-[52px] leading-none">
+                  Guests
+                </h2>
+                {sectionCounts.guest > guests.length && (
+                  <Link href={`/people?filter=guest&sort=${sortMode}`} className="press-link text-lg font-bold">
+                    See all {sectionCounts.guest.toLocaleString("en-US")}
+                  </Link>
+                )}
+              </div>
+              <PeopleGrid people={guests} />
+            </section>
+          )}
         </>
       )}
 
-      {/* Special Mentions — compact strip, only on default (unfiltered) view */}
       {!typeFilter && mentionsPreview.length > 0 && (
-        <section id="mentions" className="mt-10 scroll-mt-24 border-t border-border pt-8">
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <div>
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-                {"/// special_mentions"}
-              </p>
-              <p className="mt-1 font-mono text-[12px] text-text-muted">
-                {specialMentions.length} celebrities, one-off guests &amp; name-drops — no standalone profiles.
-              </p>
-            </div>
-            <Link
-              href="/people/the-rest"
-              className="shrink-0 font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors"
-            >
-              Full entry →
+        <section id="mentions" aria-labelledby="mentions-heading" className="mt-16 scroll-mt-6 border-t-3 border-ink pt-7">
+          <h2 id="mentions-heading" className="text-[44px] leading-none">
+            Talked about
+          </h2>
+          <p className="mt-3 text-lg text-ink-2">
+            {specialMentions.length.toLocaleString("en-US")} celebrities, one-off guests and passing names without a
+            profile of their own.
+          </p>
+          <p className="mt-4 text-lg leading-loose">
+            {mentionsPreview.map((p) => p.displayName).join(", ")}
+            {". "}
+            <Link href="/people/the-rest" className="press-link font-bold">
+              {mentionsOverflow > 0 ? `${mentionsOverflow.toLocaleString("en-US")} more` : "Read their entry"}
             </Link>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {mentionsPreview.map((p) => {
-              const count = p._count.guestAppearances + p._count.mentions;
-              return (
-                <span
-                  key={p.id}
-                  className="inline-flex items-center gap-1 rounded border border-border bg-surface px-2.5 py-1 font-mono text-[12px] text-text-muted"
-                  title={`${p.personType === "mentioned" ? "Mentioned" : "One-off guest"}${count > 0 ? ` · ${count} appearance${count !== 1 ? "s" : ""}` : ""}`}
-                >
-                  <span
-                    className={`h-1 w-1 rounded-full flex-shrink-0 ${PERSON_TYPE_DOT[p.personType]}`}
-                  />
-                  {p.displayName}
-                </span>
-              );
-            })}
-            {mentionsOverflow > 0 && (
-              <Link
-                href="/people/the-rest"
-                className="inline-flex items-center gap-1 rounded border border-border bg-surface px-2.5 py-1 font-mono text-[12px] text-text-muted hover:text-accent-gold-text hover:border-accent-gold/30 transition-colors"
-              >
-                +{mentionsOverflow} more →
-              </Link>
-            )}
-          </div>
+          </p>
         </section>
       )}
     </div>

@@ -41,11 +41,8 @@ export default async function BookPage() {
       : 24;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-        {"/// psychenomicon · the_book"}
-      </p>
-      <h1 className="mt-3 font-display text-4xl font-black tracking-tight text-text-primary">
+    <div className="mx-auto max-w-7xl px-5 py-12 *:max-w-3xl">
+      <h1 className="mt-3 font-display font-black text-[clamp(44px,6.4vw,92px)] text-ink">
         The Psychenomicon — Volume I
       </h1>
       <p className="mt-2 font-mono text-sm text-text-muted">The Early Transmissions</p>
@@ -67,15 +64,15 @@ export default async function BookPage() {
         <p>{edition ? "Digital PDF · " + edition.pageCount + " pages ·yours to keep." : "Digital PDF ·yours to keep."}</p>
       </div>
 
-      <div className="mt-8 rounded-xl border border-accent-violet/25 bg-gradient-to-b from-accent-violet/5 to-surface p-6">
+      <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 mt-8">
         <BookCta sku={SKU} price={PRICE} />
         {!edition && (
-          <p className="mt-3 font-mono text-[12px] text-text-muted text-center">(Edition is being compiled.)</p>
+          <p className="mt-3 font-mono text-[12px] text-text-muted">(Edition is being compiled.)</p>
         )}
       </div>
 
       <p className="mt-6 font-mono text-[12px] text-text-muted">
-        Prefer to read online? The full archive lives in the <Link href="/psychenomicon" className="text-accent-violet-text hover:underline">Psychenomicon</Link>.
+        Prefer to read online? The full archive lives in the <Link href="/psychenomicon" className="text-accent-violet-text underline underline-offset-4">Psychenomicon</Link>.
       </p>
     </div>
   );

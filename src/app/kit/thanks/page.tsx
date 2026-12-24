@@ -31,11 +31,10 @@ export default async function KitThanksPage({
   const planName = await getPaidPlanName(session_id);
 
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
+    <div className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-center justify-center px-5 *:max-w-2xl">
       {planName ? (
         <>
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan">{"/// order_received"}</p>
-          <h1 className="mt-2 font-display text-2xl font-bold text-accent-gold">You&rsquo;re in. Your kit is on the way.</h1>
+          <h1 className="mt-2 font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">You&rsquo;re in. Your kit is on the way.</h1>
           <p className="mt-3 text-sm leading-relaxed text-text-muted">
             Payment for <strong className="text-text-primary">{planName}</strong> went through. Stripe is emailing your
             receipt now. Your kit arrives by email within 48 hours.
@@ -55,13 +54,13 @@ export default async function KitThanksPage({
         </>
       ) : (
         <>
-          <h1 className="font-display text-2xl font-bold text-accent-gold">We couldn&rsquo;t confirm that order</h1>
+          <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">We couldn&rsquo;t confirm that order</h1>
           <p className="mt-3 text-sm leading-relaxed text-text-muted">
             If you paid, your Stripe receipt is on its way and your kit is still coming. If you closed checkout early,
             you haven&rsquo;t been charged.
           </p>
-          <Link href="/kit#pricing" className="mt-6 font-mono text-xs text-accent-gold-text hover:underline">
-            Back to plans →
+          <Link href="/kit#pricing" className="mt-6 font-mono text-xs text-accent-gold-text underline underline-offset-4">
+            Back to plans
           </Link>
         </>
       )}

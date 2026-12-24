@@ -96,17 +96,19 @@ export default async function CodexPage() {
   });
 
   return (
-    <CodexApp
-      season={{
-        number: season.number, numeral: season.numeral, name: season.name, tagline: season.tagline, palette: season.palette,
-        daysLeft: seasonDaysLeft(season),
-      }}
-      entries={entries}
-      legacy={legacy}
-      signedIn={!!user}
-      initiationClaimed={initiationClaimed}
-      balance={balance}
-      justUnsealed={justUnsealed.map((g) => ({ id: g.id, slug: g.slug, title: g.title, rarity: g.rarity }))}
-    />
+    <>
+      <CodexApp
+        season={{
+          number: season.number, numeral: season.numeral, name: season.name, tagline: season.tagline, palette: season.palette,
+          daysLeft: seasonDaysLeft(season),
+        }}
+        entries={entries}
+        legacy={legacy}
+        signedIn={!!user}
+        initiationClaimed={initiationClaimed}
+        balance={balance}
+        justUnsealed={justUnsealed.map((g) => ({ id: g.id, slug: g.slug, title: g.title, rarity: g.rarity }))}
+      />
+    </>
   );
 }

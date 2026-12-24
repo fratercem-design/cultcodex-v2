@@ -2,7 +2,6 @@ import { PageHero } from "@/components/ui/page-hero";
 import { SectionCard } from "@/components/ui/section-card";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 import { CorrectionForm } from "@/components/corrections/correction-form";
 import { defaultCorrectionType } from "@/lib/corrections";
 
@@ -28,12 +27,10 @@ export default async function CorrectionsPage({
   return (
     <>
       <PageHero
-        title="CORRECTIONS"
+        title="Corrections"
         subtitle="Help us maintain an accurate archive"
-        backgroundImage={SECTION_HEADERS.colophon}
-      label="corrections"
       />
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
         <SectionCard title="Report an Error">
           <div className="space-y-3 text-sm text-text-primary leading-relaxed">
             <p>
@@ -56,7 +53,7 @@ export default async function CorrectionsPage({
             <CorrectionForm initialType={defaultCorrectionType(type)} entityTitle={bannerTitle} />
             <p className="text-xs leading-relaxed text-text-muted">
               Prefer email? Write to{" "}
-              <a href={correctionEmail} className="text-accent-gold-text hover:underline">
+              <a href={correctionEmail} className="text-accent-gold-text underline underline-offset-4">
                 psychetarotchannel@gmail.com
               </a>{" "}
               with the page URL, what&apos;s wrong, and the correct information if you know it.
@@ -69,7 +66,7 @@ export default async function CorrectionsPage({
             <p>
               If you are mentioned in this archive and would like your information
               modified or removed, please send a{" "}
-              <a href={removalEmail} className="text-accent-gold-text hover:underline">
+              <a href={removalEmail} className="text-accent-gold-text underline underline-offset-4">
                 private content removal request
               </a>
               , or use the form above and choose &ldquo;Privacy concern or removal
@@ -79,7 +76,7 @@ export default async function CorrectionsPage({
             <p className="text-text-muted text-xs">
               All content in this archive is derived from publicly available streams
               and recordings. See our{" "}
-              <Link href="/content-policy" className="text-accent-gold-text hover:underline">
+              <Link href="/content-policy" className="text-accent-gold-text underline underline-offset-4">
                 Content Policy
               </Link>{" "}
               for more details.
@@ -88,11 +85,11 @@ export default async function CorrectionsPage({
         </SectionCard>
 
         <div className="flex items-center justify-center gap-4 text-xs">
-          <Link href="/about/methodology" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/about/methodology" className="font-mono text-accent-gold-text underline underline-offset-4">
             Methodology
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/content-policy" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/content-policy" className="font-mono text-accent-gold-text underline underline-offset-4">
             Content Policy
           </Link>
         </div>

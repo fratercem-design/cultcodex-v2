@@ -26,7 +26,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Array<
   if (!active || !payload?.length) return null;
   const { trait, value } = payload[0].payload;
   return (
-    <div className="rounded border border-accent-violet/30 bg-void/95 px-2.5 py-1.5 shadow-xl">
+    <div className="rounded border border-accent-violet/30 bg-void/95 px-2.5 py-1.5">
       <p className="font-mono text-[12px] text-text-muted">{trait}</p>
       <p className="font-mono text-[12px] text-accent-violet-text font-bold">{value}/10</p>
     </div>
@@ -45,10 +45,10 @@ export function ArchetypeRadarChart({ radarData, accentColor = "#a78bfa" }: Prop
   return (
     <ResponsiveContainer width="100%" height={200}>
       <RadarChart data={data} margin={{ top: 10, right: 20, bottom: 10, left: 20 }}>
-        <PolarGrid stroke="rgba(255,255,255,0.08)" />
+        <PolarGrid stroke="rgba(20,20,58,0.25)" />
         <PolarAngleAxis
           dataKey="trait"
-          tick={{ fontFamily: "monospace", fontSize: 8, fill: "rgba(255,255,255,0.4)" }}
+          tick={{ fontSize: 13, fill: "#14143a" }}
         />
         <Tooltip content={<CustomTooltip />} />
         <Radar

@@ -58,7 +58,7 @@ export default async function UserProfilePage({ params }: PageProps) {
     <div>
       {/* Profile Header */}
       <div className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-8">
+        <div className="mx-auto max-w-7xl px-5 py-8">
           <div className="flex items-center gap-4">
             {profile.avatarUrl ? (
               <Image
@@ -76,7 +76,7 @@ export default async function UserProfilePage({ params }: PageProps) {
               </div>
             )}
             <div>
-              <h1 className="font-mono text-xl font-bold text-text-primary">
+              <h1 className="font-mono font-bold text-[clamp(44px,6.4vw,92px)] text-ink">
                 {profile.displayName}
               </h1>
               <p className="font-mono text-[12px] text-text-muted">
@@ -96,14 +96,14 @@ export default async function UserProfilePage({ params }: PageProps) {
       </div>
 
       {/* Tab Content */}
-      <div className="mx-auto max-w-7xl px-4 py-6">
+      <div className="mx-auto max-w-7xl px-5 py-6">
         <Suspense fallback={<div className="h-40" />}>
           <UserProfileTabs tabs={tabs}>
             {{
               activity: (
                 <div className="space-y-2">
                   {activity.length === 0 ? (
-                    <p className="py-8 text-center font-mono text-xs text-text-muted">
+                    <p className="py-8 font-mono text-xs text-text-muted">
                       No activity yet
                     </p>
                   ) : (
@@ -111,7 +111,7 @@ export default async function UserProfilePage({ params }: PageProps) {
                       <Link
                         key={item.id}
                         href={`/episodes/${item.episodeSlug}`}
-                        className="flex items-start gap-3 rounded-lg border border-border bg-surface p-3 transition-colors hover:border-accent-gold/30 hover:bg-elevated"
+                        className="border-t-2 border-ink pt-4 pb-5 flex items-start gap-3"
                       >
                         <span className="shrink-0 text-sm">
                           {item.type === "comment"
@@ -149,7 +149,7 @@ export default async function UserProfilePage({ params }: PageProps) {
               comments: (
                 <div className="space-y-2">
                   {comments.length === 0 ? (
-                    <p className="py-8 text-center font-mono text-xs text-text-muted">
+                    <p className="py-8 font-mono text-xs text-text-muted">
                       No comments yet
                     </p>
                   ) : (
@@ -157,7 +157,7 @@ export default async function UserProfilePage({ params }: PageProps) {
                       <Link
                         key={c.id}
                         href={`/episodes/${c.episode.slug}`}
-                        className="block rounded-lg border border-border bg-surface p-3 transition-colors hover:border-accent-gold/30 hover:bg-elevated"
+                        className="border-t-2 border-ink pt-4 pb-5 block"
                       >
                         <div className="flex items-center gap-2 mb-1">
                           {c.episode.episodeNumber != null && (
@@ -183,7 +183,7 @@ export default async function UserProfilePage({ params }: PageProps) {
               favorites: (
                 <div>
                   {publishedFavorites.length === 0 ? (
-                    <p className="py-8 text-center font-mono text-xs text-text-muted">
+                    <p className="py-8 font-mono text-xs text-text-muted">
                       No favorites yet
                     </p>
                   ) : (
@@ -192,7 +192,7 @@ export default async function UserProfilePage({ params }: PageProps) {
                         <Link
                           key={fav.id}
                           href={`/episodes/${fav.episode.slug}`}
-                          className="group rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-gold/30 hover:bg-elevated"
+                          className="border-t-2 border-ink pt-4 pb-5 group"
                         >
                           {fav.episode.thumbnailUrl && (
                             <div className="relative mb-3 aspect-video w-full overflow-hidden rounded-md">
@@ -213,7 +213,7 @@ export default async function UserProfilePage({ params }: PageProps) {
                               </span>
                             )}
                           </div>
-                          <h3 className="font-mono text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors line-clamp-2">
+                          <h3 className="font-mono text-xl font-medium transition-colors line-clamp-2 text-ink group-hover:text-evidence">
                             {fav.episode.title}
                           </h3>
                         </Link>

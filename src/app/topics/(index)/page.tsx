@@ -7,7 +7,6 @@ import { PaginationControls } from "@/components/ui/pagination-controls";
 import { getTopics, getTopicCount } from "@/lib/queries/topics";
 import { getTopicAggregates, getArchiveLastUpdated } from "@/lib/queries/stats";
 import { formatRelativeDate } from "@/lib/format/date";
-import { IconTopic, IconLink } from "@/components/graphics/codex-icons";
 import {
   DEFAULT_PAGE_SIZE,
   parsePage,
@@ -15,7 +14,6 @@ import {
   buildPaginationMeta,
 } from "@/lib/pagination";
 import { collectionPageJsonLd, jsonLdScript, socialMetadata } from "@/lib/seo";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 600;
 
@@ -62,9 +60,9 @@ export default async function TopicsPage({ searchParams }: TopicsPageProps) {
   const paginationMeta = buildPaginationMeta(page, take, totalCount);
 
   const glanceItems = [
-    { icon: <IconTopic size={14} />, label: `${aggregates.total} topic${aggregates.total !== 1 ? "s" : ""}` },
-    ...(aggregates.linkedEpisodes > 0 ? [{ icon: <IconLink size={14} />, label: `${aggregates.linkedEpisodes} episode link${aggregates.linkedEpisodes !== 1 ? "s" : ""}` }] : []),
-    ...(lastUpdated ? [{ icon: "\uD83D\uDD04", label: `Updated ${formatRelativeDate(lastUpdated)}` }] : []),
+    { label: `${aggregates.total} topic${aggregates.total !== 1 ? "s" : ""}` },
+    ...(aggregates.linkedEpisodes > 0 ? [{ label: `${aggregates.linkedEpisodes} episode link${aggregates.linkedEpisodes !== 1 ? "s" : ""}` }] : []),
+    ...(lastUpdated ? [{ label: `Updated ${formatRelativeDate(lastUpdated)}` }] : []),
   ];
 
   return (
@@ -84,12 +82,9 @@ export default async function TopicsPage({ searchParams }: TopicsPageProps) {
         }}
       />
     )}
-    <PageHero
-      title="TOPICS"
+    <PageHero tone="archive"
+      title="Topics"
       subtitle="Key themes and recurring subjects"
-      backgroundImage={SECTION_HEADERS.constellation}
-    
-      label="signals"
     />
     <EntityGlanceBar items={glanceItems} />
     <div className="mx-auto max-w-7xl px-4 py-8">

@@ -88,11 +88,11 @@ export function KonamiEasterEgg() {
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-accent-violet-text font-display text-3xl md:text-4xl font-bold tracking-wide">
+        <h2 className="font-display text-[34px] font-bold text-ink">
           {'\u{1F52E}'} THE VOID WELCOMES YOU {'\u{1F52E}'}
         </h2>
 
-        <p className="text-accent-gold-text font-display text-lg md:text-xl">
+        <p className="text-accent-gold-text font-display text-xl md:text-xl">
           You have unlocked the secret paths of the Codex.
         </p>
 
@@ -101,7 +101,7 @@ export function KonamiEasterEgg() {
             <Link
               key={link.href}
               href={link.href}
-              className="group relative px-6 py-3 rounded-lg border border-border bg-surface/80 font-mono text-text-primary hover:text-accent-cyan transition-all duration-300 hover:border-accent-cyan hover:shadow-[0_0_20px_rgba(98, 228, 200,0.25)]"
+              className="press-btn border-2 border-ink text-ink hover:bg-press-pale group"
             >
               <span className="text-lg">
                 {link.emoji} {link.label}
@@ -112,7 +112,7 @@ export function KonamiEasterEgg() {
 
         <button
           onClick={dismiss}
-          className="mt-6 px-8 py-2 rounded border border-border text-text-muted font-mono text-sm hover:text-text-primary hover:border-accent-violet transition-colors duration-300"
+          className="press-btn border-2 border-ink text-ink hover:bg-press-pale mt-6"
         >
           Close
         </button>

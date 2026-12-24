@@ -1,7 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buildMetadata } from "@/lib/seo";
 import { RECOMMENDATIONS } from "@/lib/recommendations";
@@ -25,15 +24,13 @@ export default function RecommendsPage() {
   return (
     <>
       <PageHero
-        title="PSYCHE RECOMMENDS"
+        title="Psyche recommends"
         subtitle="What Psyche actually uses — and links that support the show"
-        backgroundImage={SECTION_HEADERS.initiation}
-        label="recommends"
       />
 
-      <div className="mx-auto max-w-5xl space-y-12 px-4 py-12">
+      <div className="mx-auto max-w-7xl space-y-12 px-5 py-12">
         {/* FTC: disclose before the links, in plain words. */}
-        <p className="mx-auto max-w-2xl rounded-lg border border-border bg-surface px-4 py-3 text-center text-sm leading-relaxed text-text-muted">
+        <p className="border-t-2 border-ink pt-4 pb-5 max-w-2xl text-sm leading-relaxed text-text-muted">
           <span className="font-semibold text-text-primary">Affiliate disclosure:</span> these are
           referral links. If you sign up or buy through them, Cult of Psyche may earn a commission
           or credit, at no extra cost to you.
@@ -46,7 +43,7 @@ export default function RecommendsPage() {
             <section key={category} aria-labelledby={`cat-${category}`} className="space-y-4">
               <h2
                 id={`cat-${category}`}
-                className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text"
+                className="text-[34px]"
               >
                 {category}
               </h2>
@@ -54,7 +51,7 @@ export default function RecommendsPage() {
                 {RECOMMENDATIONS.filter((r) => r.category === category).map((r) => (
                   <article
                     key={r.slug}
-                    className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
+                    className="border-t-2 border-ink pt-4 pb-5 flex flex-col gap-4"
                   >
                     <div className="flex items-start gap-4">
                       {r.image && (
@@ -63,7 +60,7 @@ export default function RecommendsPage() {
                         </div>
                       )}
                       <div className="min-w-0">
-                        <h3 className="font-display text-lg font-bold text-text-primary">{r.name}</h3>
+                        <h3 className="font-display text-xl font-bold">{r.name}</h3>
                         {r.offer && (
                           <p className="mt-0.5 font-mono text-[12px] text-accent-violet-text">{r.offer}</p>
                         )}
@@ -75,9 +72,9 @@ export default function RecommendsPage() {
                         href={`/go/${r.slug}`}
                         target="_blank"
                         rel="sponsored noopener noreferrer"
-                        className="inline-flex min-h-11 items-center rounded-lg border border-accent-gold bg-accent-gold/15 px-5 font-mono text-sm font-bold text-accent-gold-text transition-colors hover:bg-accent-gold/25"
+                        className="press-btn bg-press-ink text-white hover:bg-press-blue"
                       >
-                        Check it out →
+                        Check it out
                       </a>
                       {r.code && (
                         <p className="font-mono text-[12px] text-text-muted">

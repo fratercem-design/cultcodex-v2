@@ -63,7 +63,7 @@ export default async function AdminPsychenomiconPage() {
   ]);
 
   const STATUS_STYLES: Record<string, string> = {
-    stable:    "border-accent-violet/30 text-accent-violet-text/70 bg-accent-violet/5",
+    stable:    "border-accent-violet/30 text-accent-violet-text bg-accent-violet/5",
     contested: "border-red-500/30 text-red-400 bg-red-500/5",
     evolving:  "border-accent-gold/30 text-accent-gold-text bg-accent-gold/5",
   };

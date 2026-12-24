@@ -42,10 +42,8 @@ export function TranscriptNotify({ episodeSlug }: TranscriptNotifyProps) {
 
   return (
     <div className="mt-3 space-y-2">
-      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-        {"/// notify_when_ready"}
-      </p>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
+      <p className="text-xl font-bold text-ink">Notify when ready</p>
+<form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
         <input
           type="email"
           value={email}
@@ -53,12 +51,12 @@ export function TranscriptNotify({ episodeSlug }: TranscriptNotifyProps) {
           placeholder="your@email.com"
           required
           disabled={status === "loading" || status === "success"}
-          className="flex-1 rounded-lg border border-border bg-void px-3 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent-gold/50 focus:outline-none focus:ring-1 focus:ring-accent-gold/30 disabled:opacity-50"
+          className="press-input flex-1 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={status === "loading" || status === "success"}
-          className="rounded-lg border border-accent-gold bg-accent-gold/15 px-4 py-2 font-mono text-xs font-bold text-accent-gold-text transition hover:bg-accent-gold/25 disabled:opacity-50 whitespace-nowrap"
+          className="press-btn press-btn-sm bg-press-ink text-white hover:bg-press-blue disabled:opacity-50 whitespace-nowrap"
         >
           {status === "loading" ? "…" : status === "success" ? "✓ Noted" : "Notify me"}
         </button>

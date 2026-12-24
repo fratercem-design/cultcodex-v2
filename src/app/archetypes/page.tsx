@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ARCHETYPES } from "@/lib/archetypes";
 import { PageHero } from "@/components/ui/page-hero";
 import { getCounts, fmtEpisodeCount } from "@/lib/queries/stats";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/archetypes" },
@@ -17,14 +16,13 @@ export default async function ArchetypesPage() {
 
   return (
     <div className="min-h-screen bg-void">
-      <PageHero
+      <PageHero tone="myth"
         title="Archetypes"
         subtitle={`Eight patterns the Oracle has identified across ${fmtEpisodeCount(counts?.episodes ?? 0)} transmissions`}
-        backgroundImage={SECTION_HEADERS.lore}
       />
 
-      <div className="mx-auto max-w-5xl px-4 py-12">
-        <p className="mx-auto mb-12 max-w-2xl text-center font-serif text-sm italic leading-relaxed text-text-muted">
+      <div className="mx-auto max-w-7xl px-5 py-12">
+        <p className="mb-12 max-w-2xl font-serif text-sm italic leading-relaxed text-text-muted">
           These are not personality types. They are the eight recurring configurations of attention
           that the archive has witnessed — the shapes that consciousness takes when it chooses to
           stay and look closely at the same thing for years.
@@ -35,7 +33,7 @@ export default async function ArchetypesPage() {
             <Link
               key={archetype.slug}
               href={`/archetypes/${archetype.slug}`}
-              className="group relative flex flex-col rounded-xl border border-border bg-surface p-5 transition-all hover:border-border/60 hover:bg-elevated"
+              className="border-t-2 border-ink pt-4 pb-5 group relative flex flex-col"
               style={{
                 "--archetype-color": archetype.color,
               } as React.CSSProperties}
@@ -52,14 +50,14 @@ export default async function ArchetypesPage() {
               <div className="relative">
                 {/* Glyph */}
                 <div
-                  className="mb-4 text-4xl leading-none transition-transform duration-300 group-hover:scale-110"
+                  className="mb-4 text-4xl leading-none transition-transform duration-300"
                   style={{ color: archetype.color }}
                 >
                   {archetype.glyph}
                 </div>
 
                 {/* Name */}
-                <h2 className="mb-1 font-display text-lg font-bold text-text-primary">
+                <h2 className="mb-1 font-display text-[34px] font-bold text-ink">
                   {archetype.name}
                 </h2>
 
@@ -70,8 +68,7 @@ export default async function ArchetypesPage() {
 
                 {/* Arrow */}
                 <div
-                  className="mt-4 font-mono text-[12px] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                  style={{ color: archetype.color }}
+                  className="mt-4 font-mono text-[12px] text-ink opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                 >
                   Explore ↗
                 </div>
@@ -80,10 +77,8 @@ export default async function ArchetypesPage() {
           ))}
         </div>
 
-        <p className="mt-16 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-          {"/// eight_patterns · one_archive · who_are_you"}
-        </p>
-      </div>
+        <p className="text-xl font-bold text-ink">Eight patterns</p>
+</div>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { NOT_REMOVED_LORE } from "@/lib/lore/removed-lore";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const revalidate = 600;
 
@@ -37,32 +38,22 @@ export default async function TrollopediaPage() {
     .catch(() => []);
 
   return (
-    <div className="min-h-screen bg-void">
-      <section className="relative overflow-hidden border-b border-accent-cyan/20 py-14 px-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/trollopedia/hero.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-b from-void/75 via-void/70 to-void" />
-        <div className="relative mx-auto max-w-3xl text-center space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/60">
-            {"/// field_guide · do_not_feed"}
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-text-primary">
-            The Trollopedia
-          </h1>
-          <p className="text-sm text-text-muted max-w-lg mx-auto leading-relaxed">
-            The archive&rsquo;s complete field guide to its oldest institution:
-            the trolls. Raiders, sock puppets, bridge-dwellers, and the whole
-            catalogued bloodline. Observe from a safe distance.
-          </p>
-          <p className="font-mono text-[12px] text-text-muted">
-            {entries.length} entr{entries.length === 1 ? "y" : "ies"} on file
-          </p>
-        </div>
-      </section>
+    <div>
+      <PageHero
+        tone="myth"
+        title="The Trollopedia"
+        subtitle={
+          <>
+            The archive&rsquo;s field guide to its oldest institution: the trolls. Raiders, sock puppets,
+            bridge-dwellers, and the whole catalogued bloodline. {entries.length} entr
+            {entries.length === 1 ? "y" : "ies"} on file.
+          </>
+        }
+      />
 
-      <div className="mx-auto max-w-3xl px-4 py-10 space-y-3">
+      <div className="mx-auto max-w-7xl px-5 py-10 space-y-3 *:max-w-3xl">
         {entries.length === 0 ? (
-          <div className="rounded border border-border bg-surface px-6 py-16 text-center">
+          <div className="border-t-2 border-ink pt-4 pb-5">
             <p className="text-sm text-text-muted">The bridge is quiet. For now.</p>
           </div>
         ) : (
@@ -72,21 +63,21 @@ export default async function TrollopediaPage() {
               <Link
                 key={e.slug}
                 href={`/lore/${e.slug}`}
-                className="group block rounded border border-border bg-surface p-5 hover:border-accent-cyan/40 hover:bg-accent-cyan/5 transition-all"
+                className="border-t-2 border-ink pt-4 pb-5 group block"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1.5">
-                    <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-cyan/50">
-                      SPECIMEN №{String(i + 1).padStart(3, "0")}
+                    <p className="font-mono text-[12px] uppercase text-accent-cyan">
+                      Specimen {i + 1}
                     </p>
-                    <h2 className="font-display text-lg font-bold text-text-primary group-hover:text-accent-cyan transition-colors">
+                    <h2 className="font-display text-[34px] font-bold transition-colors text-ink group-hover:text-evidence">
                       {e.title}
                     </h2>
                     {e.summary && (
                       <p className="text-xs text-text-muted leading-relaxed line-clamp-3">{e.summary}</p>
                     )}
                   </div>
-                  <span className={`flex-shrink-0 rounded border px-2 py-0.5 font-mono text-[12px] uppercase ${badge.cls}`}>
+                  <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase flex-shrink-0">
                     {badge.label}
                   </span>
                 </div>
@@ -95,8 +86,8 @@ export default async function TrollopediaPage() {
           })
         )}
 
-        <div className="pt-6 text-center">
-          <Link href="/fun" className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors">
+        <div className="pt-6">
+          <Link href="/fun" className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4">
             ← The Fun Wing
           </Link>
         </div>

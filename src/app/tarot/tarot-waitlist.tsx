@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { PageHero } from "@/components/ui/page-hero";
 
 const CARD_PREVIEWS = [
-  { name: "The Oracle", type: "MAJOR ARCANA", desc: "Distilled pattern recognition. Sees before being seen.", glyph: "◉" },
-  { name: "The Manipulator", type: "SHADOW COURT", desc: "Charm as weapon. Every move calculated.", glyph: "▽" },
-  { name: "The Empath", type: "VOICE SUIT", desc: "Absorbs what others cannot hold.", glyph: "◐" },
-  { name: "Transmission I", type: "MINOR ARCANA", desc: "First contact. The signal that changes everything.", glyph: "◈" },
-  { name: "The Cipher", type: "MAJOR ARCANA", desc: "Hidden architecture beneath the words.", glyph: "✦" },
-  { name: "Dark Night", type: "THRESHOLD", desc: "Ego dissolution as initiation.", glyph: "▲" },
+  { name: "The Oracle", type: "Major Arcana", desc: "Distilled pattern recognition. Sees before being seen." },
+  { name: "The Manipulator", type: "Shadow Court", desc: "Charm as weapon. Every move calculated." },
+  { name: "The Empath", type: "Voice suit", desc: "Absorbs what others cannot hold." },
+  { name: "Transmission I", type: "Minor Arcana", desc: "First contact. The signal that changes everything." },
+  { name: "The Cipher", type: "Major Arcana", desc: "Hidden architecture beneath the words." },
+  { name: "Dark Night", type: "Threshold", desc: "Ego dissolution as initiation." },
 ];
 
 export function TarotWaitlist({ episodeCount }: { episodeCount: string }) {
@@ -43,294 +44,98 @@ export function TarotWaitlist({ episodeCount }: { episodeCount: string }) {
   }
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "var(--term-bg)",
-        fontFamily: "var(--font-mono), 'JetBrains Mono', monospace",
-        padding: "48px 24px 80px",
-      }}
-    >
-      <div style={{ maxWidth: 720, margin: "0 auto" }}>
+    <>
+      <PageHero
+        tone="myth"
+        title="The Cult of Psyche tarot deck"
+        subtitle={`80 cards. Every major archetype, psychological pattern and recurring force from ${episodeCount} episodes, distilled into a physical oracle.`}
+      />
 
-        {/* Breadcrumb */}
-        <div style={{ fontSize: 10, color: "var(--term-fg-faint)", letterSpacing: "0.12em", marginBottom: 40 }}>
-          <Link href="/" style={{ color: "var(--term-fg-faint)", textDecoration: "none" }}>CODEX</Link>
-          {" / "}
-          <span style={{ color: "var(--neon-3)" }}>TAROT DECK</span>
+      <div className="mx-auto max-w-7xl px-5 pb-24 pt-14">
+        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <section className="on-dark rounded-[20px] bg-press-ink p-8 text-white">
+            <h2 className="text-[44px]">Pull a reading now</h2>
+            <p className="mb-7 mt-4 max-w-[48ch] text-lg leading-normal">
+              All 80 cards are online. Draw one card, a three-card triad, or the full five-position spread,
+              each written from the archive.
+            </p>
+            <Link href="/tarot/oracle" className="press-btn bg-press-yellow text-press-ink">
+              Draw your cards
+            </Link>
+          </section>
+          <section className="rounded-[20px] bg-press-pale p-8 text-press-ink">
+            <h2 className="text-[34px]">Want words, not cards?</h2>
+            <p className="mt-4 text-lg leading-normal">
+              <Link href="/oracle" className="font-bold underline underline-offset-4">
+                Ask the AI Oracle
+              </Link>
+              . It searches every transcript and cites the exact episode. The tarot reads the same archive
+              through its symbols.
+            </p>
+          </section>
         </div>
 
-        {/* Hero */}
-        <div style={{ marginBottom: 40 }}>
-          <p style={{
-            fontSize: 10,
-            color: "var(--neon-3)",
-            letterSpacing: "0.4em",
-            textTransform: "uppercase",
-            textShadow: "var(--glow-magenta, 0 0 8px currentColor)",
-            marginBottom: 12,
-          }}>
-            {"// CULT OF PSYCHE TAROT SYSTEM v2.0"}
+        <section aria-labelledby="deck-heading" className="mt-20">
+          <h2 id="deck-heading" className="heading-2">
+            What is in the deck
+          </h2>
+          <p className="mt-4 max-w-[60ch] text-lg leading-normal text-ink-2">
+            22 Major Arcana, four suits and 14 court cards. Each card carries original art and a written
+            transmission from the Codex. Physical and digital editions are planned.
           </p>
-          <h1 style={{
-            fontSize: 32,
-            lineHeight: 1.2,
-            color: "var(--term-fg)",
-            letterSpacing: "-0.02em",
-            margin: "0 0 20px",
-          }}>
-            The Cult of Psyche<br />
-            <span style={{ color: "var(--neon-3)", textShadow: "var(--glow-magenta, 0 0 12px currentColor)" }}>
-              Tarot Deck
-            </span>
-          </h1>
-          <p style={{
-            fontSize: 13,
-            color: "var(--term-fg-dim)",
-            lineHeight: 1.7,
-            maxWidth: 560,
-            margin: 0,
-          }}>
-            80 cards. Every major archetype, psychological pattern, and recurring
-            force from {episodeCount} transmissions — distilled into a physical
-            oracle. The archive made tangible.
-          </p>
-        </div>
-
-        {/* Digital Oracle CTA */}
-        <Link href="/tarot/oracle" style={{ textDecoration: "none", display: "block", marginBottom: 48 }}>
-          <div style={{
-            border: "1px solid var(--neon-3)",
-            borderRadius: 8,
-            padding: "24px 28px",
-            backgroundColor: "var(--term-bg-1)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 20,
-            cursor: "pointer",
-            transition: "background-color 0.2s",
-          }}
-            onMouseEnter={e => (e.currentTarget.style.backgroundColor = "rgba(255,43,214,0.06)")}
-            onMouseLeave={e => (e.currentTarget.style.backgroundColor = "var(--term-bg-1)")}
-          >
-            <div>
-              <div style={{
-                fontSize: 10,
-                color: "var(--neon-3)",
-                letterSpacing: "0.3em",
-                marginBottom: 6,
-                textShadow: "var(--glow-magenta, 0 0 6px currentColor)",
-              }}>
-                {"// DIGITAL ORACLE — LIVE NOW"}
-              </div>
-              <div style={{ fontSize: 16, color: "var(--term-fg)", fontWeight: 600, letterSpacing: "0.02em", marginBottom: 6 }}>
-                Pull a reading from the archive
-              </div>
-              <div style={{ fontSize: 11, color: "var(--term-fg-dim)", lineHeight: 1.6, maxWidth: 420 }}>
-                80 cards online. Single signal, three-card triad, or full five-position protocol.
-                Every transmission drawn from the Cult of Psyche codex.
-              </div>
-            </div>
-            <div style={{
-              fontSize: 24,
-              color: "var(--neon-3)",
-              opacity: 0.7,
-              flexShrink: 0,
-              textShadow: "var(--glow-magenta, 0 0 12px currentColor)",
-            }}>
-              ◆ →
-            </div>
-          </div>
-        </Link>
-
-        {/* Two kinds of oracle — make the distinction explicit so neither gets lost */}
-        <p style={{ fontSize: 11, color: "var(--term-fg-faint)", lineHeight: 1.6, margin: "0 0 48px", letterSpacing: "0.03em" }}>
-          {"// "}Want answers in words, not cards?{" "}
-          <Link href="/oracle" style={{ color: "var(--neon-3)", textDecoration: "none" }}>
-            Ask the AI Oracle →
-          </Link>{" "}
-          — it searches every transcript and cites the exact episode. The Tarot above reads the same
-          archive through its symbols.
-        </p>
-
-        {/* Stats strip */}
-        <div style={{
-          display: "flex",
-          gap: 0,
-          marginBottom: 48,
-          border: "1px solid var(--term-line)",
-          borderRadius: 6,
-          overflow: "hidden",
-        }}>
-          {[
-            { value: "80", label: "Cards" },
-            { value: "22", label: "Major Arcana" },
-            { value: "4", label: "Suits" },
-            { value: "14", label: "Court Cards" },
-          ].map(({ value, label }, i, arr) => (
-            <div
-              key={label}
-              style={{
-                flex: 1,
-                padding: "16px 12px",
-                textAlign: "center",
-                borderRight: i < arr.length - 1 ? "1px solid var(--term-line)" : undefined,
-                backgroundColor: "var(--term-bg-1)",
-              }}
-            >
-              <div style={{ fontSize: 22, color: "var(--neon-3)", textShadow: "var(--glow-magenta, 0 0 8px currentColor)", lineHeight: 1 }}>
-                {value}
-              </div>
-              <div style={{ fontSize: 9, color: "var(--term-fg-faint)", letterSpacing: "0.1em", marginTop: 4 }}>
-                {label.toUpperCase()}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Card preview grid */}
-        <div style={{ marginBottom: 52 }}>
-          <div style={{ fontSize: 10, color: "var(--term-fg-faint)", letterSpacing: "0.14em", marginBottom: 16 }}>
-            {"// PREVIEW — SELECTED CARDS"}
-          </div>
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-            gap: 12,
-          }}>
+          <ul className="mt-9 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {CARD_PREVIEWS.map((card) => (
-              <div
-                key={card.name}
-                style={{
-                  border: "1px solid var(--term-line)",
-                  borderRadius: 6,
-                  padding: "16px 14px",
-                  backgroundColor: "var(--term-bg-1)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 6,
-                }}
-              >
-                <div style={{ fontSize: 28, color: "var(--neon-3)", opacity: 0.4, lineHeight: 1 }}>{card.glyph}</div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: "var(--term-fg)", letterSpacing: "0.02em" }}>{card.name}</div>
-                <div style={{ fontSize: 8, color: "var(--neon-3)", letterSpacing: "0.14em" }}>{card.type}</div>
-                <div style={{ fontSize: 10, color: "var(--term-fg-faint)", lineHeight: 1.5, marginTop: 2 }}>{card.desc}</div>
-              </div>
+              <li key={card.name} className="border-t-3 border-ink pt-4">
+                <h3 className="font-gothic text-[34px] font-semibold leading-none">{card.name}</h3>
+                <p className="mt-2 font-semibold">{card.type}</p>
+                <p className="mt-1 text-lg leading-snug text-ink-2">{card.desc}</p>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </section>
 
-        {/* About the deck */}
-        <div style={{
-          borderLeft: "2px solid var(--neon-3)",
-          paddingLeft: 20,
-          marginBottom: 52,
-          opacity: 0.85,
-        }}>
-          <p style={{ fontSize: 12, color: "var(--term-fg-dim)", lineHeight: 1.8, margin: 0 }}>
-            Every card drawn directly from the Cult of Psyche archive — the
-            psychological archetypes, shadow patterns, relational dynamics, and
-            mythic forces that surface across thousands of conversations. Each
-            card carries original art and a written transmission from the Codex.
-            Physical + digital editions planned.
-          </p>
-        </div>
-
-        {/* Waitlist form */}
-        <div style={{
-          border: "1px solid var(--neon-3)",
-          borderRadius: 8,
-          padding: "28px 28px 24px",
-          backgroundColor: "var(--term-bg-1)",
-        }}>
-          <div style={{ fontSize: 10, color: "var(--neon-3)", letterSpacing: "0.3em", marginBottom: 8 }}>
-            {"// JOIN THE WAITLIST"}
-          </div>
-          <p style={{ fontSize: 13, color: "var(--term-fg)", margin: "0 0 20px", lineHeight: 1.6 }}>
-            First to know. First access. Founding supporter pricing.
-          </p>
-
+        <section aria-labelledby="waitlist-heading" className="mt-20 rounded-[20px] bg-press-yellow p-8 text-press-ink sm:p-10">
+          <h2 id="waitlist-heading" className="text-[44px]">
+            Join the waitlist
+          </h2>
+          <p className="mt-3 text-lg">First to know, first access, and founding supporter pricing.</p>
           {state === "done" ? (
-            <div style={{
-              padding: "14px 16px",
-              border: "1px solid var(--neon-3)",
-              borderRadius: 6,
-              fontSize: 12,
-              color: "var(--neon-3)",
-              textShadow: "var(--glow-magenta, 0 0 8px currentColor)",
-              letterSpacing: "0.06em",
-            }}>
-              ✓ {msg}
-            </div>
+            <p role="status" className="mt-6 text-lg font-bold">
+              {msg}
+            </p>
           ) : (
-            <form onSubmit={handleSubmit} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                required
-                style={{
-                  flex: 1,
-                  minWidth: 220,
-                  padding: "10px 14px",
-                  backgroundColor: "var(--term-bg)",
-                  border: "1px solid var(--term-line-2)",
-                  borderRadius: 4,
-                  color: "var(--term-fg)",
-                  fontFamily: "var(--font-mono), monospace",
-                  fontSize: 12,
-                  outline: "none",
-                }}
-              />
-              <button
-                type="submit"
-                disabled={state === "loading"}
-                style={{
-                  padding: "10px 22px",
-                  backgroundColor: "transparent",
-                  border: "1px solid var(--neon-3)",
-                  borderRadius: 4,
-                  color: state === "error" ? "var(--neon-5)" : "var(--neon-3)",
-                  fontFamily: "var(--font-mono), monospace",
-                  fontSize: 11,
-                  letterSpacing: "0.12em",
-                  textTransform: "uppercase",
-                  cursor: state === "loading" ? "wait" : "pointer",
-                  textShadow: "var(--glow-magenta, 0 0 6px currentColor)",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {state === "loading" ? "SENDING..." :
-                 state === "error"   ? (msg ?? "ERROR") :
-                 "NOTIFY ME ▸"}
-              </button>
+            <form onSubmit={handleSubmit} className="mt-6">
+              <label htmlFor="waitlist-email" className="mb-2 block font-semibold">
+                Your email
+              </label>
+              <div className="flex max-w-2xl flex-wrap gap-3">
+                <input
+                  id="waitlist-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="press-field flex-1 basis-64"
+                />
+                <button
+                  type="submit"
+                  disabled={state === "loading"}
+                  className="press-btn min-h-16! bg-press-ink text-white disabled:opacity-70"
+                >
+                  {state === "loading" ? "Sending" : "Notify me"}
+                </button>
+              </div>
+              {state === "error" && (
+                <p role="alert" className="mt-3 font-bold">
+                  {msg}
+                </p>
+              )}
             </form>
           )}
-
-          <p style={{ fontSize: 9, color: "var(--term-fg-faint)", marginTop: 12, letterSpacing: "0.04em" }}>
-            No spam. One email when the deck is ready.
-          </p>
-        </div>
-
-        {/* Footer links */}
-        <div style={{ marginTop: 40, display: "flex", gap: 24, flexWrap: "wrap" }}>
-          <Link href="/tarot/oracle" style={{ fontSize: 10, color: "var(--neon-3)", textDecoration: "none", letterSpacing: "0.08em" }}>
-            ◆ TAROT READING
-          </Link>
-          <Link href="/oracle" style={{ fontSize: 10, color: "var(--term-fg-faint)", textDecoration: "none", letterSpacing: "0.08em" }}>
-            ✦ AI ORACLE
-          </Link>
-          <Link href="/cards" style={{ fontSize: 10, color: "var(--term-fg-faint)", textDecoration: "none", letterSpacing: "0.08em" }}>
-            ← DIGITAL CARDS
-          </Link>
-          <Link href="/episodes" style={{ fontSize: 10, color: "var(--term-fg-faint)", textDecoration: "none", letterSpacing: "0.08em" }}>
-            ARCHIVE →
-          </Link>
-        </div>
-
+          <p className="mt-4 text-[17px]">One email when the deck is ready. Nothing else.</p>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

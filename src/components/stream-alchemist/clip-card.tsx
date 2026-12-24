@@ -7,11 +7,11 @@ import { CopyButton } from "./copy-button";
 
 function TimeChip({ start, end }: { start: number | null; end: number | null }) {
   if (start === null) {
-    return <span className="font-mono text-[11px] uppercase tracking-wider text-ink-3">No timestamps</span>;
+    return <span className="font-mono text-[11px] uppercase text-ink-3">No timestamps</span>;
   }
   const length = end !== null ? Math.round(end - start) : null;
   return (
-    <span className="rounded-md border border-evidence/30 bg-evidence/5 px-2 py-0.5 font-mono text-[12px] text-evidence">
+    <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase">
       {formatTime(start)} → {formatTime(end)}
       {length !== null && <span className="text-evidence/70"> · {length}s</span>}
     </span>
@@ -33,7 +33,7 @@ function Field({ label, text, children }: { label: string; text: string; childre
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-3">{label}</h4>
+        <h4 className="font-mono text-[11px] text-ink-3">{label}</h4>
         <CopyButton text={text} />
       </div>
       {children ?? <p className="whitespace-pre-line text-sm leading-relaxed text-ink-2">{text}</p>}
@@ -43,7 +43,7 @@ function Field({ label, text, children }: { label: string; text: string; childre
 
 export function ClipCard({ clip }: { clip: Clip }) {
   return (
-    <article className="rounded-2xl border border-line bg-gradient-to-b from-oracle/[0.06] to-surface p-5 sm:p-6 space-y-5">
+    <article className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-5">
       <header className="flex flex-wrap items-center gap-2">
         <span className="flex size-7 items-center justify-center rounded-full bg-brand font-mono text-[12px] font-bold text-on-brand">
           {clip.rank}
@@ -56,14 +56,14 @@ export function ClipCard({ clip }: { clip: Clip }) {
 
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-lg font-semibold leading-snug text-ink sm:text-xl">{clip.title}</h3>
+          <h3 className="font-display text-xl font-semibold leading-snug text-ink sm:text-xl">{clip.title}</h3>
           <CopyButton text={clip.title} label="Title" />
         </div>
         <p className="font-serif text-sm italic text-ink-3">Starts with: “{clip.excerpt}”</p>
       </div>
 
       <Field label="Hook · first 2 seconds" text={clip.hook}>
-        <p className="rounded-lg border border-oracle/25 bg-void px-3 py-2 font-display text-base font-bold uppercase tracking-wide text-oracle">
+        <p className="rounded-lg border border-oracle/25 bg-void px-3 py-2 font-display text-xl font-bold uppercase text-oracle">
           {clip.hook}
         </p>
       </Field>
@@ -78,7 +78,7 @@ export function ClipCard({ clip }: { clip: Clip }) {
           {clip.thumbnailText.map((t) => (
             <li
               key={t}
-              className="rounded-md border border-line-strong/50 bg-elevated px-2.5 py-1 font-display text-sm font-bold uppercase text-ink"
+              className="rounded-md border border-line-strong/50 bg-elevated px-2.5 py-1 font-display text-xl font-bold uppercase text-ink"
             >
               {t}
             </li>
@@ -105,7 +105,7 @@ export function ClipCard({ clip }: { clip: Clip }) {
 export function LockedClipCard({ clip }: { clip: LockedClip }) {
   return (
     <article
-      className="relative overflow-hidden rounded-2xl border border-dashed border-line-strong/50 bg-surface p-5"
+      className="border-t-2 border-ink pt-4 pb-5 relative overflow-hidden"
       aria-label={`Clip ${clip.rank}, locked`}
     >
       <header className="flex flex-wrap items-center gap-2">

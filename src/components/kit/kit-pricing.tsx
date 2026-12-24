@@ -49,22 +49,19 @@ export function KitPricing() {
         {KIT_PLANS.map((p) => (
           <div
             key={p.id}
-            className={`flex flex-col rounded-lg border p-5 ${
-              p.highlight ? "border-accent-gold bg-accent-gold-dim" : "border-border bg-surface/50"
-            }`}
+            className={`flex flex-col rounded-[20px] p-6 ${p.highlight ? "bg-press-yellow" : "bg-white"}`}
           >
             {p.highlight && (
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-accent-gold-text">
+              <p className="mb-2 text-[17px] font-semibold">
                 Most streamers pick this
               </p>
             )}
-            <p className="font-display text-lg font-bold text-text-primary">{p.name}</p>
+            <p className="font-display text-xl font-bold text-text-primary">{p.name}</p>
             <p className="mt-1 font-serif text-3xl font-black text-text-primary">{formatPlanPrice(p)}</p>
             <p className="mt-1 text-sm text-text-muted">{p.tagline}</p>
             <ul className="mt-4 flex-1 space-y-2 text-sm text-text-primary">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-2">
-                  <span className="text-accent-cyan">✓</span>
                   <span>{f}</span>
                 </li>
               ))}
@@ -73,9 +70,7 @@ export function KitPricing() {
               type="button"
               onClick={() => choose(p.id)}
               aria-pressed={selected === p.id}
-              className={`mt-5 rounded-md px-4 py-2.5 text-center font-display font-bold transition-opacity hover:opacity-90 ${
-                p.highlight || selected === p.id ? "bg-accent-gold text-white" : "border border-border text-text-primary"
-              }`}
+              className={`press-btn mt-5 ${p.highlight || selected === p.id ? "bg-press-ink text-white" : "border-2 border-ink hover:bg-press-pale"}`}
             >
               {selected === p.id ? "Selected" : `Choose ${p.name}`}
             </button>
@@ -87,13 +82,13 @@ export function KitPricing() {
         <form
           ref={formRef}
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-lg border border-accent-gold/60 bg-surface/60 p-5"
+          className="rounded-[20px] bg-press-pale p-6 sm:p-8 space-y-4"
         >
           <p className="font-display font-bold text-text-primary">
             {plan.name} · {formatPlanPrice(plan)}
           </p>
           <label className="block space-y-1">
-            <span className="font-mono text-xs uppercase tracking-wider text-text-muted">Your email</span>
+            <span className="font-mono text-xs uppercase text-text-muted">Your email</span>
             <input
               type="email"
               required
@@ -101,11 +96,11 @@ export function KitPricing() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-md border border-border bg-void px-3 py-2.5 text-text-primary placeholder:text-text-muted/60 focus:border-accent-gold focus:outline-none"
+              className="press-input w-full"
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-mono text-xs uppercase tracking-wider text-text-muted">
+            <span className="font-mono text-xs uppercase text-text-muted">
               {plan.interval === "month" ? "Link to your first replay" : "Link to your replay"}
             </span>
             <input
@@ -115,7 +110,7 @@ export function KitPricing() {
               value={replayUrl}
               onChange={(e) => setReplayUrl(e.target.value)}
               placeholder="https://youtube.com/live/..."
-              className="w-full rounded-md border border-border bg-void px-3 py-2.5 text-text-primary placeholder:text-text-muted/60 focus:border-accent-gold focus:outline-none"
+              className="press-input w-full"
             />
           </label>
           {error && (
@@ -130,7 +125,7 @@ export function KitPricing() {
           >
             {loading ? "Opening checkout…" : "Continue to secure checkout"}
           </button>
-          <p className="text-center font-mono text-[11px] text-text-muted">
+          <p className="font-mono text-[11px] text-text-muted">
             Payment by Stripe.{plan.interval === "month" ? " Cancel anytime." : ""}
           </p>
         </form>

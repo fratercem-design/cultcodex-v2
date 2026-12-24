@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { QuizClient } from "@/components/archetype-quiz/quiz-client";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const dynamic = "force-static";
 
@@ -18,24 +19,11 @@ export const metadata: Metadata = {
 export default function ArchetypeQuizPage() {
   return (
     <div className="min-h-screen bg-void">
-      {/* Hero */}
-      <section className="border-b border-border bg-gradient-to-b from-accent-violet/5 to-void py-12 px-4">
-        <div className="mx-auto max-w-2xl space-y-4 text-center">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-            {"/// archetype_discovery"}
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-text-primary">
-            DISCOVER YOUR ARCHETYPE
-          </h1>
-          <div className="mx-auto h-0.5 w-16 bg-accent-violet rounded-full" />
-          <p className="font-mono text-sm text-text-muted">
-            10 questions. One revelation.
-          </p>
-          <p className="text-sm text-text-muted max-w-md mx-auto leading-relaxed">
-            The CultCodex system maps eight mythic archetypes — each a distinct mode of perceiving, acting, and being in the world. Answer honestly.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        tone="myth"
+        title="Discover your archetype"
+        subtitle="Ten questions, answered honestly. CultCodex maps eight mythic archetypes, each a distinct way of perceiving, acting, and being in the world."
+      />
 
       {/* Quiz */}
       <QuizClient />

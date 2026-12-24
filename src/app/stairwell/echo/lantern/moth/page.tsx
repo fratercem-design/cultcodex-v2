@@ -14,7 +14,7 @@ export default function TheWell() {
       <p>The stairs stop at a stone well with no bottom you can see. The moth lands on its rim and folds its wings.</p>
       <p>Everyone who reaches this far drops one coin in. Nobody has heard one land.</p>
       <WellClaim />
-      <p className="text-text-muted/60">Don&apos;t post the way down. Point people at the basement and let them find the stairs themselves.</p>
+      <p className="text-text-muted">Don&apos;t post the way down. Point people at the basement and let them find the stairs themselves.</p>
     </StairPage>
   );
 }

@@ -48,11 +48,8 @@ export default async function HandbookPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-        {"/// the_codex_of_gatekeepers"}
-      </p>
-      <h1 className="mt-3 font-display text-4xl font-black tracking-tight text-text-primary">
+    <div className="mx-auto max-w-7xl px-5 py-12 *:max-w-3xl">
+      <h1 className="mt-3 font-display font-black text-[clamp(44px,6.4vw,92px)] text-ink">
         The Cult Master&apos;s Handbook
       </h1>
       <p className="mt-2 font-mono text-sm text-text-muted">
@@ -82,7 +79,7 @@ export default async function HandbookPage() {
 
       <p className="mt-6 font-mono text-[12px] text-text-muted">
         New to the circle?{" "}
-        <a href="/onboarding.html" className="text-accent-violet-text hover:underline">
+        <a href="/onboarding.html" className="text-accent-violet-text underline underline-offset-4">
           Start with the welcome deck
         </a>{" "}
         — a short walk through what the Cult of Psyche is and how we gather.
@@ -91,23 +88,23 @@ export default async function HandbookPage() {
       <ol className="mt-10 space-y-3">
         {volumes.map(([roman, title, blurb]) => (
           <li key={roman} className="border-l-2 border-accent-violet/25 pl-4">
-            <p className="font-mono text-xs text-accent-violet-text/70">Volume {roman}</p>
-            <p className="font-display text-lg text-text-primary">{title}</p>
+            <p className="font-mono text-xs text-accent-violet-text">Volume {roman}</p>
+            <p className="font-display text-xl text-text-primary">{title}</p>
             <p className="font-mono text-xs leading-relaxed text-text-muted">{blurb}</p>
           </li>
         ))}
       </ol>
 
-      <div className="mt-10 rounded-xl border border-accent-violet/25 bg-gradient-to-b from-accent-violet/5 to-surface p-6">
+      <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 mt-10">
         {PRICE_USD > 0 ? (
           <BookCta sku={SKU} price={PRICE_USD} />
         ) : (
-          <p className="text-center font-mono text-sm text-text-muted">
+          <p className="font-mono text-sm text-text-muted">
             Coming soon.
           </p>
         )}
         {!edition && PRICE_USD > 0 && (
-          <p className="mt-3 text-center font-mono text-[12px] text-text-muted">
+          <p className="mt-3 font-mono text-[12px] text-text-muted">
             (Edition is being compiled.)
           </p>
         )}
@@ -115,7 +112,7 @@ export default async function HandbookPage() {
 
       <p className="mt-6 font-mono text-[12px] text-text-muted">
         The Handbook is the outer codex. Its counterpart, the inner one, is the{" "}
-        <Link href="/psychenomicon" className="text-accent-violet-text hover:underline">
+        <Link href="/psychenomicon" className="text-accent-violet-text underline underline-offset-4">
           Psychenomicon
         </Link>
         .

@@ -50,7 +50,7 @@ export function ClaimForm({ token, recipientName }: ClaimFormProps) {
     return (
       <div className="text-center space-y-6 animate-pulse-slow">
         <div className="text-5xl text-accent-gold">✦</div>
-        <div className="font-mono text-xs uppercase tracking-[0.12em] text-accent-gold-text/80">
+        <div className="font-mono text-xs uppercase tracking-[0.12em] text-accent-gold-text">
           Sealed
         </div>
         <h2 className="font-serif text-3xl text-white">{title}</h2>
@@ -67,7 +67,7 @@ export function ClaimForm({ token, recipientName }: ClaimFormProps) {
       <div className="space-y-3">
         <label
           htmlFor="oracle-title"
-          className="block font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80"
+          className="block font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text"
         >
           Your name in the archive
         </label>
@@ -108,7 +108,7 @@ export function ClaimForm({ token, recipientName }: ClaimFormProps) {
 
       {/* Error */}
       {status === "error" && (
-        <p className="text-xs font-mono text-red-400/80 text-center">{errorMsg}</p>
+        <p className="text-xs font-mono text-red-400 text-center">{errorMsg}</p>
       )}
 
       {/* Submit */}

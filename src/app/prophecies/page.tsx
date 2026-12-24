@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { NOT_REMOVED_LORE } from "@/lib/lore/removed-lore";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const revalidate = 600;
 
@@ -32,28 +33,22 @@ export default async function PropheciesPage() {
 
   return (
     <div className="min-h-screen bg-void">
-      <section className="border-b border-accent-gold/20 bg-gradient-to-b from-accent-gold/5 to-void py-12 px-4">
-        <div className="mx-auto max-w-3xl text-center space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
-            {"/// future_tense · accuracy_not_guaranteed"}
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-text-primary">
-            The Prophecy Ledger
-          </h1>
-          <p className="text-sm text-text-muted max-w-lg mx-auto leading-relaxed">
+      <PageHero
+        tone="myth"
+        title="The Prophecy Ledger"
+        subtitle={
+          <>
             Every prophecy the archive has committed to the record — some
             fulfilled, some pending, some argued over to this day. The Codex
-            files them all and makes no promises about timelines.
-          </p>
-          <p className="font-mono text-[12px] text-text-muted">
-            {prophecies.length} prophec{prophecies.length === 1 ? "y" : "ies"} on the ledger
-          </p>
-        </div>
-      </section>
+            files them all and makes no promises about timelines.{" "}
+            <span className="mt-2 block text-lg">{prophecies.length} prophec{prophecies.length === 1 ? "y" : "ies"} on the ledger</span>
+          </>
+        }
+      />
 
-      <div className="mx-auto max-w-3xl px-4 py-10 space-y-3">
+      <div className="mx-auto max-w-7xl px-5 py-10 space-y-3 *:max-w-3xl">
         {prophecies.length === 0 ? (
-          <div className="rounded border border-border bg-surface px-6 py-16 text-center">
+          <div className="border-t-2 border-ink pt-4 pb-5">
             <p className="text-sm text-text-muted">The future is, for now, unwritten.</p>
           </div>
         ) : (
@@ -63,14 +58,14 @@ export default async function PropheciesPage() {
               <Link
                 key={p.slug}
                 href={`/lore/${p.slug}`}
-                className="group block rounded border border-border bg-surface p-5 hover:border-accent-gold/40 hover:bg-accent-gold/5 transition-all"
+                className="border-t-2 border-ink pt-4 pb-5 group block"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1.5">
-                    <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
+                    <p className="font-mono text-[12px] uppercase text-accent-gold-text">
                       OMEN №{String(i + 1).padStart(3, "0")}
                     </p>
-                    <h2 className="font-display text-lg font-bold text-text-primary group-hover:text-accent-gold-text transition-colors">
+                    <h2 className="font-display text-[34px] font-bold transition-colors text-ink group-hover:text-evidence">
                       {p.title}
                     </h2>
                     {p.summary && (
@@ -78,7 +73,7 @@ export default async function PropheciesPage() {
                     )}
                   </div>
                   <span
-                    className={`flex-shrink-0 rounded border px-2 py-0.5 font-mono text-[12px] uppercase ${badge.cls}`}
+                    className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase flex-shrink-0"
                   >
                     {badge.label}
                   </span>
@@ -88,8 +83,8 @@ export default async function PropheciesPage() {
           })
         )}
 
-        <div className="pt-6 text-center">
-          <Link href="/fun" className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors">
+        <div className="pt-6">
+          <Link href="/fun" className="font-mono text-[12px] text-text-muted hover:text-accent-violet-text transition-colors underline underline-offset-4">
             ← The Fun Wing
           </Link>
         </div>

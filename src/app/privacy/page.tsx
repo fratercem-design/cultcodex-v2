@@ -2,7 +2,6 @@ import { PageHero } from "@/components/ui/page-hero";
 import { SectionCard } from "@/components/ui/section-card";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
@@ -16,14 +15,12 @@ export default function PrivacyPage() {
   return (
     <>
       <PageHero
-        title="PRIVACY POLICY"
+        title="Privacy policy"
         subtitle="How we handle your data"
-        backgroundImage={SECTION_HEADERS.colophon}
-        label="legal"
       />
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-8">
 
-        <div className="rounded-lg border border-accent-gold/20 bg-accent-gold/5 px-4 py-3 font-mono text-[12px] text-text-muted">
+        <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 font-mono text-[12px] text-text-muted">
           Last updated: September 2026. This policy applies to cultcodex.me.
         </div>
 
@@ -39,7 +36,7 @@ export default function PrivacyPage() {
         <SectionCard title="Information We Collect">
           <div className="space-y-4 text-sm text-text-primary leading-relaxed">
             <div>
-              <h3 className="font-mono text-xs uppercase tracking-wider text-accent-cyan mb-2">Account Information</h3>
+              <h3 className="font-mono text-xl mb-2 text-ink">Account Information</h3>
               <p className="text-text-muted">
                 When you sign in via Google OAuth, we receive your Google account name, email address,
                 and profile photo. We store your email address and display name to identify your account.
@@ -47,7 +44,7 @@ export default function PrivacyPage() {
               </p>
             </div>
             <div>
-              <h3 className="font-mono text-xs uppercase tracking-wider text-accent-cyan mb-2">Payment Information</h3>
+              <h3 className="font-mono text-xl mb-2 text-ink">Payment Information</h3>
               <p className="text-text-muted">
                 Subscription payments are processed by Stripe. We never see or store your card number,
                 CVV, or full payment details. Stripe returns a customer ID and subscription status,
@@ -55,20 +52,20 @@ export default function PrivacyPage() {
               </p>
             </div>
             <div>
-              <h3 className="font-mono text-xs uppercase tracking-wider text-accent-cyan mb-2">Usage Data</h3>
+              <h3 className="font-mono text-xl mb-2 text-ink">Usage Data</h3>
               <p className="text-text-muted">
                 If you accept analytics in the consent banner, we load Google Analytics to measure
                 page views and site usage. We do not intentionally send your account name or email
                 address to Google, but Google may process technical data such as your IP address,
                 browser, device, and pages visited. If you decline, Google Analytics is not loaded.
                 You can also opt out via the{" "}
-                <a href="https://tools.google.com/dlpage/gaoptout" className="text-accent-gold-text hover:underline" target="_blank" rel="noopener noreferrer">
+                <a href="https://tools.google.com/dlpage/gaoptout" className="text-accent-gold-text underline underline-offset-4" target="_blank" rel="noopener noreferrer">
                   Google Analytics opt-out add-on
                 </a>.
               </p>
             </div>
             <div>
-              <h3 className="font-mono text-xs uppercase tracking-wider text-accent-cyan mb-2">User-Generated Content</h3>
+              <h3 className="font-mono text-xl mb-2 text-ink">User-Generated Content</h3>
               <p className="text-text-muted">
                 Content you submit through the corrections form, comments, or Oracle queries is stored
                 to fulfil the service. Corrections and comments may be reviewed by archive maintainers.
@@ -153,11 +150,11 @@ export default function PrivacyPage() {
           <div className="space-y-3 text-sm text-text-muted leading-relaxed">
             <p>
               For privacy-related requests or questions, use our{" "}
-              <Link href="/corrections" className="text-accent-gold-text hover:underline">
+              <Link href="/corrections" className="text-accent-gold-text underline underline-offset-4">
                 corrections page
               </Link>{" "}
               or email{" "}
-              <a href="mailto:psychetarotchannel@gmail.com" className="font-mono text-accent-gold-text hover:underline">
+              <a href="mailto:psychetarotchannel@gmail.com" className="font-mono text-accent-gold-text underline underline-offset-4">
                 psychetarotchannel@gmail.com
               </a>.
             </p>
@@ -165,15 +162,15 @@ export default function PrivacyPage() {
         </SectionCard>
 
         <div className="flex items-center justify-center gap-4 text-xs">
-          <Link href="/content-policy" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/content-policy" className="font-mono text-accent-gold-text underline underline-offset-4">
             Content Policy
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/about/methodology" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/about/methodology" className="font-mono text-accent-gold-text underline underline-offset-4">
             Methodology
           </Link>
           <span className="text-text-muted">|</span>
-          <Link href="/corrections" className="font-mono text-accent-gold-text hover:underline">
+          <Link href="/corrections" className="font-mono text-accent-gold-text underline underline-offset-4">
             Corrections
           </Link>
         </div>

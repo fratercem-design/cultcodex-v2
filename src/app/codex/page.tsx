@@ -26,10 +26,8 @@ import {
   getSavedQuotes,
 } from "@/lib/queries/codex";
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
 import { formatDate } from "@/lib/format/date";
 import { SavedSearchesBlock } from "@/components/codex/saved-searches-block";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/codex" },
@@ -54,23 +52,21 @@ export default async function CodexPage() {
   return (
     <div>
       <PageHero
-        title="YOUR CODEX"
+        title="Your codex"
         subtitle={
           totalSaved > 0
             ? `${totalSaved} signal${totalSaved === 1 ? "" : "s"} in your personal archive`
             : "Your personal archive — still a blank page."
         }
-        backgroundImage={SECTION_HEADERS.codex}
-      label="my_codex"
       />
 
       <div
-        className="mx-auto max-w-6xl px-4 py-10 space-y-12"
+        className="mx-auto max-w-7xl px-5 py-10 space-y-12"
       >
         {/* Mythic framing */}
-        <section className="text-center max-w-2xl mx-auto space-y-2">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">
-            {"/// private · "}{user.displayName}
+        <section className="max-w-2xl space-y-2">
+          <p className="font-mono text-[12px] uppercase text-accent-gold-text">
+            {"Private· "}{user.displayName}
           </p>
           <p className="text-sm text-text-muted leading-relaxed">
             The archive is shared. The codex is yours. Save the signals
@@ -82,7 +78,7 @@ export default async function CodexPage() {
         {/* Three stacked sections */}
         <CodexSection
           accent="cyan"
-          eyebrow="/// saved_signals"
+          eyebrow="Saved signals"
           title="Signals"
           count={counts.signals}
           indexHref="/codex/signals"
@@ -95,9 +91,9 @@ export default async function CodexPage() {
                 <Link
                   key={row.id}
                   href={`/topics/${row.topic.slug}`}
-                  className="group rounded-lg border border-accent-cyan/10 bg-surface p-4 transition-colors hover:border-accent-cyan/40 hover:bg-accent-cyan-dim"
+                  className="rounded-[20px] bg-press-pale p-6 sm:p-8 group"
                 >
-                  <h3 className="font-sans text-sm font-medium text-accent-cyan line-clamp-2">
+                  <h3 className="font-sans text-xl font-medium line-clamp-2 text-ink">
                     {row.topic.title}
                   </h3>
                   {row.topic.description && (
@@ -116,11 +112,10 @@ export default async function CodexPage() {
           )}
         </CodexSection>
 
-        <MysticalDivider />
 
         <CodexSection
           accent="gold"
-          eyebrow="/// saved_transmissions"
+          eyebrow="Saved transmissions"
           title="Transmissions"
           count={counts.transmissions}
           indexHref="/codex/transmissions"
@@ -133,7 +128,7 @@ export default async function CodexPage() {
                 <Link
                   key={fav.id}
                   href={`/episodes/${fav.episode.slug}`}
-                  className="group rounded-lg border border-accent-gold/10 bg-surface p-3 transition-colors hover:border-accent-gold/40 hover:bg-accent-gold-dim"
+                  className="rounded-[20px] bg-press-pale p-6 sm:p-8 group"
                 >
                   {fav.episode.thumbnailUrl && (
                     <div className="relative mb-3 aspect-video w-full overflow-hidden rounded-md">
@@ -159,7 +154,7 @@ export default async function CodexPage() {
                       </span>
                     )}
                   </div>
-                  <h3 className="font-sans text-sm font-medium text-text-primary group-hover:text-accent-gold-text transition-colors line-clamp-2">
+                  <h3 className="font-sans text-xl font-medium transition-colors line-clamp-2 text-ink group-hover:text-evidence">
                     {fav.episode.title}
                   </h3>
                 </Link>
@@ -168,11 +163,10 @@ export default async function CodexPage() {
           )}
         </CodexSection>
 
-        <MysticalDivider />
 
         <CodexSection
           accent="violet"
-          eyebrow="/// saved_moments"
+          eyebrow="Saved moments"
           title="Quotes"
           count={counts.quotes}
           indexHref="/codex/quotes"
@@ -189,9 +183,9 @@ export default async function CodexPage() {
                       ? `/episodes/${row.quote.episode.slug}#quote-${row.quote.id}`
                       : "#"
                   }
-                  className="group rounded-lg border border-accent-violet/10 bg-surface p-4 transition-colors hover:border-accent-violet/40 hover:bg-accent-violet-dim"
+                  className="rounded-[20px] bg-press-pale p-6 sm:p-8 group"
                 >
-                  <p className="font-display text-sm text-text-primary leading-relaxed line-clamp-4">
+                  <p className="font-display text-xl text-text-primary leading-relaxed line-clamp-4">
                     &ldquo;{row.quote.text}&rdquo;
                   </p>
                   <div className="mt-3 flex items-center gap-2">
@@ -214,7 +208,6 @@ export default async function CodexPage() {
           )}
         </CodexSection>
 
-        <MysticalDivider />
 
         <SavedSearchesBlock userId={user.id} />
       </div>
@@ -270,11 +263,11 @@ function CodexSection({
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div className="space-y-1">
           <p
-            className={`font-mono text-[12px] uppercase tracking-[0.12em] ${a.eyebrow}`}
+            className={`font-mono text-[12px] uppercase ${a.eyebrow}`}
           >
             {eyebrow}
           </p>
-          <h2 className={`font-display text-xl font-bold ${a.title}`}>
+          <h2 className="font-display text-[34px] font-bold text-ink">
             {title}{" "}
             <span className="font-mono text-sm font-normal text-text-muted">
               · {count}
@@ -284,7 +277,7 @@ function CodexSection({
         {count > 0 && (
           <Link
             href={indexHref}
-            className={`font-mono text-[12px] uppercase tracking-widest inline-flex items-center gap-2 group ${a.cta}`}
+            className={`font-mono text-[12px] uppercase inline-flex items-center gap-2 group ${a.cta}`}
           >
             View all <span aria-hidden className="group-hover:translate-x-0.5 transition-transform">→</span>
           </Link>
@@ -292,13 +285,13 @@ function CodexSection({
       </div>
 
       {count === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface/50 p-8 text-center space-y-3">
+        <div className="border-t-2 border-ink pt-4 pb-5 space-y-3">
           <p className="text-sm text-text-muted">{emptyBody}</p>
           <Link
             href={emptyCta.href}
-            className={`inline-flex items-center gap-2 rounded border border-border px-4 py-2 font-mono text-[12px] uppercase tracking-widest text-text-primary transition-colors hover:border-text-muted/50 hover:bg-surface`}
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
           >
-            {emptyCta.label} <span aria-hidden>→</span>
+            {emptyCta.label}
           </Link>
         </div>
       ) : (

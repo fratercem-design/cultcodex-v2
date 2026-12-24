@@ -27,7 +27,7 @@ export default async function GiftGospelPage({
   const justSignedUp = welcome === "1";
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-void">
+    <div className="night relative min-h-screen overflow-hidden bg-void">
       <SacredGeometryOverlay />
       <FloatingParticles count={18} />
 
@@ -38,7 +38,7 @@ export default async function GiftGospelPage({
       />
 
       <header className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-4 pt-20 pb-6 text-center">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
+        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text">
           {justSignedUp ? "/// initiate_confirmed" : "/// your_transmission"}
         </p>
         <h1
@@ -63,7 +63,7 @@ export default async function GiftGospelPage({
       </header>
 
       <div className="relative z-10 mx-auto max-w-2xl px-4 pb-24">
-        <p className="mb-4 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
+        <p className="mb-4 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text">
           {"/// while_you're_here"}
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -73,7 +73,7 @@ export default async function GiftGospelPage({
               href={step.href}
               className="group rounded-xl border border-accent-violet/15 bg-surface/60 px-5 py-6 text-center transition hover:border-accent-gold/40 hover:bg-surface"
             >
-              <p className="font-mono text-lg text-accent-gold-text/80">{step.glyph}</p>
+              <p className="font-mono text-lg text-accent-gold-text">{step.glyph}</p>
               <p className="mt-2 font-mono text-xs font-bold uppercase tracking-widest text-text-primary">
                 {step.title}
               </p>

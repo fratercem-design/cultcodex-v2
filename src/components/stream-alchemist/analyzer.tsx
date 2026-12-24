@@ -138,16 +138,16 @@ export function Analyzer({ upsell }: { upsell: React.ReactNode }) {
 
   return (
     <div className="space-y-10">
-      <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6 space-y-4">
+      <section className="border-t-2 border-ink pt-4 pb-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label htmlFor="sa-transcript" className="font-display text-lg font-semibold text-ink">
+          <label htmlFor="sa-transcript" className="font-display text-xl font-semibold text-ink">
             Your transcript
           </label>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-1.5 font-mono text-[12px] uppercase tracking-wider text-ink transition hover:bg-elevated"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5"
             >
               <FileUp className="size-3.5" aria-hidden /> Open .srt / .txt
             </button>
@@ -164,7 +164,7 @@ export function Analyzer({ upsell }: { upsell: React.ReactNode }) {
             <button
               type="button"
               onClick={pasteDemo}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-oracle/40 px-3 py-1.5 font-mono text-[12px] uppercase tracking-wider text-oracle transition hover:bg-oracle/10"
+              className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5"
             >
               <Sparkles className="size-3.5" aria-hidden /> Paste demo transcript
             </button>
@@ -175,7 +175,7 @@ export function Analyzer({ upsell }: { upsell: React.ReactNode }) {
             YouTube link
           </label>
           <div className="relative flex-1">
-            <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
+            <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 text-ink-3" aria-hidden />
             <input
               id="sa-youtube"
               type="url"
@@ -183,13 +183,13 @@ export function Analyzer({ upsell }: { upsell: React.ReactNode }) {
               value={ytUrl}
               onChange={(e) => setYtUrl(e.target.value)}
               placeholder="Paste a YouTube link (video or past live stream)"
-              className="w-full rounded-lg border border-line bg-void py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-3/70 focus:border-line-strong focus:outline-none"
+              className="press-input w-full pl-9 pr-3"
             />
           </div>
           <button
             type="submit"
             disabled={!ytUrl.trim() || ytLoading}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-line-strong px-4 py-2.5 font-mono text-[12px] uppercase tracking-wider text-ink transition hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-40"
+            className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {ytLoading ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
             {ytLoading ? "Getting transcript…" : "Get transcript"}
@@ -227,7 +227,7 @@ export function Analyzer({ upsell }: { upsell: React.ReactNode }) {
           {dragging && (
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-oracle/10 font-mono text-[13px] uppercase tracking-wider text-oracle"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-oracle/10 font-mono text-[13px] uppercase text-oracle"
             >
               Drop your .srt, .vtt or .txt
             </div>
@@ -243,7 +243,7 @@ export function Analyzer({ upsell }: { upsell: React.ReactNode }) {
             type="button"
             onClick={analyze}
             disabled={tooShort || status === "loading"}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 font-display text-sm font-semibold text-on-brand transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 font-display text-xl font-semibold text-on-brand transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {status === "loading" ? (
               <>
@@ -267,10 +267,10 @@ export function Analyzer({ upsell }: { upsell: React.ReactNode }) {
         <section ref={resultsRef} className="scroll-mt-6 space-y-6" aria-live="polite">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-member">
+              <p className="font-mono text-[11px] uppercase text-member">
                 ✦ {result.clips.length + result.locked.length} clip candidates found
               </p>
-              <h2 className="font-display text-2xl font-bold text-ink">Your clip plan</h2>
+              <h2 className="font-display text-[34px] font-bold text-ink">Your clip plan</h2>
               <p className="text-sm text-ink-3">
                 {result.mode === "ai" ? "Written by Claude." : "Built-in engine. Every line is quoted from your transcript."}
                 {!result.hasTimestamps && " No timestamps found, so use the “Starts with” line to find each clip."}
@@ -280,14 +280,14 @@ export function Analyzer({ upsell }: { upsell: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => exportAs("csv")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-2 font-mono text-[12px] uppercase tracking-wider text-ink transition hover:bg-elevated"
+                className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5"
               >
                 <Download className="size-3.5" aria-hidden /> CSV
               </button>
               <button
                 type="button"
                 onClick={() => exportAs("md")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-2 font-mono text-[12px] uppercase tracking-wider text-ink transition hover:bg-elevated"
+                className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-1.5"
               >
                 <FileText className="size-3.5" aria-hidden /> Markdown
               </button>
@@ -306,7 +306,7 @@ export function Analyzer({ upsell }: { upsell: React.ReactNode }) {
 
           {result.locked.length > 0 && (
             <div className="space-y-6 pt-4">
-              <div className="space-y-1 text-center">
+              <div className="space-y-1">
                 <h3 className="font-display text-xl font-bold text-ink">
                   {result.locked.length} more clips found in this stream
                 </h3>

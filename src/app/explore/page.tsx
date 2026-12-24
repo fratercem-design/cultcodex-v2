@@ -1,10 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { PageHero } from "@/components/ui/page-hero";
+import { PillarGlyph } from "@/components/graphics/pillar-glyph";
 import { PILLARS } from "@/lib/pillars/pillars";
-import { accentFor } from "@/components/collections/collection-accents";
 import { buildMetadata } from "@/lib/seo";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 import { SITE_DIRECTORY } from "@/lib/site-directory";
 
 export const revalidate = 3600;
@@ -16,77 +14,68 @@ export const metadata: Metadata = buildMetadata({
   path: "/explore",
 });
 
+const COUNT_WORDS: Record<number, string> = { 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve" };
+
 export default function ExploreIndexPage() {
   return (
-    <>
-      <PageHero
-        title="EXPLORE THE ARCHIVE"
-        subtitle={`${PILLARS.length} territories the Cult keeps returning to.`}
-        backgroundImage={SECTION_HEADERS.constellation}
-        label="explore"
-      />
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-12">
+      <h1 className="heading-1">{COUNT_WORDS[PILLARS.length] ?? PILLARS.length} themes</h1>
+      <p className="mt-6 max-w-[54ch] text-xl leading-normal">
+        The territories the show keeps returning to. Each has a guide and every related episode.
+      </p>
 
-      <div className="mx-auto max-w-5xl px-4 py-12 space-y-10">
-        <section className="max-w-2xl mx-auto text-center space-y-3">
-          <p className="text-sm text-text-muted leading-relaxed">
-            Cult of Psyche ranges across tarot, consciousness, the occult, AI, astrology,
-            spirituality, human behavior, and the chaos of open-panel internet culture. Each pillar
-            below is an authority guide — original framing plus every related transmission in the
-            archive.
-          </p>
-        </section>
+      <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {PILLARS.map((p) => (
+          <li key={p.slug}>
+            <Link
+              href={`/explore/${p.slug}`}
+              className="group flex h-full flex-col rounded-[18px] border-3 border-press-ink bg-white p-3 text-press-ink"
+            >
+              <PillarGlyph slug={p.slug} className="block h-auto w-full" />
+              <span className="px-2 pb-2.5 pt-4">
+                <h2 className="text-[34px] leading-[0.95] group-hover:text-press-blue">{p.title}</h2>
+                <span className="mt-2 block text-[17px] leading-snug">{p.tagline}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Link
+            href="/start-here"
+            className="group flex h-full flex-col justify-between gap-6 rounded-[18px] bg-press-ink px-6 py-7 text-white"
+          >
+            <span className="font-gothic text-5xl font-semibold leading-[0.95]">Let the archive find you</span>
+            <span className="text-lg leading-normal">
+              Not sure where to begin? Start with six questions.{" "}
+              <strong className="text-press-yellow underline underline-offset-4 group-hover:text-white">Start here</strong>
+            </span>
+          </Link>
+        </li>
+      </ul>
 
-        <section className="grid gap-4 sm:grid-cols-2">
-          {PILLARS.map((p) => {
-            const a = accentFor(p.accent);
-            return (
-              <Link
-                key={p.slug}
-                href={`/explore/${p.slug}`}
-                className={`group rounded-xl border ${a.border} bg-surface p-6 space-y-2 transition-all ${a.hoverBorder} ${a.hoverBg} hover:-translate-y-0.5`}
-              >
-                <h2 className={`font-display text-xl font-bold ${a.title}`}>{p.title}</h2>
-                <p className="text-sm text-text-muted leading-relaxed">{p.tagline}</p>
-                <p className={`font-mono text-[12px] uppercase tracking-widest ${a.eyebrow} inline-flex items-center gap-2 group-hover:gap-3 transition-all pt-1`}>
-                  Explore <span aria-hidden>→</span>
-                </p>
-              </Link>
-            );
-          })}
-        </section>
-
-        <section aria-labelledby="directory-heading" className="space-y-8 border-t border-border pt-10">
-          <div className="max-w-2xl space-y-2">
-            <h2 id="directory-heading" className="font-display text-2xl font-bold text-text-primary">
-              Everything in the archive
-            </h2>
-            <p className="text-sm text-text-muted leading-relaxed">
-              Every section of CultCodex, grouped by what you came to do.
-            </p>
-          </div>
-          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {SITE_DIRECTORY.map((group) => (
-              <nav key={group.title} aria-label={group.title}>
-                <h3 className="mb-3 font-mono text-[12px] font-semibold uppercase tracking-widest text-accent-gold-text">
-                  {group.title}
-                </h3>
-                <ul className="space-y-2.5">
-                  {group.links.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} className="group block">
-                        <span className="text-sm font-semibold text-text-primary transition-colors group-hover:text-accent-gold-text">
-                          {link.label}
-                        </span>
-                        <span className="block text-[13px] leading-snug text-text-muted">{link.blurb}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-          </div>
-        </section>
-      </div>
-    </>
+      <section aria-labelledby="directory-heading" className="mt-22 border-t-3 border-ink pt-8">
+        <h2 id="directory-heading" className="heading-2">
+          Everything in the archive
+        </h2>
+        <p className="mt-3 text-lg text-ink-2">Every section of CultCodex, grouped by what you came to do.</p>
+        <div className="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {SITE_DIRECTORY.map((group) => (
+            <nav key={group.title} aria-label={group.title}>
+              <h3 className="mb-3 font-gothic text-3xl font-semibold leading-none">{group.title}</h3>
+              <ul className="border-t border-line-strong">
+                {group.links.map((link) => (
+                  <li key={link.href} className="border-b border-line-strong">
+                    <Link href={link.href} className="group block py-3">
+                      <span className="text-lg font-semibold group-hover:text-evidence">{link.label}</span>
+                      <span className="block text-base leading-snug text-ink-2">{link.blurb}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

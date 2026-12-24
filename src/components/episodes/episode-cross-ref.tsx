@@ -29,7 +29,7 @@ export async function EpisodeCrossRef({ episodeId, concept }: EpisodeCrossRefPro
   if (results.length === 0) return null;
 
   return (
-    <SectionCard title="Echoes from the Archive" accent="violet">
+    <SectionCard title="Echoes from the Archive">
       <p className="mb-3 font-mono text-[12px] text-text-muted">
         Moments in other episodes that resonate with this one
       </p>
@@ -59,7 +59,7 @@ export async function EpisodeCrossRef({ episodeId, concept }: EpisodeCrossRefPro
         href={`/search/deep?concept=${encodeURIComponent(concept.slice(0, 100))}`}
         className="mt-3 block font-mono text-[12px] text-violet-400/60 transition-colors hover:text-violet-400"
       >
-        Search deeper →
+        Search deeper
       </Link>
     </SectionCard>
   );

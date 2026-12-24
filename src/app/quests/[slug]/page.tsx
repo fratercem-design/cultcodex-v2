@@ -2,14 +2,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
 import { CodexSigil } from "@/components/graphics/codex-sigil";
 import { getCurrentUser } from "@/lib/auth";
 import { isSubscribed } from "@/lib/subscription";
 import { getSingleQuestProgress } from "@/lib/quests/get-quest-progress";
 import { getQuestBySlug, QUESTS } from "@/lib/quests/quests";
 import { buildMetadata } from "@/lib/seo";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const dynamic = "force-dynamic";
 
@@ -46,15 +44,13 @@ export default async function QuestRewardPage({ params }: Props) {
 
   return (
     <>
-      <PageHero
-        title={quest.title.toUpperCase()}
+      <PageHero tone="play"
+        title={quest.title}
         subtitle={unlocked ? "Fragment unlocked." : "Sealed — complete the trial to unlock."}
-        backgroundImage={SECTION_HEADERS.trials}
-        label="trial"
       />
 
-      <div className="mx-auto max-w-2xl px-4 py-12 space-y-10">
-        <nav aria-label="Breadcrumb" className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
+      <div className="mx-auto max-w-7xl px-5 py-12 space-y-10 *:max-w-2xl">
+        <nav aria-label="Breadcrumb" className="font-mono text-[12px] uppercase text-text-muted">
           <Link href="/quests" className="hover:text-accent-gold-text transition-colors">The Trials</Link>
           <span className="mx-2">/</span>
           <span style={{ color: hex }}>{quest.title}</span>
@@ -62,38 +58,36 @@ export default async function QuestRewardPage({ params }: Props) {
 
         {unlocked ? (
           <article className="space-y-6">
-            <div className="flex flex-col items-center gap-3 text-center">
+            <div className="flex flex-col items-center gap-3">
               <span style={{ color: hex, textShadow: `0 0 24px ${hex}66` }}>
                 <CodexSigil size={56} glow />
               </span>
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em]" style={{ color: hex }}>
-                {"/// fragment_unlocked"}
+              <p className="font-mono text-[12px] uppercase" style={{ color: hex }}>
+                {"Fragment unlocked"}
               </p>
-              <h2 className="font-display text-2xl font-bold text-white">{quest.reward.title}</h2>
+              <h2 className="font-display text-[34px] font-bold text-white">{quest.reward.title}</h2>
             </div>
-            <MysticalDivider />
             <div className="space-y-4">
               {quest.reward.body.map((para, i) => (
                 <p key={i} className="font-serif text-[15px] text-text-primary leading-relaxed">{para}</p>
               ))}
             </div>
-            <MysticalDivider />
-            <div className="text-center">
-              <Link href="/quests" className="font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-accent-gold-text transition-colors">
+            <div>
+              <Link href="/quests" className="font-mono text-[12px] text-text-muted hover:text-accent-gold-text transition-colors underline underline-offset-4">
                 ← Back to the Trials
               </Link>
             </div>
           </article>
         ) : (
-          <section className="rounded-2xl border border-border bg-surface p-8 text-center space-y-5">
+          <section className="border-t-2 border-ink pt-4 pb-5 space-y-5">
             <div className="text-5xl text-text-muted" aria-hidden="true">🔒</div>
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// sealed"}</p>
-            <p className="font-display text-lg font-bold text-text-primary">This fragment is hidden.</p>
-            <p className="font-mono text-[12px] text-text-muted max-w-sm mx-auto leading-relaxed">
+            <p className="text-xl font-bold text-ink">Sealed</p>
+          <p className="font-display text-xl font-bold text-text-primary">This fragment is hidden.</p>
+            <p className="font-mono text-[12px] text-text-muted max-w-sm leading-relaxed">
               {quest.description}
             </p>
             {progress ? (
-              <div className="space-y-1.5 max-w-xs mx-auto">
+              <div className="space-y-1.5 max-w-xs">
                 <div className="flex items-center justify-between font-mono text-[12px] text-text-muted">
                   <span>{progress.current} / {progress.target} {quest.metricLabel}</span>
                   <span>{progress.pct}%</span>
@@ -107,7 +101,7 @@ export default async function QuestRewardPage({ params }: Props) {
             )}
             <Link
               href={user ? quest.hintHref : "/auth/signin"}
-              className="inline-flex items-center gap-2 rounded-lg border px-6 py-3 font-mono text-xs font-bold transition-all hover:bg-white/5"
+              className="press-btn border-2 border-ink text-ink hover:bg-press-pale gap-2"
               style={{ borderColor: `${hex}66`, color: hex }}
             >
               {user ? `${quest.hint} →` : "Sign in →"}

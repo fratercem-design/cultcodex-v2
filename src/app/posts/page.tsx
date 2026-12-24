@@ -5,7 +5,6 @@ import { PageHero } from "@/components/ui/page-hero";
 import { PaginationControls } from "@/components/ui/pagination-controls";
 import { prisma } from "@/lib/db";
 import { parsePage, paginationArgs, buildPaginationMeta } from "@/lib/pagination";
-import { SECTION_HEADERS } from "@/lib/section-headers";
 
 export const revalidate = 300;
 
@@ -42,7 +41,7 @@ function PostCard({
   const hasImages = post.imageUrls.length > 0;
 
   return (
-    <article className="rounded-lg border border-border bg-surface overflow-hidden">
+    <article className="border-t-3 border-ink">
       {/* Images row */}
       {hasImages && (
         <div className={`grid gap-1 ${post.imageUrls.length === 1 ? "" : "grid-cols-2"}`}>
@@ -96,7 +95,7 @@ function PostCard({
             href={postUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-[12px] text-accent-cyan hover:underline"
+            className="font-mono text-[12px] text-accent-cyan underline underline-offset-4"
           >
             View ↗
           </a>
@@ -132,15 +131,14 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
 
   return (
     <div className="min-h-screen bg-void">
-      <PageHero
+      <PageHero tone="archive"
         title="Community Posts"
         subtitle={`${totalCount.toLocaleString("en-US")} posts from @CultofPsyche`}
-        backgroundImage={SECTION_HEADERS.transmissions}
       />
 
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-6">
+      <div className="mx-auto max-w-7xl px-5 py-8 space-y-6">
         {posts.length === 0 ? (
-          <p className="text-center text-sm text-text-muted italic py-12">
+          <p className="text-sm text-text-muted italic py-12">
             No posts imported yet. Run the posts-pipeline workflow.
           </p>
         ) : (

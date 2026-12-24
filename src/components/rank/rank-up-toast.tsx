@@ -56,7 +56,7 @@ export function RankUpToast({ currentRankId }: Props) {
       style={{ maxWidth: 320 }}
     >
       <div
-        className="relative rounded-2xl border p-5 text-center overflow-hidden"
+        className="border-t-2 border-ink pt-4 pb-5 relative overflow-hidden"
         style={{
           borderColor: `${rank.hex}66`,
           background: "linear-gradient(180deg, #0c0018 0%, #060010 100%)",
@@ -76,17 +76,15 @@ export function RankUpToast({ currentRankId }: Props) {
           ✕
         </button>
         <div className="relative space-y-2">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">
-            {"/// rank_ascended"}
-          </p>
-          <div
+          <p className="text-xl font-bold text-ink">Rank ascended</p>
+<div
             className="text-4xl"
             style={{ color: rank.hex, textShadow: `0 0 24px ${rank.hex}88` }}
             aria-hidden="true"
           >
             {rank.glyph}
           </div>
-          <p className="font-display text-lg font-bold text-white">
+          <p className="font-display text-xl font-bold text-white">
             You are now {rank.title}.
           </p>
           <p className="font-mono text-[12px] text-text-muted leading-relaxed">{rank.blurb}</p>

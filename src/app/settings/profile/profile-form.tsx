@@ -175,32 +175,32 @@ export function ProfileForm({
   return (
     <div className="space-y-6">
       {/* Identity Card */}
-      <div className="rounded-xl border border-accent-gold/40 bg-gradient-to-b from-accent-gold/8 to-surface p-6">
+      <div className="rounded-[20px] bg-press-pale p-6 sm:p-8">
         <div className="flex items-center gap-4">
           {avatarUrl ? (
-            <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-accent-gold/40 shadow-lg shadow-accent-gold/20">
+            <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-accent-gold/40">
               <Image src={avatarUrl} alt={displayName} fill sizes="64px" className="object-cover" />
             </div>
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent-gold/40 bg-accent-gold/10 text-2xl shadow-lg shadow-accent-gold/20">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent-gold/40 bg-accent-gold/10 text-2xl">
               {displayName.charAt(0).toUpperCase()}
             </div>
           )}
           <div>
-            <p className="font-display text-lg font-bold text-text-primary">{displayName}</p>
+            <p className="font-display text-xl font-bold text-text-primary">{displayName}</p>
             <p className="font-mono text-[12px] text-text-muted">{email}</p>
             <div className="mt-1 flex items-center gap-2">
               {isAdmin ? (
-                <span className="rounded border border-accent-gold/50 bg-accent-gold/15 px-2 py-0.5 font-mono text-[12px] font-bold uppercase tracking-widest text-accent-gold-text">
+                <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase">
                   Admin
                 </span>
               ) : (
-                <span className="rounded border border-accent-cyan/50 bg-accent-cyan/10 px-2 py-0.5 font-mono text-[12px] font-bold uppercase tracking-widest text-accent-cyan">
+                <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase">
                   Premium
                 </span>
               )}
               {effectiveTitle.trim() && (
-                <span className="rounded border border-accent-gold/30 bg-surface px-2 py-0.5 font-mono text-[12px] text-accent-gold-text">
+                <span className="rounded-md bg-elevated px-2 py-0.5 text-[15px] font-semibold text-ink first-letter:uppercase">
                   {effectiveTitle}
                 </span>
               )}
@@ -214,9 +214,9 @@ export function ProfileForm({
       </div>
 
       {/* Flair Title */}
-      <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
+      <div className="border-t-2 border-ink pt-4 pb-5 space-y-4">
         <div>
-          <h3 className="font-display text-base font-bold text-accent-gold-text">Cult Flair Title</h3>
+          <h3 className="font-display text-xl font-bold">Cult Flair Title</h3>
           <p className="mt-1 font-mono text-[12px] text-text-muted">
             Your title appears on your profile and the public Member Roll
           </p>
@@ -258,12 +258,12 @@ export function ProfileForm({
             value={customTitle}
             onChange={(e) => setCustomTitle(e.target.value.slice(0, 40))}
             placeholder="Enter your custom title..."
-            className="w-full rounded-lg border border-border bg-elevated px-4 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-gold/50 focus:outline-none focus:ring-1 focus:ring-accent-gold/30"
+            className="press-input w-full"
           />
         )}
 
         {effectiveTitle.trim() && (
-          <div className="rounded-lg border border-accent-gold/20 bg-accent-gold/5 px-4 py-2.5">
+          <div className="rounded-[20px] bg-press-pale p-6 sm:p-8">
             <p className="font-mono text-[12px] text-text-muted">Preview</p>
             <p className="mt-0.5 font-mono text-sm font-bold text-accent-gold-text">
               {displayName} — <span className="font-normal italic">{effectiveTitle}</span>
@@ -273,13 +273,13 @@ export function ProfileForm({
       </div>
 
       {/* Member Roll Toggle */}
-      <div className="rounded-xl border border-border bg-surface p-6">
+      <div className="border-t-2 border-ink pt-4 pb-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="font-display text-base font-bold text-accent-gold-text">Public Member Roll</h3>
+            <h3 className="font-display text-xl font-bold">Public Member Roll</h3>
             <p className="mt-1 font-mono text-[12px] text-text-muted">
               Appear on the{" "}
-              <Link href="/members" className="text-accent-cyan hover:underline">
+              <Link href="/members" className="text-accent-cyan underline underline-offset-4">
                 /members
               </Link>{" "}
               page. Show the Psycheverse you&apos;re an official cult member.
@@ -302,7 +302,7 @@ export function ProfileForm({
           </button>
         </div>
         {isPublic && (
-          <p className="mt-3 font-mono text-[12px] text-accent-cyan/80">
+          <p className="mt-3 font-mono text-[12px] text-accent-cyan">
             ✓ You&apos;ll appear on the public Member Roll with your flair title
           </p>
         )}
@@ -321,7 +321,7 @@ export function ProfileForm({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="rounded-lg border border-accent-gold bg-accent-gold/15 px-6 py-2.5 font-mono text-sm font-bold text-accent-gold-text transition-all hover:bg-accent-gold/25 hover:shadow-lg hover:shadow-accent-gold/20 disabled:opacity-50"
+          className="press-btn bg-press-ink text-white hover:bg-press-blue disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save Profile"}
         </button>
@@ -329,12 +329,12 @@ export function ProfileForm({
 
       {/* ── Full System: personal codex page ── */}
       {isSystemTier && (
-        <div className="mt-2 space-y-5 rounded-xl border border-accent-violet/30 bg-gradient-to-b from-accent-violet/5 to-surface p-6">
+        <div className="rounded-[20px] bg-press-pale p-6 sm:p-8 mt-2 space-y-5">
           <div>
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70 mb-1">
-              ✦ Full System · Oracle Tier
+            <p className="font-mono text-[12px] uppercase text-accent-violet-text mb-1">
+              Full System · Oracle Tier
             </p>
-            <h3 className="font-display text-base font-bold text-accent-violet-text">Your Codex Page</h3>
+            <h3 className="font-display text-xl font-bold">Your Codex Page</h3>
             <p className="mt-1 font-mono text-[12px] text-text-muted">
               A public profile in the permanent archive — your signal in the Psycheverse.
             </p>
@@ -342,7 +342,7 @@ export function ProfileForm({
 
           {/* Page URL / subdomain */}
           <div className="space-y-1.5">
-            <label className="font-mono text-[12px] uppercase tracking-wider text-text-muted">Your Page URL</label>
+            <label className="font-mono text-[12px] uppercase text-text-muted">Your Page URL</label>
             <div className="flex items-center">
               <span className="rounded-l-lg border border-r-0 border-border bg-elevated px-3 py-2.5 font-mono text-[12px] text-text-muted whitespace-nowrap">
                 cultcodex.me/members/
@@ -361,7 +361,7 @@ export function ProfileForm({
               Lowercase, letters, numbers, hyphens. Min 3 chars. This becomes your permanent address.
             </p>
             {codexSlug.length >= 3 && (
-              <p className="font-mono text-[12px] text-accent-violet-text/70">
+              <p className="font-mono text-[12px] text-accent-violet-text">
                 Preview:{" "}
                 <a href={`/members/${codexSlug}`} target="_blank" rel="noreferrer" className="underline hover:text-accent-violet-text">
                   /members/{codexSlug}
@@ -372,7 +372,7 @@ export function ProfileForm({
 
           {/* Banner / theme picker */}
           <div className="space-y-2">
-            <label className="font-mono text-[12px] uppercase tracking-wider text-text-muted">Page Banner Theme</label>
+            <label className="font-mono text-[12px] uppercase text-text-muted">Page Banner Theme</label>
             <div className="grid grid-cols-4 gap-2">
               {Object.entries(BANNER_THEMES).map(([key, theme]) => (
                 <button
@@ -386,7 +386,7 @@ export function ProfileForm({
                   }`}
                   style={theme.style}
                 >
-                  <span className="absolute inset-x-0 bottom-0 pb-1 text-center font-mono text-[12px] uppercase tracking-wider" style={{ color: theme.accent }}>
+                  <span className="absolute inset-x-0 bottom-0 pb-1 font-mono text-[12px] uppercase" style={{ color: theme.accent }}>
                     {theme.label}
                   </span>
                 </button>
@@ -396,20 +396,20 @@ export function ProfileForm({
 
           {/* Bio */}
           <div className="space-y-1.5">
-            <label className="font-mono text-[12px] uppercase tracking-wider text-text-muted">Bio</label>
+            <label className="font-mono text-[12px] uppercase text-text-muted">Bio</label>
             <textarea
               value={bio}
               onChange={(e) => setBio(e.target.value.slice(0, 500))}
               rows={4}
               placeholder="Tell the archive who you are..."
-              className="w-full rounded-lg border border-border bg-elevated px-4 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-violet/50 focus:outline-none focus:ring-1 focus:ring-accent-violet/30 resize-none"
+              className="press-input w-full resize-none"
             />
             <p className="font-mono text-[12px] text-text-muted text-right">{bio.length}/500</p>
           </div>
 
           {/* Social links */}
           <div className="space-y-2">
-            <label className="font-mono text-[12px] uppercase tracking-wider text-text-muted">Social Links</label>
+            <label className="font-mono text-[12px] uppercase text-text-muted">Social Links</label>
             <p className="font-mono text-[12px] text-text-muted">Up to 5 links. These appear on your public page.</p>
             <div className="space-y-2">
               {links.map((link, i) => (
@@ -421,7 +421,7 @@ export function ProfileForm({
                       onChange={(e) => updateLink(i, "label", e.target.value.slice(0, 40))}
                       placeholder="Label"
                       list="link-label-suggestions"
-                      className="w-28 rounded-lg border border-border bg-elevated px-2.5 py-2 font-mono text-[12px] text-text-primary placeholder:text-text-muted focus:border-accent-violet/50 focus:outline-none"
+                      className="press-input w-28"
                     />
                   </div>
                   <input
@@ -429,11 +429,11 @@ export function ProfileForm({
                     value={link.url}
                     onChange={(e) => updateLink(i, "url", e.target.value.slice(0, 200))}
                     placeholder={LINK_PLACEHOLDERS[link.label] ?? "https://..."}
-                    className="flex-1 rounded-lg border border-border bg-elevated px-2.5 py-2 font-mono text-[12px] text-text-primary placeholder:text-text-muted focus:border-accent-violet/50 focus:outline-none min-w-0"
+                    className="press-input flex-1 min-w-0"
                   />
                   <button
                     onClick={() => removeLink(i)}
-                    className="flex-shrink-0 rounded-lg border border-border bg-elevated px-2.5 py-2 font-mono text-[12px] text-text-muted hover:border-red-500/50 hover:text-red-400 transition-colors"
+                    className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale flex-shrink-0"
                     aria-label="Remove link"
                   >
                     ✕
@@ -447,7 +447,7 @@ export function ProfileForm({
             {links.length < 5 && (
               <button
                 onClick={addLink}
-                className="flex items-center gap-2 rounded-lg border border-dashed border-accent-violet/30 px-4 py-2 font-mono text-[12px] text-accent-violet-text/70 hover:border-accent-violet/60 hover:text-accent-violet-text transition-colors"
+                className="press-btn press-btn-sm border-2 border-ink text-ink hover:bg-press-pale gap-2"
               >
                 + Add link
               </button>
@@ -457,7 +457,7 @@ export function ProfileForm({
           {/* Card showcase toggle */}
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h4 className="font-mono text-[12px] font-bold text-text-primary">Show Card Collection</h4>
+              <h4 className="font-mono text-xl font-bold">Show Card Collection</h4>
               <p className="font-mono text-[12px] text-text-muted mt-0.5">
                 Display your rarest cards on your profile page.
               </p>
@@ -482,7 +482,7 @@ export function ProfileForm({
           {/* Page visibility */}
           <div className="flex items-start justify-between gap-4 pt-1 border-t border-accent-violet/10">
             <div>
-              <h4 className="font-mono text-[12px] font-bold text-text-primary">Public page</h4>
+              <h4 className="font-mono text-xl font-bold">Public page</h4>
               <p className="font-mono text-[12px] text-text-muted">
                 Anyone with the link can view your page when enabled.
               </p>
@@ -527,7 +527,7 @@ export function ProfileForm({
             <button
               onClick={handleCodexSave}
               disabled={codexSaving}
-              className="rounded-lg border border-accent-violet bg-accent-violet/15 px-6 py-2.5 font-mono text-sm font-bold text-accent-violet-text transition-all hover:bg-accent-violet/25 hover:shadow-lg hover:shadow-accent-violet/20 disabled:opacity-50"
+              className="press-btn border-2 border-ink text-ink hover:bg-press-pale disabled:opacity-50"
             >
               {codexSaving ? "Saving..." : "Save Codex Page"}
             </button>

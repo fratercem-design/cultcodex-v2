@@ -18,7 +18,7 @@ export function RankBadge({ rank, size = "md", showTitle = true }: RankBadgeProp
   const pad = size === "lg" ? "px-4 py-2 text-sm" : size === "sm" ? "px-2 py-0.5 text-[12px]" : "px-3 py-1 text-xs";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border ${c.border} ${c.bg} ${c.text} ${pad} font-mono font-bold uppercase tracking-widest`}
+      className={`inline-flex items-center gap-1.5 rounded-full border ${c.border} ${c.bg} ${c.text} ${pad} font-mono font-bold uppercase`}
       style={{ textShadow: `0 0 8px ${rank.hex}55` }}
     >
       <span aria-hidden="true">{rank.glyph}</span>

@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { spaceGrotesk, jetbrainsMono } from "@/fonts";
+import { familjenGrotesk, grenzeGotisch, spaceGrotesk, jetbrainsMono } from "@/fonts";
 import { LiveBanner } from "@/components/layout/live-banner";
-import { ScrollReset } from "@/components/layout/scroll-reset";
 import { EntryBanner } from "@/components/layout/entry-banner";
-import { TerminalTopBar } from "@/components/layout/terminal-topbar";
-import { TerminalSidebar } from "@/components/layout/terminal-sidebar";
-import { TerminalStatusBar } from "@/components/layout/terminal-statusbar";
-import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
+import { SiteHeader } from "@/components/layout/site-header";
 import { RadialDialNav } from "@/components/layout/radial-dial-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ConsoleSigil } from "@/components/layout/console-sigil";
 import { getCountsOrNull, fmtEpisodeCount } from "@/lib/queries/stats";
-import { getLiveChannels } from "@/lib/queries/live-status";
 import { ClientOverlays } from "@/components/layout/client-overlays";
 import { SkipLink } from "@/components/ui/skip-link";
 import { SITE_URL } from "@/lib/seo";
@@ -20,8 +14,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { CookieConsent } from "@/components/layout/cookie-consent";
 import "./globals.css";
 
-// Layout data fetches never throw: getCountsOrNull() returns null (shown as
-// "unavailable", never as 0) and getLiveChannels is wrapped in .catch() and the user menu loads client-side — no server-side session reads.
+// The layout's data fetch never throws: getCountsOrNull() returns null (never 0)
+// and the user menu loads client-side — no server-side session reads.
 // revalidate=60 enables Next.js server-side ISR caching for the layout shell.
 
 // No episode count here: this is static and shared by every route without its
@@ -83,26 +77,24 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [counts, liveChannels] = await Promise.all([
-    getCountsOrNull(),
-    getLiveChannels().catch(() => ({ cultOfPsyche: false, psychesNightmares: false, nightmareFrequencies: false })),
-  ]);
+  const counts = await getCountsOrNull();
 
   const fontVariables = [
+    familjenGrotesk.variable,
+    grenzeGotisch.variable,
     spaceGrotesk.variable,
     jetbrainsMono.variable,
   ].join(" ");
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={fontVariables}>
       <head>
-        {/* Apply persisted appearance prefs (ambient visuals / high contrast)
+        {/* Apply persisted appearance prefs (high contrast)
             before first paint to avoid a flash. Mirrors @/lib/appearance. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
               "(function(){try{var r=document.documentElement;" +
-              "if(localStorage.getItem('cc-ambient')==='off')r.classList.add('ambient-off');" +
               "if(localStorage.getItem('cc-contrast')==='high')r.classList.add('high-contrast');" +
               "}catch(e){}})();",
           }}
@@ -129,37 +121,19 @@ export default async function RootLayout({
           href="/opensearch.xml"
         />
               </head>
-      <body
-        className={`${fontVariables} font-mono antialiased bg-void text-text-primary`}
-        style={{ backgroundColor: "var(--term-bg)" }}
-      >
+      <body className="overflow-x-clip antialiased">
         <SkipLink />
-        <Suspense fallback={null}>
-          <ScrollReset />
-        </Suspense>
         <LiveBanner />
+        <SiteHeader />
         <EntryBanner episodeCount={fmtEpisodeCount(counts?.episodes ?? 0)} />
-        <div className="terminal-grid">
-          <TerminalTopBar />
-          <TerminalSidebar counts={counts} liveChannels={liveChannels} />
-          <div
-            id="terminal-scroll"
-            tabIndex={-1}
-            className="terminal-main outline-none"
-            style={{ backgroundColor: "var(--term-bg)" }}
-          >
-            {/* The one <main> landmark on every route. Pages and loading.tsx
-                skeletons used to render their own; about half the routes had
-                none, and every streamed route shipped two (fallback + page)
-                in its initial HTML. Pages render plain wrappers now. */}
-            <main id="main-content" tabIndex={-1} className="outline-none">
-              {children}
-            </main>
-            <SiteFooter />
-          </div>
-          <TerminalStatusBar feedCount={counts?.episodes ?? null} />
-        </div>
-        <MobileBottomNav />
+        {/* The one <main> landmark on every route. Pages and loading.tsx
+            skeletons used to render their own; about half the routes had
+            none, and every streamed route shipped two (fallback + page)
+            in its initial HTML. Pages render plain wrappers now. */}
+        <main id="main-content" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <SiteFooter />
         <RadialDialNav />
         <ConsoleSigil />
         <ClientOverlays />

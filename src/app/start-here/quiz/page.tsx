@@ -1,5 +1,4 @@
 import { StartHereQuiz } from "@/components/start-here/start-here-quiz";
-import { MysticalDivider } from "@/components/graphics/mystical-divider";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getCounts, fmtEpisodeCount } from "@/lib/queries/stats";
@@ -17,28 +16,27 @@ export default async function StartHereQuizPage() {
   const counts = await getCounts().catch(() => null);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 space-y-12">
-      <div className="text-center space-y-3">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-gold-text/80">
+    <div className="mx-auto max-w-7xl px-5 py-16 space-y-12 *:max-w-3xl">
+      <div className="space-y-3">
+        <p className="font-mono text-[12px] uppercase text-accent-gold-text">
           ✦ &nbsp; CultCodex &nbsp; ✦
         </p>
-        <h1 className="font-display text-3xl font-bold text-text-primary">
+        <h1 className="font-display font-bold text-[clamp(44px,6.4vw,92px)] text-ink">
           Find Your Path
         </h1>
-        <p className="font-mono text-xs text-text-muted max-w-md mx-auto leading-relaxed">
+        <p className="font-mono text-xs text-text-muted max-w-md leading-relaxed">
           Three questions. The archive calibrates around your answers and gives
           you a personal entry point into {fmtEpisodeCount(counts?.episodes ?? 0)} transmissions.
         </p>
       </div>
 
-      <MysticalDivider />
 
       <StartHereQuiz />
 
-      <div className="text-center pt-4">
+      <div className="pt-4">
         <Link
           href="/start-here"
-          className="font-mono text-[12px] uppercase tracking-widest text-text-muted hover:text-text-primary transition-colors"
+          className="font-mono text-[12px] text-text-muted hover:text-text-primary transition-colors underline underline-offset-4"
         >
           ← back to start here
         </Link>

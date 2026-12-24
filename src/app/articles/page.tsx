@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getLoreEntries, getLoreCount } from "@/lib/queries/lore";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const revalidate = 600;
 
@@ -21,34 +22,25 @@ export default async function ArticlesPage() {
 
   return (
     <div className="min-h-screen bg-void">
-      {/* Hero */}
-      <section className="border-b border-accent-violet/20 bg-gradient-to-b from-accent-violet/5 to-void py-12 px-4">
-        <div className="mx-auto max-w-3xl text-center space-y-3">
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-            {"/// field_reports"}
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-text-primary">
-            Articles
-          </h1>
-          <p className="text-sm text-text-muted max-w-lg mx-auto leading-relaxed">
+      <PageHero
+        tone="archive"
+        title="Articles"
+        subtitle={
+          <>
             Long-form writing drawn from the show — essays, deep dives, and
-            field reports from inside the Cult of Psyche.
-          </p>
-          <p className="font-mono text-[12px] text-text-muted">
-            {total} article{total === 1 ? "" : "s"} in the record
-          </p>
-        </div>
-      </section>
+            field reports from inside the Cult of Psyche.{" "}
+            <span className="mt-2 block text-lg">{total} article{total === 1 ? "" : "s"} in the record</span>
+          </>
+        }
+      />
 
-      <div className="mx-auto max-w-3xl px-4 py-10 space-y-4">
+      <div className="mx-auto max-w-7xl px-5 py-10 space-y-4 *:max-w-3xl">
         {entries.length === 0 ? (
-          <div className="rounded border border-border bg-surface px-6 py-16 text-center space-y-3">
-            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-violet-text/70">
-              {"/// presses_warming_up"}
-            </p>
-            <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
+          <div className="border-t-2 border-ink pt-4 pb-5 space-y-3">
+            <p className="text-xl font-bold text-ink">Presses warming up</p>
+          <p className="text-sm text-text-muted max-w-sm leading-relaxed">
               The first field reports are being transcribed. Until then, the{" "}
-              <Link href="/lore" className="text-accent-violet-text hover:underline">
+              <Link href="/lore" className="text-accent-violet-text underline underline-offset-4">
                 lore archive
               </Link>{" "}
               runs deep.
@@ -59,10 +51,10 @@ export default async function ArticlesPage() {
             <Link
               key={entry.slug}
               href={`/lore/${entry.slug}`}
-              className="group block rounded border border-border bg-surface p-5 hover:border-accent-violet/40 hover:bg-accent-violet/5 transition-all"
+              className="border-t-2 border-ink pt-4 pb-5 group block"
             >
               <div className="space-y-1.5">
-                <h2 className="font-display text-lg font-bold text-text-primary group-hover:text-accent-violet-text transition-colors">
+                <h2 className="font-display text-[34px] font-bold transition-colors text-ink group-hover:text-evidence">
                   {entry.title}
                 </h2>
                 {entry.summary && (
@@ -70,8 +62,8 @@ export default async function ArticlesPage() {
                     {entry.summary}
                   </p>
                 )}
-                <p className="font-mono text-[12px] uppercase tracking-widest text-text-muted pt-1">
-                  Read the full report →
+                <p className="font-mono text-[12px] uppercase text-text-muted pt-1">
+                  Read the full report
                 </p>
               </div>
             </Link>

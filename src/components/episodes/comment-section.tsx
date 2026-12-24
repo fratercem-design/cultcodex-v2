@@ -170,7 +170,7 @@ export function CommentSection({
               placeholder="Share your thoughts on this episode..."
               maxLength={2000}
               rows={3}
-              className="w-full rounded-lg border border-border bg-surface px-4 py-3 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-accent-gold focus:outline-none focus:ring-1 focus:ring-accent-gold resize-none transition-colors"
+              className="press-input w-full resize-none"
             />
             <div className="flex items-center justify-between">
               <span className="font-mono text-[12px] text-text-muted">
@@ -186,9 +186,9 @@ export function CommentSection({
             </div>
           </>
         ) : (
-          <div className="rounded-lg border border-border bg-surface p-4 text-center">
+          <div className="border-t-2 border-ink pt-4 pb-5">
             <p className="text-sm text-text-muted">
-              <a href="/auth/signin" className="text-accent-gold-text hover:underline">Sign in</a>{" "}
+              <a href="/auth/signin" className="text-accent-gold-text underline underline-offset-4">Sign in</a>{" "}
               to join the conversation.
             </p>
           </div>
@@ -199,7 +199,7 @@ export function CommentSection({
 
       {/* Comments list */}
       {comments.length === 0 ? (
-        <p className="text-center text-sm text-text-muted py-4">
+        <p className="text-sm text-text-muted py-4">
           No comments yet. Be the first to share your thoughts!
         </p>
       ) : (
@@ -237,7 +237,7 @@ export function CommentSection({
                     placeholder="Write a reply..."
                     maxLength={2000}
                     rows={2}
-                    className="w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent-gold focus:outline-none focus:ring-1 focus:ring-accent-gold resize-none transition-colors"
+                    className="press-input w-full resize-none"
                   />
                   <div className="flex gap-2">
                     <button
@@ -280,7 +280,7 @@ function CommentCard({
   isReply?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-3">
+    <div className="border-t-2 border-ink pt-4 pb-5">
       <div className="flex items-center gap-2 mb-2">
         <Link href={`/user/${comment.user.id}`} className="flex items-center gap-2 group">
           {comment.user.avatarUrl ? (

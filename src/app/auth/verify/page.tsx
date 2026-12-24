@@ -18,7 +18,7 @@ function VerifyFallback() {
 export default function VerifyPage() {
   return (
     <div className="min-h-screen bg-void flex items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8">
+      <div className="border-t-2 border-ink pt-4 pb-5 w-full max-w-sm">
         <Suspense fallback={<VerifyFallback />}>
           <VerifyContent />
         </Suspense>
