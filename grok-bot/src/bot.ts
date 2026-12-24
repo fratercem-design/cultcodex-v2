@@ -11,7 +11,10 @@ import {
 } from "discord.js";
 import type { Config } from "./config.js";
 import { chunkMessage, previewText } from "./lib/chunk.js";
+import { CODEX_RULES, CodexClient, EpisodeWatcher, codexPrompt, sourceList } from "./lib/codex.js";
+import { shouldFallBack, streamWithFallback, type ChatProvider } from "./lib/fallback.js";
 import { GrokClient, GrokError, type ChatMessage } from "./lib/grok.js";
+import { HfImageClient } from "./lib/hf-image.js";
 import { ConversationMemory } from "./lib/memory.js";
 import { PERSONAS, systemPrompt, type PersonaId } from "./lib/personas.js";
 import { RateLimiter } from "./lib/rate-limit.js";
@@ -31,6 +34,19 @@ export function createBot(config: Config) {
     chatModel: config.chatModel,
     imageModel: config.imageModel,
   });
+  // Hugging Face takes over when xAI is down, rate-limited or out of credit.
+  const hfChat = config.hfToken
+    ? new GrokClient({
+        apiKey: config.hfToken,
+        baseUrl: "https://router.huggingface.co/v1",
+        chatModel: config.hfChatModel,
+        imageModel: config.hfImageModel,
+        label: "Hugging Face",
+      })
+    : undefined;
+  const hfImage = config.hfToken ? new HfImageClient(config.hfToken, config.hfImageModel) : undefined;
+  const providers: ChatProvider[] = hfChat ? [grok, hfChat] : [grok];
+  const codex = new CodexClient(config.codexBaseUrl);
   const memory = new ConversationMemory(config.memoryTurns, config.memoryTtlMs);
   const limiter = new RateLimiter(config.ratePerMinute);
   const startedAt = Date.now();
@@ -55,7 +71,8 @@ export function createBot(config: Config) {
     let text = "";
     let lastEdit = 0;
     let pending: Promise<unknown> = Promise.resolve();
-    for await (const delta of grok.streamChat(messages, { temperature, signal })) {
+    let used: ChatProvider = grok;
+    for await (const delta of streamWithFallback(providers, messages, { temperature, signal }, (p) => (used = p))) {
       text += delta;
       const now = Date.now();
       if (now - lastEdit >= EDIT_INTERVAL_MS && text.trim()) {
@@ -66,14 +83,18 @@ export function createBot(config: Config) {
     }
     await pending;
     answered++;
-    return text.trim() || "_(Grok had nothing to say.)_";
+    const reply = text.trim() || "_(Grok had nothing to say.)_";
+    // Say so when the fallback answered, so nobody mistakes it for Grok.
+    return used === grok ? reply : `${reply}\n-# Answered by ${used.chatModel} on ${used.label}: xAI was unavailable.`;
   }
 
   function friendlyError(err: unknown): string {
     if (err instanceof GrokError) {
-      if (err.status === 401 || err.status === 403) return "🔑 My xAI API key was rejected. Ask the bot owner to check `XAI_API_KEY`.";
-      if (err.status === 429) return "⏳ xAI is rate-limiting me right now. Try again in a minute.";
-      if (err.status && err.status >= 500) return "🛰️ xAI is having a moment. Try again shortly.";
+      const key = err.provider === "xAI" ? "XAI_API_KEY" : "HUGGINGFACE_API_KEY";
+      if (err.status === 401 || err.status === 403) return `🔑 My ${err.provider} API key was rejected. Ask the bot owner to check \`${key}\`.`;
+      if (err.status === 402) return `💳 ${err.provider} is out of credit. Ask the bot owner to top it up.`;
+      if (err.status === 429) return `⏳ ${err.provider} is rate-limiting me right now. Try again in a minute.`;
+      if (err.status && err.status >= 500) return `🛰️ ${err.provider} is having a moment. Try again shortly.`;
       return `⚠️ ${err.message}`;
     }
     if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
@@ -109,19 +130,46 @@ export function createBot(config: Config) {
   async function onImagine(i: ChatInputCommandInteraction) {
     const prompt = i.options.getString("prompt", true);
     await i.deferReply();
-    const { image, revisedPrompt } = await grok.imagine(prompt, AbortSignal.timeout(REQUEST_TIMEOUT_MS));
+    let image: Buffer;
+    let revisedPrompt: string | undefined;
+    let model = config.imageModel;
+    try {
+      ({ image, revisedPrompt } = await grok.imagine(prompt, AbortSignal.timeout(REQUEST_TIMEOUT_MS)));
+    } catch (err) {
+      if (!hfImage || !shouldFallBack(err)) throw err;
+      console.warn("Grok Imagine failed, using Hugging Face:", err instanceof Error ? err.message : err);
+      image = await hfImage.imagine(prompt, AbortSignal.timeout(REQUEST_TIMEOUT_MS));
+      model = `${hfImage.model} on Hugging Face`;
+    }
     const file = new AttachmentBuilder(image, { name: "grok-imagine.png" });
     const embed = new EmbedBuilder()
       .setColor(BRAND_COLOR)
       .setTitle("🎨 Grok Imagine")
       .setDescription(prompt.slice(0, 4000))
       .setImage("attachment://grok-imagine.png")
-      .setFooter({ text: `Requested by ${i.user.displayName} · ${config.imageModel}` });
+      .setFooter({ text: `Requested by ${i.user.displayName} · ${model}` });
     if (revisedPrompt && revisedPrompt !== prompt) {
       embed.addFields({ name: "Revised prompt", value: revisedPrompt.slice(0, 1024) });
     }
     answered++;
     await i.editReply({ embeds: [embed], files: [file] });
+  }
+
+  async function onCodex(i: ChatInputCommandInteraction) {
+    const question = i.options.getString("question", true);
+    const ephemeral = i.options.getBoolean("private") ?? false;
+    await i.deferReply(ephemeral ? { flags: MessageFlags.Ephemeral } : {});
+    const sources = await codex.research(question);
+    if (sources.length === 0) {
+      await i.editReply(`🔍 Nothing in the archive matched that. Try other words, or search <${config.codexBaseUrl}>.`);
+      return;
+    }
+    const messages: ChatMessage[] = [
+      { role: "system", content: `${systemPrompt(personaFor(i.channelId))}\n\n${CODEX_RULES}` },
+      { role: "user", content: codexPrompt(question, sources) },
+    ];
+    const text = await stream(messages, 0.3, (t) => i.editReply(t));
+    await finishInteraction(i, `📚 > ${question.slice(0, 200)}\n\n${text}\n\n**Sources**\n${sourceList(sources)}`, ephemeral);
   }
 
   async function onRoast(i: ChatInputCommandInteraction) {
@@ -207,6 +255,7 @@ export function createBot(config: Config) {
           name: "Commands",
           value: [
             "`/ask` ask anything, with channel memory",
+            "`/codex` ask the CultCodex archive, with links",
             "`/imagine` generate an image",
             "`/roast` a friendly roast",
             "`/summarize` catch up on the channel",
@@ -215,7 +264,7 @@ export function createBot(config: Config) {
           ].join("\n"),
         },
         { name: "Persona here", value: `${persona.emoji} ${persona.label}`, inline: true },
-        { name: "Model", value: config.chatModel, inline: true },
+        { name: "Model", value: hfChat ? `${config.chatModel}\nfallback: ${config.hfChatModel}` : config.chatModel, inline: true },
         { name: "Uptime", value: `${uptimeMin} min · ${answered} replies`, inline: true },
       );
     await i.reply({ embeds: [embed] });
@@ -223,6 +272,7 @@ export function createBot(config: Config) {
 
   const handlers: Record<string, (i: ChatInputCommandInteraction) => Promise<void>> = {
     ask: onAsk,
+    codex: onCodex,
     imagine: onImagine,
     roast: onRoast,
     summarize: onSummarize,
@@ -230,7 +280,7 @@ export function createBot(config: Config) {
     reset: onReset,
     about: onAbout,
   };
-  const COSTLY = new Set(["ask", "imagine", "roast", "summarize"]);
+  const COSTLY = new Set(["ask", "codex", "imagine", "roast", "summarize"]);
 
   client.on(Events.InteractionCreate, async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
@@ -293,8 +343,41 @@ export function createBot(config: Config) {
 
   client.once(Events.ClientReady, (c) => {
     console.log(`🛸 Logged in as ${c.user.tag} · model ${config.chatModel} · ${c.guilds.cache.size} guild(s)`);
-    c.user.setActivity("/ask · @mention me");
+    c.user.setActivity("/ask · /codex · @mention me");
+    if (config.announceChannelId) startAnnouncer(config.announceChannelId);
   });
+
+  // ─── New-episode announcements ─────────────────────────────────────
+
+  function startAnnouncer(channelId: string) {
+    const watcher = new EpisodeWatcher(codex);
+    const tick = async () => {
+      try {
+        const fresh = (await watcher.poll()).slice(-5); // never flood the channel
+        if (fresh.length === 0) return;
+        const channel = await client.channels.fetch(channelId);
+        if (!channel || !("send" in channel) || typeof channel.send !== "function") {
+          console.error(`CODEX_ANNOUNCE_CHANNEL_ID ${channelId} is not a text channel I can post in`);
+          return;
+        }
+        for (const ep of fresh) {
+          const summary = ep.description ?? (await codex.describe(ep.url).catch(() => undefined));
+          const embed = new EmbedBuilder()
+            .setColor(BRAND_COLOR)
+            .setTitle(`📼 New on CultCodex: ${ep.title}`.slice(0, 256))
+            .setURL(ep.url)
+            .setFooter({ text: "Ask about it with /codex" });
+          if (summary) embed.setDescription(summary.slice(0, 4000));
+          if (ep.pubDate && !Number.isNaN(Date.parse(ep.pubDate))) embed.setTimestamp(new Date(ep.pubDate));
+          await channel.send({ embeds: [embed] });
+        }
+      } catch (err) {
+        console.error("episode announcer failed:", err instanceof Error ? err.message : err);
+      }
+    };
+    void tick(); // first poll only records what is already published
+    setInterval(() => void tick(), config.announcePollMs).unref();
+  }
 
   // Drop idle channel memories every 10 minutes.
   const sweeper = setInterval(() => memory.sweep(), 10 * 60_000);

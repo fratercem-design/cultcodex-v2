@@ -16,6 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@huggingface/inference": "^4.14.3",
     "discord.js": "^14.27.0"
   },
   "devDependencies": {
