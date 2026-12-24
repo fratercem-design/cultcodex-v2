@@ -86,7 +86,7 @@ describe("streamWithFallback", () => {
 
   it("drives the real client against the Hugging Face router", async () => {
     const fetchImpl = vi.fn(async (url: string) =>
-      url.startsWith("https://api.x.ai")
+      new URL(url).hostname === "api.x.ai"
         ? new Response(JSON.stringify({ error: { message: "no credits" } }), { status: 402 })
         : new Response('data: {"choices":[{"delta":{"content":"open model"}}]}\n\ndata: [DONE]\n\n', { status: 200 }),
     );
