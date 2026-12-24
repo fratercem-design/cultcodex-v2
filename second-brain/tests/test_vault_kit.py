@@ -57,6 +57,21 @@ class ExplorerHelpers(unittest.TestCase):
         out = explorer.render_template("# {{date:dddd, MMMM D, YYYY}} {{date}}", dt.date(2026, 12, 4))
         self.assertEqual(out, "# Friday, December 4, 2026 2026-12-04")
 
+    def test_obsidian_date_formats(self):
+        day = dt.date(2026, 12, 3)
+        self.assertEqual(explorer.moment_format("DD-MM-YYYY", day), "03-12-2026")
+        self.assertEqual(explorer.moment_format("YYYY/MM/[Day] Do MMM", day), "2026/12/Day 3rd Dec")
+
+    def test_capture_uses_configured_daily_note_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, ".obsidian/daily-notes.json", json.dumps({"folder": "Journal", "format": "DD.MM.YYYY"}))
+            name = dt.date.today().strftime("%d.%m.%Y")
+            write(root, f"Journal/{name}.md", "# today\n")
+            rel = explorer.Api(explorer.Index(root, None)).capture({"text": "hi"})["rel"]
+            self.assertEqual(rel, f"Journal/{name}.md")
+            self.assertEqual(len(list((root / "Journal").iterdir())), 1)
+
     def test_capture_goes_under_log_and_replaces_empty_bullet(self):
         lines = ["# Day", "## Log", "- ", "", "## Thinking", "x"]
         lines = explorer.insert_under_log(lines, "- 09:00 one")

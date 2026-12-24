@@ -125,24 +125,31 @@ def fts_query(text: str) -> str:
     return " ".join(parts)
 
 
-def daily_folder(root: Path) -> tuple[str, str]:
-    """Daily-note folder and template from Obsidian's settings, with the kit's defaults."""
+def daily_settings(root: Path) -> tuple[str, str, str]:
+    """Daily-note folder, filename format and template from Obsidian's settings, with the kit's defaults."""
     try:
         cfg = json.loads((root / ".obsidian" / "daily-notes.json").read_text())
     except (OSError, ValueError):
         cfg = {}
-    return cfg.get("folder") or "Daily", cfg.get("template") or "_system/templates/Daily Note"
+    return (cfg.get("folder") or "Daily", cfg.get("format") or "YYYY-MM-DD",
+            cfg.get("template") or "_system/templates/Daily Note")
 
 
-def render_template(text: str, today: dt.date) -> str:
-    tokens = {"dddd": today.strftime("%A"), "ddd": today.strftime("%a"), "MMMM": today.strftime("%B"),
-              "MMM": today.strftime("%b"), "YYYY": today.strftime("%Y"), "MM": today.strftime("%m"),
-              "M": str(today.month), "DD": today.strftime("%d"), "D": str(today.day)}
-    token_re = re.compile("|".join(sorted(tokens, key=len, reverse=True)))
+def moment_format(spec: str, day: dt.date) -> str:
+    """Format a date with the Moment.js tokens Obsidian uses (YYYY, MM, Do, dddd, [literal] …)."""
+    suffix = "th" if 10 <= day.day % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(day.day % 10, "th")
+    tokens = {"dddd": day.strftime("%A"), "ddd": day.strftime("%a"), "MMMM": day.strftime("%B"),
+              "MMM": day.strftime("%b"), "YYYY": day.strftime("%Y"), "YY": day.strftime("%y"),
+              "MM": day.strftime("%m"), "M": str(day.month), "Do": f"{day.day}{suffix}",
+              "DD": day.strftime("%d"), "D": str(day.day)}
+    # one pass, so "D" never rewrites the D in "December"; [text] is copied as-is
+    token_re = re.compile(r"\[([^\]]*)\]|" + "|".join(sorted(tokens, key=len, reverse=True)))
+    return token_re.sub(lambda t: t.group(1) if t.group(1) is not None else tokens[t.group(0)], spec)
 
-    def fmt(m: re.Match) -> str:  # one pass, so "D" never rewrites the D in "December"
-        return token_re.sub(lambda t: tokens[t.group(0)], m.group(1) or "YYYY-MM-DD")
-    return re.sub(r"\{\{date(?::([^}]*))?\}\}", fmt, text).replace("{{title}}", today.isoformat())
+
+def render_template(text: str, today: dt.date, title: str | None = None) -> str:
+    text = re.sub(r"\{\{date(?::([^}]*))?\}\}", lambda m: moment_format(m.group(1) or "YYYY-MM-DD", today), text)
+    return text.replace("{{title}}", title or today.isoformat())
 
 
 class Api:
@@ -376,14 +383,15 @@ class Api:
         if not text:
             raise ValueError("Nothing to capture")
         today = dt.date.today()
-        folder, template = daily_folder(self.root)
-        target = (self.root / folder / f"{today.isoformat()}.md").resolve()
+        folder, name_format, template = daily_settings(self.root)
+        title = moment_format(name_format, today)
+        target = (self.root / folder / f"{title}.md").resolve()
         if self.root.resolve() not in target.parents:
             raise ValueError("Daily-note folder is outside the vault")
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists():
             tpl = self.root / (template if template.endswith(".md") else template + ".md")
-            start = render_template(tpl.read_text(encoding="utf-8"), today) if tpl.exists() \
+            start = render_template(tpl.read_text(encoding="utf-8"), today, Path(title).name) if tpl.exists() \
                 else f"# {today.strftime('%A, %B %-d, %Y')}\n"
             target.write_text(start.rstrip() + "\n", encoding="utf-8")
         entry = f"- {dt.datetime.now().strftime('%H:%M')} {text}"
