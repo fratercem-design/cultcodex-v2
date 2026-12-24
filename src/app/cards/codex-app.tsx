@@ -25,7 +25,12 @@ export interface CodexEntry {
   progress: { current: number; target: number } | null;
   unit?: string;
   owned: Owned | null;
+  /** Set for character-set cards: shown face-up even when not owned. */
+  preview?: { pack: string; lore?: string; personSlug?: string };
 }
+
+/** A card of a character set (The Panel, Chat Relics) as the roster shows it. */
+export type RosterCard = CodexCardData & { lore?: string; personSlug?: string };
 
 type Filter = "all" | "owned" | "sealed" | ObtainMethod;
 const FILTERS: { id: Filter; label: string }[] = [
@@ -48,6 +53,8 @@ export function CodexApp({
   season,
   entries,
   legacy,
+  panel = [],
+  streamer = [],
   signedIn,
   initiationClaimed,
   balance,
@@ -56,6 +63,10 @@ export function CodexApp({
   season: { number: number; numeral: string; name: string; tagline: string; daysLeft: number; palette: Palette };
   entries: CodexEntry[];
   legacy: { card: CodexCardData; owned: Owned }[];
+  /** The Panel character set, shown as a roster whether owned or not. */
+  panel?: RosterCard[];
+  /** Chat Relics, the parody set, shown the same way. */
+  streamer?: RosterCard[];
   signedIn: boolean;
   initiationClaimed: boolean;
   balance: number;
@@ -84,6 +95,7 @@ export function CodexApp({
   );
   const pct = counts.total ? Math.round((counts.owned / counts.total) * 100) : 0;
   const signupCard = entries.find((e) => e.obtain === "signup");
+  const legacyBySlug = new Map(legacy.map((l) => [l.card.slug, l.owned]));
 
   return (
     <div className="cxp">
@@ -152,6 +164,18 @@ export function CodexApp({
         </section>
       )}
 
+      {/* ── Character sets ──────────────────────────────────────────── */}
+      <RosterSection
+        id="streamer" cards={streamer} pack="Chat Relics Pack" name="CHAT RELICS" title="The Chat Has Become Cards"
+        blurb="Eighty parody cards painted from the running jokes of the live chat: the haunted Nightbot, Joe who will not go to sleep, the $9,000 reading that costs nine dollars. Open any card for the story behind it."
+        signedIn={signedIn} ownedBySlug={legacyBySlug} onFocus={setFocus}
+      />
+      <RosterSection
+        id="panel" cards={panel} pack="Panel Pack" name="THE PANEL" title="Meet the Panel"
+        blurb="Twenty-five regulars of the open panel, from the mods who hold the chat together to the cat who walks across the spread. Pull them in the Panel Pack, and watch for them in your readings."
+        signedIn={signedIn} ownedBySlug={legacyBySlug} onFocus={setFocus}
+      />
+
       {/* ── Filters ─────────────────────────────────────────────────── */}
       <div className="cxp-filters" role="tablist" aria-label="Filter cards">
         {FILTERS.map((f) => (
@@ -211,12 +235,12 @@ export function CodexApp({
 
       {/* ── Focus view ──────────────────────────────────────────────── */}
       {focus && (
-        <div className="cxp-focus" role="dialog" aria-modal="true" aria-label={focus.owned ? focus.card.title : "Sealed card"} onClick={() => setFocus(null)}>
+        <div className="cxp-focus" role="dialog" aria-modal="true" aria-label={focus.owned || focus.preview ? focus.card.title : "Sealed card"} onClick={() => setFocus(null)}>
           <div className="cxp-focus-inner" onClick={(ev) => ev.stopPropagation()}>
             <div className="cxp-focus-card">
               <CodexCard
                 card={focus.card}
-                state={focus.owned ? "owned" : "sealed"}
+                state={focus.owned || focus.preview ? "owned" : "sealed"}
                 isFoil={focus.owned?.isFoil}
                 animated={!!focus.owned}
                 clue={focus.clue}
@@ -227,10 +251,22 @@ export function CodexApp({
               <p className="cxp-kicker" style={{ color: RARITY_COLOR[focus.card.rarity] }}>
                 {focus.card.rarity} · {OBTAIN_LABEL[focus.obtain]}
               </p>
-              <h2>{focus.owned ? focus.card.title : "Sealed"}</h2>
-              {focus.owned ? (
+              <h2>{focus.owned || focus.preview ? focus.card.title : "Sealed"}</h2>
+              {focus.preview && !focus.owned ? (
+                <>
+                  {focus.card.subtitle && <p className="cxp-focus-meta">{focus.card.subtitle}</p>}
+                  <p className="cxp-focus-flavour">{focus.card.flavourText}</p>
+                  {focus.preview && <CardLore {...focus.preview} title={focus.card.title} />}
+                  {focus.card.abilities && focus.card.abilities.length > 0 && (
+                    <p className="cxp-focus-abilities">{focus.card.abilities.map((a) => <span key={a}>{a}</span>)}</p>
+                  )}
+                  <p className="cxp-focus-meta">Not in your Codex yet. It drops from the {focus.preview.pack}.</p>
+                  <Link href="/cards/packs" className="cx-btn cx-btn-primary">Go to the Pack Store</Link>
+                </>
+              ) : focus.owned ? (
                 <>
                   <p className="cxp-focus-flavour">{focus.card.flavourText}</p>
+                  {focus.preview && <CardLore {...focus.preview} title={focus.card.title} />}
                   {focus.card.abilities && focus.card.abilities.length > 0 && (
                     <p className="cxp-focus-abilities">{focus.card.abilities.map((a) => <span key={a}>{a}</span>)}</p>
                   )}
@@ -267,5 +303,62 @@ export function CodexApp({
         />
       )}
     </div>
+  );
+}
+
+/** One character set as a scrolling rail, every card face-up. */
+function RosterSection({
+  id, cards, pack, name, title, blurb, signedIn, ownedBySlug, onFocus,
+}: {
+  id: string;
+  cards: RosterCard[];
+  pack: string;
+  name: string;
+  title: string;
+  blurb: string;
+  signedIn: boolean;
+  ownedBySlug: Map<string, Owned>;
+  onFocus: (entry: CodexEntry) => void;
+}) {
+  if (cards.length === 0) return null;
+  const found = cards.filter((c) => ownedBySlug.has(c.slug)).length;
+  return (
+    <section className="cxp-panel" data-set={id} aria-labelledby={`cxp-${id}-title`}>
+      <div className="cxp-panel-head">
+        <div>
+          <p className="cxp-kicker">NEW SET · {name}{signedIn ? ` · ${found}/${cards.length} FOUND` : ""}</p>
+          <h2 id={`cxp-${id}-title`}>{title}</h2>
+          <p>{blurb}</p>
+        </div>
+        <Link href="/cards/packs" className="cx-btn cx-btn-primary">Open a {pack}</Link>
+      </div>
+      <ul className="cxp-panel-rail">
+        {cards.map((card) => {
+          const owned = ownedBySlug.get(card.slug) ?? null;
+          return (
+            <li key={card.slug} className="cxp-panel-item" data-owned={owned ? "true" : undefined}>
+              <CodexCard
+                card={card}
+                isFoil={owned?.isFoil}
+                onClick={() => onFocus({
+                  card, owned, obtain: "pack", clue: "", progress: null, href: "/cards/packs",
+                  preview: { pack, lore: card.lore, personSlug: card.personSlug },
+                })}
+              />
+              <span className="cxp-panel-status">{owned ? "✓ In your Codex" : `In the ${pack}`}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function CardLore({ lore, personSlug, title }: { lore?: string; personSlug?: string; title: string }) {
+  return (
+    <>
+      {lore && <p className="cxp-focus-lore">{lore}</p>}
+      {personSlug && <p className="cxp-focus-meta"><Link href={`/people/${personSlug}`}>{title} in the archive</Link></p>}
+    </>
   );
 }
