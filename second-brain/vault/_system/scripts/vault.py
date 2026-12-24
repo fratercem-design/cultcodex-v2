@@ -16,6 +16,7 @@ Usage:  python3 _system/scripts/vault.py <command> [args]   (run from vault root
 from __future__ import annotations
 
 import argparse
+import json
 import datetime as dt
 import os
 import re
@@ -28,19 +29,60 @@ AGENT_DIRS = {"_agent", "_system"}
 EXCLUDED_FILES = {"CLAUDE.md", "AGENTS.md"}  # instructions for the agent, not your thinking
 DAILY_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})$")
 DATE_IN_NAME_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
-WIKILINK_RE = re.compile(r"!?\[\[([^\]\|#\^]+)(?:[#\^][^\]\|]*)?(?:\|[^\]]*)?\]\]")
+WIKILINK_RE = re.compile(r"(?<!\\)!?\[\[([^\]\|#\^]+)(?:[#\^][^\]\|]*)?(?:\|[^\]]*)?\]\]")
 MDLINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+\.md)\)")
 TAG_RE = re.compile(r"(?:(?<=\s)|^)#([A-Za-z][\w/\-]*)")
 CODE_FENCE_RE = re.compile(r"```.*?```", re.S)
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n?", re.S)
 CONFIDENCE_RE = re.compile(r"confidence\s*[:=]{1,2}\s*([A-Za-z0-9.%/]+)", re.I)
+# Embeds of images, audio, PDFs, canvases etc. are attachments, not notes.
+ATTACHMENT_RE = re.compile(r"\.(png|jpe?g|gif|svg|webp|bmp|avif|pdf|mp3|mp4|m4a|wav|ogg|webm|mov|canvas|base|excalidraw)$", re.I)
 IDEA_LINE_RE = re.compile(r"(#idea\b|^\s*[-*]?\s*(idea|what if|hypothesis|theory)\s*[:\-])", re.I)
 
 
+def _scalar(raw: str) -> str:
+    raw = raw.strip()
+    if raw.startswith('"'):
+        try:
+            return str(json.loads(raw))
+        except ValueError:
+            pass
+    return raw.strip("'\"")
+
+
+def parse_frontmatter(fm: str) -> dict[str, str | list[str]]:
+    """Read the simple YAML Obsidian writes: `key: value`, `key: [a, b]` and block lists."""
+    props: dict[str, str | list[str]] = {}
+    key = None
+    for line in fm.splitlines():
+        item = re.match(r"^\s+-\s*(.*)$", line)
+        if item and key is not None:
+            cur = props.get(key)
+            props[key] = (cur if isinstance(cur, list) else []) + [_scalar(item.group(1))]
+            continue
+        kv = re.match(r"^([A-Za-z_][\w\- ]*?)\s*:\s*(.*)$", line)
+        if not kv:
+            continue
+        key, val = kv.group(1).strip(), kv.group(2).split(" #")[0].strip()
+        if val.startswith("[") and val.endswith("]"):
+            props[key] = [_scalar(v) for v in val[1:-1].split(",") if v.strip()]
+        else:
+            props[key] = _scalar(val)
+    return props
+
+
+def as_list(value: str | list[str] | None) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [v for v in value if v]
+    return [v.strip() for v in value.split(",") if v.strip()]
+
+
 class Note:
-    __slots__ = ("path", "rel", "name", "text", "body", "frontmatter", "links",
-                 "tags", "date", "is_daily")
+    __slots__ = ("path", "rel", "name", "text", "body", "frontmatter", "props", "links",
+                 "tags", "aliases", "date", "is_daily")
 
     def __init__(self, path: Path, root: Path):
         self.path = path
@@ -53,6 +95,8 @@ class Note:
         fm_match = FRONTMATTER_RE.match(self.text)
         self.frontmatter = fm_match.group(1) if fm_match else ""
         self.body = self.text[fm_match.end():] if fm_match else self.text
+        self.props = parse_frontmatter(self.frontmatter)
+        self.aliases = as_list(self.props.get("aliases") or self.props.get("alias"))
         self.links: list[str] = []
         self.tags: set[str] = set()
         self.is_daily = bool(DAILY_RE.match(self.name))
@@ -66,28 +110,29 @@ class Note:
                 return dt.date.fromisoformat(m.group(1))
             except ValueError:
                 pass
-        fm = re.search(r"^(?:date|created)\s*:\s*[\"']?(\d{4}-\d{2}-\d{2})", self.frontmatter, re.M)
-        if fm:
-            try:
-                return dt.date.fromisoformat(fm.group(1))
-            except ValueError:
-                pass
+        for key in ("date", "created"):
+            value = self.props.get(key)
+            if isinstance(value, str) and re.match(r"\d{4}-\d{2}-\d{2}", value):
+                try:
+                    return dt.date.fromisoformat(value[:10])
+                except ValueError:
+                    pass
         return dt.date.fromtimestamp(self.path.stat().st_mtime)
 
     def _parse(self) -> None:
         clean = INLINE_CODE_RE.sub("", CODE_FENCE_RE.sub("", self.body))
         for m in WIKILINK_RE.finditer(clean):
-            if m.group(1).strip():
-                self.links.append(m.group(1).strip())
+            target = m.group(1).strip()
+            if target and not ATTACHMENT_RE.search(target):
+                self.links.append(target)
         for m in MDLINK_RE.finditer(clean):
             self.links.append(Path(m.group(1)).stem)
         for m in TAG_RE.finditer(clean):
             self.tags.add(m.group(1).lower())
-        # frontmatter tags: "tags: [a, b]" or a YAML list
-        fm_tags = re.search(r"^tags\s*:\s*(.*?)(?=^\w|\Z)", self.frontmatter, re.M | re.S)
-        if fm_tags:
-            for t in re.findall(r"[A-Za-z][\w/\-]*", fm_tags.group(1)):
-                self.tags.add(t.lower())
+        for t in as_list(self.props.get("tags") or self.props.get("tag")):
+            t = t.lstrip("#").strip().lower()
+            if t:
+                self.tags.add(t)
 
 
 class Vault:
@@ -106,6 +151,9 @@ class Vault:
             self.by_name.setdefault(n.name.lower(), n)
             self.by_rel[n.rel.lower()] = n
             self.by_rel[n.rel[:-3].lower()] = n
+        for n in self.notes:  # aliases resolve after real names, so a real note always wins
+            for a in n.aliases:
+                self.by_name.setdefault(a.lower(), n)
         self.out: dict[str, set[str]] = defaultdict(set)   # rel -> rels
         self.inc: dict[str, set[str]] = defaultdict(set)
         self.unresolved: dict[str, set[str]] = defaultdict(set)  # target -> source rels
@@ -207,7 +255,8 @@ def cmd_stats(v: Vault, a) -> None:
 def cmd_backlinks(v: Vault, a) -> None:
     n = v.find(a.note)
     print(f"# backlinks → {n.rel}")
-    pat = re.compile(r"\[\[" + re.escape(n.name) + r"([#\^|][^\]]*)?\]\]", re.I)
+    names = [n.name, n.rel[:-3], *n.aliases]
+    pat = re.compile(r"\[\[(?:" + "|".join(re.escape(x) for x in names) + r")([#\^|][^\]]*)?\]\]", re.I)
     for rel in sorted(v.inc[n.rel], key=lambda r: v.by_rel[r.lower()].date):
         src = v.by_rel[rel.lower()]
         print(f"- {rel} ({src.date})")

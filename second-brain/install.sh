@@ -4,19 +4,22 @@
 #   ./install.sh                     # new vault at ~/SecondBrain
 #   ./install.sh ~/Notes/MyVault     # new vault at a custom path
 #   ./install.sh --into ~/Vault      # add commands/scripts to an EXISTING vault (never touches your notes)
+#   ./install.sh --update ~/Vault    # like --into, and also refresh the kit's scripts and hooks to this version
 #   ./install.sh --global ~/Vault    # also make the commands available in every Claude Code session
 set -euo pipefail
 
 KIT="$(cd "$(dirname "$0")" && pwd)/vault"
 MODE="new"
 GLOBAL=0
+UPDATE=0
 TARGET=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --into) MODE="into"; shift; TARGET="${1:-}";;
+    --update) MODE="into"; UPDATE=1; shift; TARGET="${1:-}";;
     --global) GLOBAL=1;;
-    -h|--help) sed -n '2,8p' "$0"; exit 0;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0;;
     *) TARGET="$1";;
   esac
   shift || true
@@ -42,6 +45,11 @@ if [ "$MODE" = "new" ]; then
 else
   [ -d "$TARGET" ] || { echo "No vault at $TARGET"; exit 1; }
   echo "Adding kit to existing vault $TARGET (your notes are not touched):"
+  if [ "$UPDATE" = 1 ]; then  # kit-owned code only; notes, templates, commands and settings are never overwritten
+    for g in "$KIT"/_system/scripts/* "$KIT"/.claude/hooks/*; do
+      [ -f "$g" ] || continue; dest="$TARGET/${g#"$KIT"/}"; mkdir -p "$(dirname "$dest")"; cp "$g" "$dest"; echo "  updated: ${dest#$TARGET/}"
+    done
+  fi
   for f in .claude/commands .claude/hooks .claude/settings.json _system/scripts _system/templates _agent CLAUDE.md; do
     if [ -d "$KIT/$f" ]; then
       for g in "$KIT/$f"/*; do copy_if_absent "$g" "$TARGET/$f/$(basename "$g")"; done
@@ -54,7 +62,7 @@ else
   echo "Note: .obsidian settings were left alone. See README 'Obsidian settings' to set the daily-note folder and templates."
 fi
 
-chmod +x "$TARGET/_system/scripts/vault.py" "$TARGET/.claude/hooks/guard_writes.py" 2>/dev/null || true
+chmod +x "$TARGET/_system/scripts/vault.py" "$TARGET/_system/scripts/explorer.py" "$TARGET/.claude/hooks/guard_writes.py" 2>/dev/null || true
 
 if [ "$GLOBAL" = 1 ]; then
   mkdir -p "$HOME/.claude/commands/vault"
