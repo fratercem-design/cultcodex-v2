@@ -4,6 +4,8 @@ import { FREE_ORACLE_MONTHLY_LIMIT, INITIATE_ORACLE_MONTHLY_LIMIT, TIERS, getTie
 import { PremiumStatusProvider } from "@/components/subscription/premium-status-provider";
 import { PremiumManagePanel } from "@/components/subscription/premium-manage-panel";
 import { MembershipCards, type MembershipTier } from "@/components/redesign/membership-cards";
+import { CardRow } from "@/components/redesign/card-row";
+import { SECTION_CARDS } from "@/lib/card-art";
 
 export const revalidate = 3600;
 
@@ -58,11 +60,14 @@ export default function PremiumPage() {
     <PremiumStatusProvider>
       <div className="cx">
         <div className="cx-wrap" style={{ paddingTop: 48, paddingBottom: 96, display: "flex", flexDirection: "column", gap: 40 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-            <h1 className="cx-display cx-h1">Two doors past the archive</h1>
-            <p className="cx-lede" style={{ maxWidth: "52ch" }}>
-              Every transcript stays free. Membership opens the tools that read them for you.
-            </p>
+          <div className="cx-head-cards">
+            <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+              <h1 className="cx-display cx-h1">Two doors past the archive</h1>
+              <p className="cx-lede" style={{ maxWidth: "52ch" }}>
+                Every transcript stays free. Membership opens the tools that read them for you.
+              </p>
+            </div>
+            <CardRow slugs={SECTION_CARDS.initiation} eager />
           </div>
           {/* Renders only for members: manage billing or cancel. */}
           <PremiumManagePanel />

@@ -7,6 +7,8 @@ import { socialMetadata } from "@/lib/seo";
 import { FREE_ORACLE_MONTHLY_LIMIT, getTier, INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
 import { OracleStage } from "@/components/redesign/oracle-stage";
 import { NyxCardArt } from "@/components/redesign/art";
+import { CardRow } from "@/components/redesign/card-row";
+import { SECTION_CARDS } from "@/lib/card-art";
 
 const initiateTier = getTier("access");
 
@@ -69,6 +71,7 @@ export default async function OraclePage() {
             <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>
               Want a full spread instead of one card? <Link href="/tarot" style={{ fontWeight: 700 }}>Lay out the tarot table</Link>.
             </p>
+            <CardRow slugs={SECTION_CARDS.oracle} />
           </>
         }
       />

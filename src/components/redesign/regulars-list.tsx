@@ -1,12 +1,16 @@
 "use client";
 
 import { useId, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { cardArtUrl } from "@/lib/card-art";
 
 export interface RegularRow {
   slug: string;
   name: string;
   appearances: number;
+  /** The painted card made about them, if there is one. */
+  cardSlug?: string;
 }
 
 /**
@@ -37,7 +41,10 @@ export function RegularsList({ rows, totalPeople }: { rows: RegularRow[]; totalP
       <div className="cx-rows">
         {shown.map((r) => (
           <Link key={r.slug} href={`/people/${r.slug}`} className="cx-bar-row">
-            <span className="cx-bar-name">{r.name}</span>
+            <span className="cx-bar-name">
+              {r.name}
+              {r.cardSlug ? <Image src={cardArtUrl(r.cardSlug)} alt="" width={96} height={96} sizes="48px" className="cx-bar-thumb" /> : null}
+            </span>
             <span className="cx-bar-track" aria-hidden="true">
               <span className="cx-bar" style={{ width: `${(r.appearances / max) * 100}%` }} />
             </span>

@@ -9,6 +9,8 @@ import { getEraById } from "@/lib/eras";
 import { DEFAULT_PAGE_SIZE, parsePage, paginationArgs } from "@/lib/pagination";
 import { DateCell } from "@/components/redesign/date-cell";
 import { Pager } from "@/components/redesign/pager";
+import { CardRow } from "@/components/redesign/card-row";
+import { SECTION_CARDS } from "@/lib/card-art";
 
 export const revalidate = 3600;
 
@@ -84,17 +86,20 @@ export default async function EpisodesPage({ searchParams }: EpisodesPageProps) 
   return (
     <div className="cx">
       <div className="cx-wrap" style={{ paddingTop: 48, paddingBottom: 96, display: "flex", flexDirection: "column", gap: 44 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <h1 className="cx-display cx-h1">
-            {archiveUnavailable ? "Episodes" : `${fmt(aggregates.total)} episodes`}
-          </h1>
-          <p className="cx-lede" style={{ maxWidth: "60ch" }}>
-            {archiveUnavailable
-              ? "The archive can\u2019t be read right now. Try again in a minute."
-              : aggregates.earliestDate && aggregates.latestDate
-                ? `${longDate(aggregates.earliestDate)} to ${longDate(aggregates.latestDate)}. Pick a night, or read down the list.`
-                : "Pick a night, or read down the list."}
-          </p>
+        <div className="cx-head-cards">
+          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+            <h1 className="cx-display cx-h1">
+              {archiveUnavailable ? "Episodes" : `${fmt(aggregates.total)} episodes`}
+            </h1>
+            <p className="cx-lede" style={{ maxWidth: "60ch" }}>
+              {archiveUnavailable
+                ? "The archive can\u2019t be read right now. Try again in a minute."
+                : aggregates.earliestDate && aggregates.latestDate
+                  ? `${longDate(aggregates.earliestDate)} to ${longDate(aggregates.latestDate)}. Pick a night, or read down the list.`
+                  : "Pick a night, or read down the list."}
+            </p>
+          </div>
+          <CardRow slugs={SECTION_CARDS.transmissions} eager />
         </div>
         {listMode ? (
           <FilteredList params={params} transcribedOnly={transcribedOnly} />
