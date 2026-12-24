@@ -6,7 +6,6 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { RadialDialNav } from "@/components/layout/radial-dial-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ConsoleSigil } from "@/components/layout/console-sigil";
-import { getCountsOrNull, fmtEpisodeCount } from "@/lib/queries/stats";
 import { ClientOverlays } from "@/components/layout/client-overlays";
 import { SkipLink } from "@/components/ui/skip-link";
 import { SITE_URL } from "@/lib/seo";
@@ -14,8 +13,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { CookieConsent } from "@/components/layout/cookie-consent";
 import "./globals.css";
 
-// The layout's data fetch never throws: getCountsOrNull() returns null (never 0)
-// and the user menu loads client-side — no server-side session reads.
+// The layout reads nothing from the database: live status and the user menu
+// load client-side, so it adds no queries to any route. Pages that quote
+// counts compute them.
 // revalidate=60 enables Next.js server-side ISR caching for the layout shell.
 
 // No episode count here: this is static and shared by every route without its
@@ -72,13 +72,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const counts = await getCountsOrNull();
-
   const fontVariables = [
     familjenGrotesk.variable,
     grenzeGotisch.variable,
@@ -125,7 +123,7 @@ export default async function RootLayout({
         <SkipLink />
         <LiveBanner />
         <SiteHeader />
-        <EntryBanner episodeCount={fmtEpisodeCount(counts?.episodes ?? 0)} />
+        <EntryBanner />
         {/* The one <main> landmark on every route. Pages and loading.tsx
             skeletons used to render their own; about half the routes had
             none, and every streamed route shipped two (fallback + page)

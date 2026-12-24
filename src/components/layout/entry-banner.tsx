@@ -10,7 +10,7 @@ const HIDDEN_ON = new Set(["/", "/start-here"]);
 
 const STORAGE_KEY = "codex_entry_banner_dismissed";
 
-export function EntryBanner({ episodeCount }: { episodeCount: string }) {
+export function EntryBanner() {
   const [visible, setVisible] = useState(false);
   const pathname = usePathname();
 
@@ -46,7 +46,7 @@ export function EntryBanner({ episodeCount }: { episodeCount: string }) {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5">
         <p className="py-2 text-base">
-          First time here? Pick from six ways into {episodeCount} episodes.{" "}
+          First time here? Pick from six ways into the archive.{" "}
           <Link href="/start-here" className="press-link font-bold">
             Start here
           </Link>
