@@ -4,6 +4,8 @@ import { buildMetadata } from "@/lib/seo";
 import { FREE_ORACLE_MONTHLY_LIMIT, INITIATE_ORACLE_MONTHLY_LIMIT, TIERS, getTier, type TierSlug } from "@/lib/subscription-tiers";
 import { PremiumStatusProvider } from "@/components/subscription/premium-status-provider";
 import { PremiumManagePanel } from "@/components/subscription/premium-manage-panel";
+import { CardFan } from "@/components/ui/card-fan";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { PremiumTierAction } from "@/components/subscription/premium-tier-action";
 
 export const revalidate = 3600;
@@ -42,10 +44,15 @@ export default function PremiumPage() {
   return (
     <PremiumStatusProvider>
       <div className="mx-auto max-w-7xl px-5 pb-24 pt-12">
-        <h1 className="heading-1">Two doors past the archive</h1>
-        <p className="mt-6 max-w-[52ch] text-xl leading-normal">
-          Every transcript stays free. Membership opens the tools that read them for you.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-7">
+          <div className="min-w-0">
+            <h1 className="heading-1">Two doors past the archive</h1>
+            <p className="mt-6 max-w-[52ch] text-xl leading-normal">
+              Every transcript stays free. Membership opens the tools that read them for you.
+            </p>
+          </div>
+          <CardFan slugs={SECTION_CARDS.initiation} eager className="shrink-0" />
+        </div>
 
         <div className="mt-8 empty:hidden">
           <PremiumManagePanel />

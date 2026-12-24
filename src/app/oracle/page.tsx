@@ -3,6 +3,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { isSubscribed } from "@/lib/subscription";
 import { OracleRoom } from "@/components/oracle/oracle-room";
 import { OracleExampleExchanges } from "@/components/oracle/oracle-example-exchanges";
+import { CardFan } from "@/components/ui/card-fan";
+import { SECTION_CARDS } from "@/lib/card-art";
 import Link from "next/link";
 import { getCounts, getCountsOrNull, fmtEpisodeCount } from "@/lib/queries/stats";
 import { socialMetadata } from "@/lib/seo";
@@ -105,6 +107,7 @@ export default async function OraclePage() {
             <p>
               <strong>It can be wrong.</strong> Every answer cites the episode and timestamp, so you can check.
             </p>
+            <CardFan slugs={SECTION_CARDS.oracle} className="pt-3" />
           </section>
         }
       />

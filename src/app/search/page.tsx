@@ -11,6 +11,8 @@ import { formatSeconds } from "@/lib/format/duration";
 import { SearchInput } from "@/components/search/search-input";
 import { QuoteShareButton } from "@/components/quotes/share-button";
 import { PaginationControls } from "@/components/ui/pagination-controls";
+import { CardFan } from "@/components/ui/card-fan";
+import { SECTION_CARDS } from "@/lib/card-art";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -108,6 +110,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 ))}
                 .
               </p>
+              <CardFan slugs={SECTION_CARDS.search} className="mt-9" />
             </section>
           )}
 

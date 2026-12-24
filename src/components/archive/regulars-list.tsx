@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { cardArtUrl } from "@/lib/card-art";
 
 interface RegularsListProps {
-  people: { slug: string; name: string; count: number }[];
+  /** cardSlug is the painted card made about them, if there is one. */
+  people: { slug: string; name: string; count: number; cardSlug?: string }[];
   totalPeople: number;
   /** False when the visitor picked another sort, so the heading stays true. */
   byAppearances: boolean;
@@ -44,8 +47,11 @@ export function RegularsList({ people, totalPeople, byAppearances }: RegularsLis
               href={`/people/${p.slug}`}
               className="group flex min-h-14 items-center gap-5 border-b border-line-strong py-2"
             >
-              <span className="w-2/5 shrink-0 break-words text-xl font-semibold leading-tight group-hover:text-evidence">
-                {p.name}
+              <span className="flex w-2/5 shrink-0 items-center gap-3 text-xl font-semibold leading-tight group-hover:text-evidence">
+                <span className="min-w-0 break-words">{p.name}</span>
+                {p.cardSlug && (
+                  <Image src={cardArtUrl(p.cardSlug)} alt="" width={96} height={96} sizes="48px" className="h-11 w-11 shrink-0 rounded-lg border-2 border-press-ink object-cover" />
+                )}
               </span>
               <span aria-hidden="true" className="min-w-0 flex-1">
                 <span className="block h-4.5 min-w-1 rounded-[3px] bg-press-blue" style={{ width: `${(p.count / most) * 100}%` }} />

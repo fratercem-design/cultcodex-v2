@@ -1,4 +1,5 @@
 
+import Image from "next/image";
 import { MapArt } from "@/components/graphics/press-cards";
 import { RegularsList } from "@/components/archive/regulars-list";
 import { PersonCard } from "@/components/archive/person-card";
@@ -7,6 +8,8 @@ import { SortFilterBar } from "@/components/archive/sort-filter-bar";
 import { PaginationControls } from "@/components/ui/pagination-controls";
 import { getPeopleCards, getPersonCount, getSpecialMentions, type PeopleSort } from "@/lib/queries/people";
 import { getPeopleAggregates } from "@/lib/queries/stats";
+import { cardArtUrl } from "@/lib/card-art";
+import { cardsForPerson } from "@/lib/cards/person-cards";
 import Link from "next/link";
 import {
   DEFAULT_PAGE_SIZE,
@@ -197,6 +200,9 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
                 aria-labelledby="host-heading"
                 className="on-dark min-w-0 flex-1 basis-80 rounded-[20px] bg-press-red px-7 py-9 text-white"
               >
+                {cardsForPerson(mainHost.slug).slice(0, 1).map((c) => (
+                  <Image key={c.slug} src={cardArtUrl(c.slug)} alt="" width={800} height={800} sizes="(max-width: 860px) 90vw, 380px" loading="eager" className="mb-6 h-auto w-full rounded-[14px]" />
+                ))}
                 <p className="text-lg font-semibold">The host</p>
                 <h2 id="host-heading" className="mt-3 break-words text-[clamp(64px,8vw,104px)] leading-[0.8]">
                   {mainHost.displayName}
@@ -238,7 +244,7 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
             )}
             {regulars.length > 0 && (
               <RegularsList
-                people={regulars.map((p) => ({ slug: p.slug, name: p.displayName, count: appearances(p) }))}
+                people={regulars.map((p) => ({ slug: p.slug, name: p.displayName, count: appearances(p), cardSlug: cardsForPerson(p.slug)[0]?.slug }))}
                 totalPeople={aggregates.total}
                 byAppearances={sortMode === "most"}
               />

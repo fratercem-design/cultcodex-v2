@@ -3,6 +3,8 @@ import { getCounts, fmtEpisodeCount } from "@/lib/queries/stats";
 import { episodesListCanonical, socialMetadata } from "@/lib/seo";
 import { EpisodeRow } from "@/components/archive/episode-row";
 import { EpisodeCalendar } from "@/components/archive/episode-calendar";
+import { CardFan } from "@/components/ui/card-fan";
+import { SECTION_CARDS } from "@/lib/card-art";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SortFilterBar } from "@/components/archive/sort-filter-bar";
 import { RandomEpisodeButton } from "@/components/archive/random-episode-button";
@@ -141,12 +143,17 @@ export default async function EpisodesPage({
 
   return (
     <div className="mx-auto max-w-7xl px-5 pb-24 pt-12">
+      <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-7">
+        <div className="min-w-0">
       <h1 className="heading-1">{archiveUnavailable ? "Episodes" : `${aggregates.total.toLocaleString("en-US")} episodes`}</h1>
       {earliestDate && latestDate && (
         <p className="mt-6 text-xl leading-normal">
           {longDate.format(earliestDate)} to {longDate.format(latestDate)}. Pick a night, or read down the list.
         </p>
       )}
+        </div>
+        <CardFan slugs={SECTION_CARDS.transmissions} eager className="shrink-0" />
+      </div>
 
       {archiveUnavailable ? (
         <EmptyState
