@@ -6,6 +6,8 @@ Start here. Everything important links out from this note.
 - Projects: 
 - Hypotheses: 
 
+Browse and search everything in your web browser: `python3 _system/scripts/explorer.py`
+
 ## Commands (type in Claude Code, opened in this folder)
 | Command | Use it when |
 |---|---|
