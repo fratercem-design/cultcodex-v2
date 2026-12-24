@@ -14,6 +14,8 @@ import { OnboardingGate } from "@/components/auth/onboarding-gate";
 import { ArchiveDisclaimer } from "@/components/ui/archive-disclaimer";
 import { GiftSignup } from "@/components/marketing/gift-signup";
 import { DOORWAYS } from "@/lib/doorways";
+import { PANEL } from "@/lib/cards/panel";
+import { STREAMER } from "@/lib/cards/streamer";
 import { formatDate } from "@/lib/format/date";
 import { organizationJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
@@ -29,6 +31,9 @@ const initiateTier = getTier("access");
 // 60s matches the root layout and bounds how stale the daily quote,
 // episode counts and recent-episode strip can get.
 export const revalidate = 60;
+
+// Four Chat Relics paintings shown beside the cards link.
+const CARD_PREVIEW = ["stream-content", "stream-meow", "stream-simulation", "stream-diner"];
 
 export async function generateMetadata() {
   const counts = await getCounts().catch(() => null);
@@ -202,6 +207,40 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* ── The trading cards ──────────────────────────────────────── */}
+      <section aria-labelledby="cards-heading" className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-18 gap-y-9 px-5 py-22">
+        <div className="flex-1 basis-72">
+          <h2 id="cards-heading" className="heading-2 text-balance">
+            The chat has become cards.
+          </h2>
+          <p className="mt-4 max-w-[36ch] text-[19px] leading-normal">
+            {STREAMER.length + PANEL.length} painted parody cards of the running jokes and the regulars. Every account
+            also gets a free Initiation Pack.
+          </p>
+          <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/cards" className="press-btn bg-press-yellow text-press-ink">
+              Collect the cards
+            </Link>
+            <Link href="/cards/packs" className="press-link inline-flex min-h-11 items-center font-semibold">
+              Open the pack store
+            </Link>
+          </p>
+        </div>
+        <div className="grid min-w-0 flex-[2] basis-[520px] grid-cols-2 gap-4 max-sm:basis-full sm:grid-cols-4">
+          {CARD_PREVIEW.map((slug) => (
+            <Image
+              key={slug}
+              src={`/cards/art/${slug}.webp`}
+              alt=""
+              width={800}
+              height={800}
+              sizes="(max-width: 640px) 45vw, 200px"
+              className="h-auto w-full rounded-xl"
+            />
+          ))}
         </div>
       </section>
 
