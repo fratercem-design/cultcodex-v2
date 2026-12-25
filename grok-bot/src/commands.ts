@@ -17,6 +17,14 @@ export const commands = [
     .addBooleanOption((o) => o.setName("private").setDescription("Only you see the answer")),
 
   new SlashCommandBuilder()
+    .setName("codex")
+    .setDescription("Ask the CultCodex archive: answers from the show, with links")
+    .addStringOption((o) =>
+      o.setName("question").setDescription("What do you want to know about the show?").setRequired(true).setMaxLength(500),
+    )
+    .addBooleanOption((o) => o.setName("private").setDescription("Only you see the answer")),
+
+  new SlashCommandBuilder()
     .setName("imagine")
     .setDescription("Generate an image with Grok Imagine")
     .addStringOption((o) => o.setName("prompt").setDescription("Describe the image").setRequired(true).setMaxLength(1000)),

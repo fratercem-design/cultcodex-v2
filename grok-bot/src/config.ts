@@ -27,6 +27,14 @@ export interface Config {
   memoryTtlMs: number;
   ratePerMinute: number;
   messageContentIntent: boolean;
+  /** Hugging Face token for the chat and image fallbacks. Unset = no fallback. */
+  hfToken?: string;
+  hfChatModel: string;
+  hfImageModel: string;
+  codexBaseUrl: string;
+  /** Channel that gets a post for each new CultCodex episode. Unset = off. */
+  announceChannelId?: string;
+  announcePollMs: number;
 }
 
 export function loadConfig(): Config {
@@ -47,5 +55,11 @@ export function loadConfig(): Config {
     memoryTtlMs: int("MEMORY_TTL_MINUTES", 60) * 60_000,
     ratePerMinute: int("RATE_LIMIT_PER_MINUTE", 6),
     messageContentIntent: process.env.MESSAGE_CONTENT_INTENT?.trim() === "true",
+    hfToken: process.env.HUGGINGFACE_API_KEY?.trim() || process.env.HF_TOKEN?.trim() || undefined,
+    hfChatModel: process.env.HF_CHAT_MODEL?.trim() || "openai/gpt-oss-120b",
+    hfImageModel: process.env.HF_IMAGE_MODEL?.trim() || "black-forest-labs/FLUX.1-schnell",
+    codexBaseUrl: (process.env.CODEX_BASE_URL?.trim() || "https://cultcodex.me").replace(/\/$/, ""),
+    announceChannelId: process.env.CODEX_ANNOUNCE_CHANNEL_ID?.trim() || undefined,
+    announcePollMs: int("CODEX_POLL_MINUTES", 15) * 60_000,
   };
 }
