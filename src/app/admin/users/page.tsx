@@ -161,7 +161,7 @@ function UserTable({
                       </span>
                     )}
                     {user.isLifetimeMember && (
-                      <span className="inline-block rounded px-1.5 py-0.5 text-[12px] bg-purple-500/15 text-purple-400">
+                      <span className="inline-block rounded px-1.5 py-0.5 text-[12px] bg-accent-violet/15 text-accent-violet-text">
                         lifetime
                       </span>
                     )}

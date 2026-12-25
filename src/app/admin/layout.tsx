@@ -20,7 +20,7 @@ export default async function AdminLayout({
   const user = await requireAdminPage();
 
   return (
-    <div className="flex min-h-screen bg-void">
+    <div className="flex min-h-screen flex-col bg-void md:flex-row">
       <AdminSidebar userName={user.displayName} userAvatar={user.avatarUrl} />
       <div className="min-w-0 flex-1">
         {children}

@@ -292,10 +292,12 @@ export function ProfileForm({
                 ? "border-accent-gold bg-accent-gold/80"
                 : "border-border bg-elevated"
             }`}
-            aria-label="Toggle public member roll"
+            role="switch"
+            aria-checked={isPublic}
+            aria-label="Public member roll"
           >
             <span
-              className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+              className={`absolute left-px top-px h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
                 isPublic ? "translate-x-5" : "translate-x-0"
               }`}
             />
@@ -469,10 +471,12 @@ export function ProfileForm({
                   ? "border-accent-violet bg-accent-violet/80"
                   : "border-border bg-elevated"
               }`}
-              aria-label="Toggle card showcase"
+              role="switch"
+              aria-checked={codexShowCards}
+              aria-label="Card showcase"
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                className={`absolute left-px top-px h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
                   codexShowCards ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -494,10 +498,12 @@ export function ProfileForm({
                   ? "border-accent-violet bg-accent-violet/80"
                   : "border-border bg-elevated"
               }`}
-              aria-label="Toggle public codex page"
+              role="switch"
+              aria-checked={codexPagePublic}
+              aria-label="Public codex page"
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                className={`absolute left-px top-px h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
                   codexPagePublic ? "translate-x-5" : "translate-x-0"
                 }`}
               />

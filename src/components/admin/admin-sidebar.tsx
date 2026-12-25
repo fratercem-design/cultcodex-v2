@@ -36,9 +36,9 @@ export function AdminSidebar({ userName, userAvatar }: AdminSidebarProps) {
   };
 
   return (
-    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-border bg-surface">
+    <aside className="flex w-full shrink-0 flex-col border-b border-border bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:border-b-0 md:border-r">
       {/* Header */}
-      <div className="border-b border-border px-4 py-4">
+      <div className="hidden border-b border-border px-4 py-4 md:block">
         <h1 className="font-display text-sm font-bold text-accent-gold-text">
           CULT CODEX
         </h1>
@@ -46,12 +46,12 @@ export function AdminSidebar({ userName, userAvatar }: AdminSidebarProps) {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto px-2 py-3">
+      <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-2 py-2 md:block md:flex-1 md:overflow-y-auto md:py-3">
         {NAV_ITEMS.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className={`flex items-center gap-2.5 rounded px-3 py-2 font-mono text-xs transition-colors ${
+            className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded px-3 py-2 font-mono text-xs transition-colors ${
               isActive(item.href)
                 ? "bg-accent-gold/10 text-accent-gold-text"
                 : "text-text-muted hover:bg-elevated hover:text-text-primary"
@@ -64,7 +64,7 @@ export function AdminSidebar({ userName, userAvatar }: AdminSidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="border-t border-border px-4 py-3">
+      <div className="hidden border-t border-border px-4 py-3 md:block">
         <div className="flex items-center gap-2 mb-2">
           {userAvatar ? (
             <img
