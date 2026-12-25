@@ -6,8 +6,8 @@ import { STREAMER, STREAMER_PACK, streamerCard } from "../streamer";
 import { composeDivination } from "../card-divination";
 
 describe("Chat Relics", () => {
-  it("has 80 distinct cards that never clash with The Panel", () => {
-    expect(STREAMER).toHaveLength(80);
+  it("has 130 distinct cards that never clash with The Panel", () => {
+    expect(STREAMER).toHaveLength(130);
     const slugs = [...STREAMER, ...PANEL].map((c) => c.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const c of STREAMER) expect(c.slug.startsWith("stream-"), c.slug).toBe(true);
