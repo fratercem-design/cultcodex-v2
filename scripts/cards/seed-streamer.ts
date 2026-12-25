@@ -1,6 +1,6 @@
 /**
- * Seed Chat Relics: 130 parody cards, the "chat-relics" set, and the Chat Relics Pack
- * (sold in the store for the current season, pool = these 130 only). Each card
+ * Seed Chat Relics: 180 parody cards, the "chat-relics" set, and the Chat Relics Pack
+ * (sold in the store for the current season, pool = these 180 only). Each card
  * also gets a reading meaning, so it can be drawn in Archive and Hybrid
  * readings. Idempotent.
  *   npx tsx scripts/cards/seed-streamer.ts [--dry-run]
