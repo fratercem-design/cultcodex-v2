@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, type CSSProperties } from "react";
+import { BrandSeal } from "@/components/cards/codex/brand-seal";
 import { CodexCard, useReducedMotion, type CodexCardData } from "@/components/cards/codex/codex-card";
 import { isSpecialEdition, specialEditionAnimationUrl } from "@/lib/cards/special-editions";
 
@@ -259,7 +260,7 @@ function CardFace({ face, reversed }: { face: CodexCardData; reversed: boolean }
       style={{
         flex: "0 0 auto", width: 64, aspectRatio: "2 / 3", borderRadius: 4, overflow: "hidden",
         border: "1px solid var(--term-line)", background: "#05070b",
-        display: "flex", alignItems: "center", transform: reversed ? "rotate(180deg)" : undefined,
+        position: "relative", display: "flex", alignItems: "center", transform: reversed ? "rotate(180deg)" : undefined,
       }}
     >
       {face.artUrl && isSpecialEdition(face.slug) && !reducedMotion ? (
@@ -270,6 +271,7 @@ function CardFace({ face, reversed }: { face: CodexCardData; reversed: boolean }
       ) : (
         <div style={{ width: "100%" }}><CodexCard card={face} interactive={false} /></div>
       )}
+      {face.artUrl && <BrandSeal className="cop-stamp" />}
     </div>
   );
 }
