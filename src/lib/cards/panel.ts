@@ -3,7 +3,7 @@
  * Pack and drawable in readings. Seeded by scripts/cards/seed-panel.ts.
  *
  * Each card is the person's on-panel role, written from their /people profile:
- * no likeness, no private details, no drama. Until painted art exists at
+ * no likeness, no private details, no drama. Lore is in lore/panel.ts. Until painted art exists at
  * public/cards/art/{slug}.webp, cards render the procedural `art` scene.
  * `artPrompt` is the brief for that painting (symbolic, never a portrait).
  */

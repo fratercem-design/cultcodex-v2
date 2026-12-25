@@ -17,6 +17,7 @@ import { CARD_BACKS, isSpecialEdition, specialEditionAnimationUrl, specialEditio
 import type { Motif, ObtainMethod, Palette } from "@/lib/cards/codex/types";
 import { ArtScene } from "@/components/cards/vault/art";
 import type { VaultCard } from "@/components/cards/vault/constants";
+import { BrandSeal } from "./brand-seal";
 import { CodexArt } from "./codex-art";
 import "./codex.css";
 
@@ -194,6 +195,7 @@ export function CodexCard({
             <span className="cx-obtain" data-obtain={obtain}>{OBTAIN_LABEL[obtain]}</span>
             {card.maxSupply && !sealed ? <span className="cx-supply">/{card.maxSupply}</span> : null}
           </div>
+          <BrandSeal className="cx-brand-seal" />
 
           <div className="cx-plate">
             <div className="cx-type">
@@ -228,8 +230,8 @@ export function CodexCard({
           </div>
 
           <footer className="cx-foot">
-            <span>CULTCODEX{season ? ` · SEASON ${season.numeral}` : ""}</span>
-            <span>{isFoil && !sealed ? "✦ FOIL" : ""}</span>
+            <span className="cx-brand">Cult of Psyche</span>
+            <span>{[season && `SEASON ${season.numeral}`, isFoil && !sealed && "✦ FOIL"].filter(Boolean).join(" · ")}</span>
           </footer>
         </div>
         <div className="cx-holo" aria-hidden="true" />
@@ -258,6 +260,7 @@ export function CodexCardBack({ glow, special, onClick }: { glow?: string; speci
         <div className="cx-bezel cx-back-face">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={special ? CARD_BACKS.specialEdition : CARD_BACKS.tarot} alt="" className="cx-back-art" draggable={false} />
+          <span className="cx-back-brand"><BrandSeal />Cult of Psyche</span>
         </div>
       </div>
     </div>

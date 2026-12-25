@@ -25,8 +25,10 @@ export interface CodexEntry {
   progress: { current: number; target: number } | null;
   unit?: string;
   owned: Owned | null;
+  /** The story behind the card. For season cards, only set when owned. */
+  lore?: string;
   /** Set for character-set cards: shown face-up even when not owned. */
-  preview?: { pack: string; lore?: string; personSlug?: string };
+  preview?: { pack: string; personSlug?: string };
 }
 
 /** A card of a character set (The Panel, Chat Relics) as the roster shows it. */
@@ -62,7 +64,7 @@ export function CodexApp({
 }: {
   season: { number: number; numeral: string; name: string; tagline: string; daysLeft: number; palette: Palette };
   entries: CodexEntry[];
-  legacy: { card: CodexCardData; owned: Owned }[];
+  legacy: { card: CodexCardData; owned: Owned; lore?: string }[];
   /** The Panel character set, shown as a roster whether owned or not. */
   panel?: RosterCard[];
   /** Chat Relics, the parody set, shown the same way. */
@@ -225,7 +227,7 @@ export function CodexApp({
                     card={l.card}
                     isFoil={l.owned.isFoil}
                     quantity={l.owned.quantity}
-                    onClick={() => setFocus({ card: l.card, owned: l.owned, obtain: isSpecialEdition(l.card.slug) ? "secret" : "pack", clue: "", progress: null })}
+                    onClick={() => setFocus({ card: l.card, owned: l.owned, lore: l.lore, obtain: isSpecialEdition(l.card.slug) ? "secret" : "pack", clue: "", progress: null })}
                   />
                 ))}
             </div>
@@ -256,7 +258,7 @@ export function CodexApp({
                 <>
                   {focus.card.subtitle && <p className="cxp-focus-meta">{focus.card.subtitle}</p>}
                   <p className="cxp-focus-flavour">{focus.card.flavourText}</p>
-                  {focus.preview && <CardLore {...focus.preview} title={focus.card.title} />}
+                  <CardLore lore={focus.lore} personSlug={focus.preview?.personSlug} title={focus.card.title} />
                   {focus.card.abilities && focus.card.abilities.length > 0 && (
                     <p className="cxp-focus-abilities">{focus.card.abilities.map((a) => <span key={a}>{a}</span>)}</p>
                   )}
@@ -266,7 +268,7 @@ export function CodexApp({
               ) : focus.owned ? (
                 <>
                   <p className="cxp-focus-flavour">{focus.card.flavourText}</p>
-                  {focus.preview && <CardLore {...focus.preview} title={focus.card.title} />}
+                  <CardLore lore={focus.lore} personSlug={focus.preview?.personSlug} title={focus.card.title} />
                   {focus.card.abilities && focus.card.abilities.length > 0 && (
                     <p className="cxp-focus-abilities">{focus.card.abilities.map((a) => <span key={a}>{a}</span>)}</p>
                   )}
@@ -342,7 +344,7 @@ function RosterSection({
                 isFoil={owned?.isFoil}
                 onClick={() => onFocus({
                   card, owned, obtain: "pack", clue: "", progress: null, href: "/cards/packs",
-                  preview: { pack, lore: card.lore, personSlug: card.personSlug },
+                  lore: card.lore, preview: { pack, personSlug: card.personSlug },
                 })}
               />
               <span className="cxp-panel-status">{owned ? "✓ In your Codex" : `In the ${pack}`}</span>

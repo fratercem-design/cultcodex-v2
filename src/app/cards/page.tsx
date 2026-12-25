@@ -11,6 +11,7 @@ import type { CodexCardData } from "@/components/cards/codex/codex-card";
 import fs from "fs";
 import path from "path";
 import { PANEL, panelStats, type PanelCard } from "@/lib/cards/panel";
+import { cardLore } from "@/lib/cards/lore";
 import { STREAMER, type StreamerCard } from "@/lib/cards/streamer";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default async function CodexPage() {
   let justUnsealed: GrantedCard[] = [];
   let progress: TrialProgress[] = [];
   const owned = new Map<string, Owned>();
-  let legacy: { card: CodexCardData; owned: Owned }[] = [];
+  let legacy: { card: CodexCardData; owned: Owned; lore?: string }[] = [];
   let initiationClaimed = false;
   let balance = 0;
 
@@ -65,7 +66,7 @@ export default async function CodexPage() {
       }
       else owned.set(row.card.slug, merged);
     }
-    legacy = [...legacyBySlug.values()];
+    legacy = [...legacyBySlug.values()].map((l) => ({ ...l, lore: cardLore(l.card.slug) }));
 
     // Seen now — clear NEW flags after this render has captured them.
     prisma.ownedCard.updateMany({ where: { userId: user.id, isNew: true }, data: { isNew: false } }).catch(() => {});
@@ -96,6 +97,7 @@ export default async function CodexPage() {
       progress: trial ? progressById.get(trial.id) ?? null : null,
       unit: trial?.unit,
       owned: owned.get(def.slug) ?? null,
+      lore: owned.has(def.slug) ? cardLore(def.slug) : undefined,
     };
   });
 
@@ -126,7 +128,7 @@ function roster(cards: (PanelCard | StreamerCard)[]): RosterCard[] {
       slug: c.slug, title: c.title, subtitle: c.subtitle, cardType: c.cardType, rarity: c.rarity,
       flavourText: c.flavourText, abilities: [...c.abilities], statA, statB, statC,
       artUrl: painted ? `/cards/art/${c.slug}.webp` : null, season: 0, collectorNo: i + 1, obtainMethod: "pack",
-      personSlug: c.personSlug, lore: "lore" in c ? c.lore : undefined,
+      personSlug: c.personSlug, lore: cardLore(c.slug),
     };
   });
 }

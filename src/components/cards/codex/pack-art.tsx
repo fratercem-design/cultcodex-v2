@@ -53,7 +53,7 @@ export function PackArt({
           <path d="M100 174 L60 105 L140 105 Z" strokeWidth="1" />
         </g>
         <text x="100" y="138" textAnchor="middle" fontSize="30" fontWeight="700" fill={p.h} fontFamily="var(--font-display), sans-serif">{seasonNumeral}</text>
-        <text x="100" y="44" textAnchor="middle" fontSize="9" letterSpacing="4" fill={p.a} fontFamily="monospace">CULTCODEX</text>
+        <text x="100" y="44" textAnchor="middle" fontSize="9" letterSpacing="3" fill={p.a} fontFamily="monospace">CULT OF PSYCHE</text>
         <text x="100" y="212" textAnchor="middle" fontSize="13" fontWeight="700" fill={p.h} fontFamily="var(--font-display), sans-serif">{name.toUpperCase()}</text>
         <text x="100" y="230" textAnchor="middle" fontSize="7.5" letterSpacing="3" fill={p.a} fontFamily="monospace">SEASON {seasonNumeral}{count ? ` · ${count} CARDS` : ""}</text>
         <rect className="cx-pack-sheen" x="-200" y="0" width="200" height="300" fill={`url(#${uid}-sheen)`} />

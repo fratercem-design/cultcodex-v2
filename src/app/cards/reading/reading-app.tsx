@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, type CSSProperties } from "react";
 import { CARD_BACKS } from "@/lib/cards/special-editions";
+import { BrandSeal } from "@/components/cards/codex/brand-seal";
 import { CodexCard, type CodexCardData } from "@/components/cards/codex/codex-card";
 import "./reading.css";
 
@@ -285,8 +286,11 @@ function TurnedCard({ card, index }: { card: ReadingCard; index: number }) {
         <img src={CARD_BACKS.tarot} alt="" className="rd-face rd-face-back" draggable={false} />
         <div className="rd-face rd-face-front">
           {face?.artUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={face.artUrl} alt="" className="rd-art" draggable={false} />
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={face.artUrl} alt="" className="rd-art" draggable={false} />
+              <BrandSeal className="cop-stamp" />
+            </>
           ) : face ? (
             <div className="rd-codex"><CodexCard card={face} interactive={false} /></div>
           ) : null}
