@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
+import { AvatarImage } from "@/components/ui/avatar-image";
 import { PageHero } from "@/components/ui/page-hero";
 import { SECTION_CARDS } from "@/lib/card-art";
 import { CodexSigil } from "@/components/graphics/codex-sigil";
@@ -145,15 +145,7 @@ export default async function ReportsPage() {
                 const card = (
                   <div className="border-t-2 border-ink pt-4 pb-5 group relative h-full">
                     <div className="flex items-center gap-3">
-                      {g.avatarUrl ? (
-                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border">
-                          <Image src={g.avatarUrl} alt={g.displayName} fill className="object-cover" sizes="40px" />
-                        </div>
-                      ) : (
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-elevated font-mono text-sm text-text-muted">
-                          {g.displayName.charAt(0).toUpperCase()}
-                        </div>
-                      )}
+                      <AvatarImage src={g.avatarUrl} name={g.displayName} />
                       <div className="min-w-0">
                         <p className="truncate font-mono text-xs font-bold text-text-primary">{g.displayName}</p>
                         <p className="font-mono text-[12px] uppercase text-text-muted">

@@ -66,7 +66,7 @@ export default async function RedRoomPage() {
         <div className="relative mx-auto max-w-4xl px-6 py-14">
           <p
             className="font-mono text-[12px] uppercase tracking-[0.12em] mb-3"
-            style={{ color: "rgba(220,40,40,0.6)" }}
+            style={{ color: "rgba(255,90,90,0.9)" }}
           >
             ✦ &nbsp; Oracle Access &nbsp; ✦
           </p>
@@ -112,7 +112,7 @@ export default async function RedRoomPage() {
         >
           <h2
             className="font-mono text-xs uppercase tracking-widest mb-3"
-            style={{ color: "rgba(255,80,80,0.8)" }}
+            style={{ color: "rgba(255,90,90,0.9)" }}
           >
             What You&apos;re Entering
           </h2>
@@ -128,7 +128,7 @@ export default async function RedRoomPage() {
               Behavioral profiles. Power dynamics. Recurring deceptions. What the body language
               said when the words didn&apos;t. What the absences mean. Who protects whom and why.
             </p>
-            <p style={{ color: "rgba(255,100,100,0.7)" }}>
+            <p style={{ color: "rgba(255,110,110,0.9)" }}>
               This is the unedited version of the analysis.
             </p>
           </div>
@@ -138,7 +138,7 @@ export default async function RedRoomPage() {
         <section className="mb-10">
           <h2
             className="font-mono text-xs uppercase tracking-widest mb-5"
-            style={{ color: "rgba(255,80,80,0.7)" }}
+            style={{ color: "rgba(255,90,90,0.9)" }}
           >
             Full Transmission Analysis
           </h2>
@@ -159,7 +159,7 @@ export default async function RedRoomPage() {
                       {ep.episodeNumber && (
                         <span
                           className="font-mono text-[12px]"
-                          style={{ color: "rgba(180,60,60,0.7)" }}
+                          style={{ color: "rgba(255,110,110,0.85)" }}
                         >
                           #{ep.episodeNumber}
                         </span>
@@ -167,7 +167,7 @@ export default async function RedRoomPage() {
                       {ep.airDate && (
                         <span
                           className="font-mono text-[12px]"
-                          style={{ color: "rgba(160,80,80,0.5)" }}
+                          style={{ color: "rgba(220,140,140,0.85)" }}
                         >
                           {new Date(ep.airDate).toLocaleDateString("en-US", { timeZone: "UTC",
                             month: "short",
@@ -186,7 +186,7 @@ export default async function RedRoomPage() {
                     {trustedSummary(ep.summaryShort) && (
                       <p
                         className="mt-1.5 font-mono text-xs leading-relaxed line-clamp-2"
-                        style={{ color: "rgba(180,120,120,0.65)" }}
+                        style={{ color: "rgba(230,180,180,0.8)" }}
                       >
                         {trustedSummary(ep.summaryShort)}
                       </p>
@@ -194,7 +194,7 @@ export default async function RedRoomPage() {
                   </div>
                   <span
                     className="font-mono text-xs mt-1 flex-shrink-0 transition-colors"
-                    style={{ color: "rgba(180,60,60,0.6)" }}
+                    style={{ color: "rgba(255,110,110,0.85)" }}
                   >
                     Read →
                   </span>
@@ -214,7 +214,7 @@ export default async function RedRoomPage() {
         >
           <p
             className="font-mono text-xs mb-2"
-            style={{ color: "rgba(200,100,100,0.7)" }}
+            style={{ color: "rgba(230,140,140,0.85)" }}
           >
             Your signal shapes what gets analyzed next.
           </p>

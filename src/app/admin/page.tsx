@@ -107,7 +107,7 @@ export default async function AdminDashboard() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Recent episodes */}
         <SectionCard title="Recently Updated Episodes">
           <div className="divide-y divide-border">

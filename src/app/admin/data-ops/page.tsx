@@ -93,13 +93,13 @@ export default function DataOpsPage() {
       {/* Search */}
       <section className="space-y-3">
         <h2 className="font-display text-sm font-bold text-accent-violet-text">{"/// Search by Name"}</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input
             value={searchName}
             onChange={(e) => setSearchName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && doSearch()}
             placeholder='e.g. "joni"'
-            className="flex-1 rounded border border-border bg-void px-3 py-2 font-mono text-xs text-text-primary focus:outline-none focus:border-accent-violet/50"
+            className="min-w-0 flex-1 basis-40 rounded border border-border bg-void px-3 py-2 font-mono text-xs text-text-primary focus:outline-none focus:border-accent-violet/50"
           />
           <button onClick={doSearch} disabled={loading === "search"} className="rounded border border-accent-violet/50 bg-accent-violet/10 px-4 py-2 font-mono text-xs text-accent-violet-text disabled:opacity-50">
             {loading === "search" ? "…" : "Search →"}
@@ -116,19 +116,19 @@ export default function DataOpsPage() {
       {/* Rename */}
       <section className="space-y-3">
         <h2 className="font-display text-sm font-bold text-accent-cyan">{"/// Rename Person"}</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input
             value={renameSlug}
             onChange={(e) => setRenameSlug(e.target.value)}
             placeholder="person slug"
-            className="flex-1 rounded border border-border bg-void px-3 py-2 font-mono text-xs text-text-primary focus:outline-none focus:border-accent-cyan/50"
+            className="min-w-0 flex-1 basis-40 rounded border border-border bg-void px-3 py-2 font-mono text-xs text-text-primary focus:outline-none focus:border-accent-cyan/50"
           />
           <span className="font-mono text-xs text-text-muted self-center">→</span>
           <input
             value={renameTo}
             onChange={(e) => setRenameTo(e.target.value)}
             placeholder="new display name"
-            className="flex-1 rounded border border-border bg-void px-3 py-2 font-mono text-xs text-text-primary focus:outline-none focus:border-accent-cyan/50"
+            className="min-w-0 flex-1 basis-40 rounded border border-border bg-void px-3 py-2 font-mono text-xs text-text-primary focus:outline-none focus:border-accent-cyan/50"
           />
           <button onClick={doRename} disabled={loading === "rename" || !renameSlug || !renameTo} className="rounded border border-accent-cyan/50 bg-accent-cyan/10 px-4 py-2 font-mono text-xs text-accent-cyan disabled:opacity-50">
             {loading === "rename" ? "…" : "Rename →"}

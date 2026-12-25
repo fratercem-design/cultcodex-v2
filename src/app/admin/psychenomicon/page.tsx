@@ -71,7 +71,7 @@ export default async function AdminPsychenomiconPage() {
   return (
     <div className="p-8 max-w-6xl">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-accent-gold">Psychenomicon</h1>
           <p className="font-mono text-xs text-text-muted mt-1">
@@ -103,18 +103,18 @@ export default async function AdminPsychenomiconPage() {
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
         {/* Left: Chapters list */}
         <section className="space-y-4">
           <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-text-muted">{"/// chapters"}</p>
           {chapters.length === 0 ? (
-            <p className="text-sm text-text-muted italic">No chapters generated yet. Use the panel on the right to generate the first one.</p>
+            <p className="text-sm text-text-muted italic">No chapters generated yet. Use the generate panel on this page to make the first one.</p>
           ) : (
             <div className="space-y-2">
               {chapters.map((c) => (
                 <div
                   key={c.id}
-                  className={`flex items-center gap-4 rounded border px-4 py-3 ${
+                  className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded border px-4 py-3 sm:flex-nowrap ${
                     c.isMajorEvent ? "border-accent-gold/30 bg-accent-gold/5" : "border-border bg-surface"
                   }`}
                 >
@@ -131,7 +131,7 @@ export default async function AdminPsychenomiconPage() {
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex w-full flex-shrink-0 items-center gap-2 sm:w-auto">
                     <span className="font-mono text-[12px] text-text-muted">{c._count.entityAppearances} entities</span>
                     <span className={`font-mono text-[12px] px-1.5 py-0.5 rounded border ${STATUS_STYLES[c.status] ?? STATUS_STYLES.stable}`}>
                       {c.status}

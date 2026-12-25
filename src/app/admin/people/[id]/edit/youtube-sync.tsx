@@ -106,7 +106,7 @@ export function YouTubeSync({ personId, initialChannelUrl, initialAvatarUrl }: P
             className="h-12 w-12 rounded-full object-cover border border-red-800/40"
             unoptimized
           />
-          <div>
+          <div className="min-w-0">
             <p className="font-mono text-[12px] text-text-muted">Avatar preview</p>
             <p className="font-mono text-[12px] text-text-muted truncate max-w-xs">{avatarPreview}</p>
           </div>

@@ -59,7 +59,7 @@ export function GrimoireApp({
   return (
     <div style={{ maxWidth: 820, margin: "0 auto", padding: "48px 20px 96px", color: "var(--term-fg)" }}>
       <header style={{ textAlign: "center", marginBottom: 36 }}>
-        <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "0.35em", color: "var(--accent-violet)" }}>
+        <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "0.35em", color: "var(--color-accent-violet-text)" }}>
           ◈ THE GRIMOIRE
         </div>
         <h1 style={{ fontFamily: "var(--font-serif)", fontSize: 34, margin: "10px 0 6px", fontWeight: 500 }}>
