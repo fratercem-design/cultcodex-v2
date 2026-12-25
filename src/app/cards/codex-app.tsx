@@ -167,7 +167,7 @@ export function CodexApp({
       {/* ── Character sets ──────────────────────────────────────────── */}
       <RosterSection
         id="streamer" cards={streamer} pack="Chat Relics Pack" name="CHAT RELICS" title="The Chat Has Become Cards"
-        blurb="One hundred and thirty parody cards painted from the running jokes of the live chat: the haunted Nightbot, Joe who will not go to sleep, the $9,000 reading that costs nine dollars. Open any card for the story behind it."
+        blurb="One hundred and eighty parody cards painted from the running jokes of the live chat: the haunted Nightbot, Joe who will not go to sleep, the $9,000 reading that costs nine dollars. Open any card for the story behind it."
         signedIn={signedIn} ownedBySlug={legacyBySlug} onFocus={setFocus}
       />
       <RosterSection
