@@ -36,6 +36,6 @@ export function UserMenuLoader() {
   }, []);
 
   // Reserve space pre-load to avoid layout shift in the header.
-  if (!loaded) return <div style={{ width: 92, height: 44 }} aria-hidden="true" />;
+  if (!loaded) return <div className="h-11 w-26 sm:w-46" aria-hidden="true" />;
   return <UserMenu user={user} />;
 }
