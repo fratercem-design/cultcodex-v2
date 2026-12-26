@@ -98,6 +98,7 @@ export const EDITS: Record<number, Edit[]> = {
       replace: "The churning of the milk ocean is a myth of extraction through ordeal, in which gods and demons labor together to produce both poison and nectar, and it matches the Psychenomicon's",
     },
   ],
+  2895: [],
 };
 
 /** Applies every edit, or returns why the chapter must be skipped. */
