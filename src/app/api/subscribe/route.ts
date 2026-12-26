@@ -11,6 +11,8 @@ const CONFIRM_RESEND_MS = 60 * 60 * 1000;
 const subscribeSchema = z.object({
   email: z.email().optional(),
   pushSubscription: z.record(z.string(), z.unknown()).optional(),
+  // Which form it came from. A bad value is dropped, never a reason to refuse.
+  source: z.string().trim().max(60).optional().catch(undefined),
 });
 
 export async function POST(req: NextRequest) {
@@ -44,7 +46,7 @@ export async function POST(req: NextRequest) {
         // Double opt-in: saved unconfirmed and mailed nothing but the
         // confirmation link, so a stranger's address can't be signed up.
         await prisma.subscriber.create({
-          data: { email: data.email, pushSubscription: push, verified: false },
+          data: { email: data.email, source: data.source, pushSubscription: push, verified: false },
         });
       } else if (push) {
         // Never overwrite an existing row's push endpoint on the strength of

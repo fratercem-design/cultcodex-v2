@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { JoinFreeLink } from "@/components/auth/join-free-link";
 import { OBSERVER, RUNGS, type Rung } from "@/lib/membership-ladder";
 import { JOIN_FREE_HREF } from "@/lib/nav";
 import { getTier } from "@/lib/subscription-tiers";
@@ -81,9 +82,13 @@ export function MembershipLadder() {
                     <li key={h}>{h}</li>
                   ))}
                 </ul>
-                <Link href={s.href} className={`press-btn mt-auto w-full ${s.button}`}>
-                  {s.action}
-                </Link>
+                {s.href === JOIN_FREE_HREF ? (
+                  <JoinFreeLink label={s.action} className={`press-btn mt-auto w-full ${s.button}`} />
+                ) : (
+                  <Link href={s.href} className={`press-btn mt-auto w-full ${s.button}`}>
+                    {s.action}
+                  </Link>
+                )}
               </div>
             </li>
           ))}

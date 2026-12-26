@@ -19,7 +19,7 @@ import { STREAMER } from "@/lib/cards/streamer";
 import { formatDate } from "@/lib/format/date";
 import { organizationJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { JOIN_FREE_HREF } from "@/lib/nav";
+import { JoinFreeLink } from "@/components/auth/join-free-link";
 import { FREE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
 
 // ISR, not force-dynamic. The homepage has no per-visitor content left: the
@@ -111,9 +111,10 @@ export default async function HomePage() {
               {stats && `${stats.episodes.toLocaleString("en-US")} episodes, and you can search every word.`}
             </p>
             <p className="mt-8 flex flex-wrap gap-3.5">
-              <Link href={JOIN_FREE_HREF} className="press-btn bg-press-yellow text-press-ink hover:bg-white">
-                Join free, open a card pack
-              </Link>
+              <JoinFreeLink
+                label="Join free, open a card pack"
+                className="press-btn bg-press-yellow text-press-ink hover:bg-white"
+              />
               <Link href="/episodes" className="press-btn border-3 border-white hover:bg-white hover:text-press-ink">
                 Watch the latest
               </Link>
