@@ -98,7 +98,34 @@ export const EDITS: Record<number, Edit[]> = {
       replace: "The churning of the milk ocean is a myth of extraction through ordeal, in which gods and demons labor together to produce both poison and nectar, and it matches the Psychenomicon's",
     },
   ],
-  2895: [],
+  // Em-dash pairs only. Summer's she/her is already in canonText; none is added.
+  2895: [
+    {
+      field: "canonText",
+      find: "The first song — cosmological and introspective — navigates",
+      replace: "The first song, cosmological and introspective, navigates",
+    },
+    {
+      field: "canonText",
+      find: "The second song is tonal counterpart — warmer, stranger, self-aware — depicting",
+      replace: "The second song is its tonal counterpart (warmer, stranger, self-aware), depicting",
+    },
+    {
+      field: "canonText",
+      find: "remaining named presence — Onyx Packs — greeting them warmly",
+      replace: "remaining named presence, Onyx Packs, greeting them warmly",
+    },
+    {
+      field: "canonText",
+      find: "Psyche followed her — 'tracked her down to her room' — and she",
+      replace: "Psyche followed her ('tracked her down to her room'), and she",
+    },
+    {
+      field: "interpretationText",
+      find: "a partial cause of a conflict — 'that was my bad,' 'overreacting whatever,' 'I shouldn't have been yelling' — which constitutes",
+      replace: "a partial cause of a conflict ('that was my bad,' 'overreacting whatever,' 'I shouldn't have been yelling'), which constitutes",
+    },
+  ],
 };
 
 /** Applies every edit, or returns why the chapter must be skipped. */
