@@ -39,6 +39,15 @@ describe("POST /api/subscribe", () => {
     expect(m.sendConfirm).toHaveBeenCalledWith("new@example.com", "https://x/confirm?e=new@example.com");
   });
 
+  it("records which form a new email came from, and drops a bad value", async () => {
+    m.findUnique.mockResolvedValue(null);
+    await post({ email: "a@example.com", source: "shop-waitlist" });
+    expect(m.create).toHaveBeenLastCalledWith({ data: expect.objectContaining({ source: "shop-waitlist" }) });
+    const res = await post({ email: "b@example.com", source: "x".repeat(61) });
+    expect(res.status).toBe(200);
+    expect(m.create).toHaveBeenLastCalledWith({ data: expect.objectContaining({ source: undefined }) });
+  });
+
   it("never overwrites an existing row's push endpoint", async () => {
     m.findUnique.mockResolvedValue({ email: "known@example.com", verified: true, lastEmailAt: null });
     await post({ email: "known@example.com", pushSubscription: push });

@@ -65,7 +65,7 @@ export const SITE_DIRECTORY: readonly DirectoryGroup[] = [
       { href: "/symbols", label: "Symbol Encyclopedia", blurb: "Recurring symbols and their meanings." },
       { href: "/archetypes", label: "Archetypes", blurb: "The character types of the panel." },
       { href: "/archetype-quiz", label: "Archetype Quiz", blurb: "Find which archetype you are." },
-      { href: "/tarot", label: "Codex Tarot", blurb: "The show's own deck. Join the waitlist." },
+      { href: "/tarot", label: "Tarot readings", blurb: "Draw a free card from the show's own deck." },
       { href: "/tarot/oracle", label: "Arcanum Oracle", blurb: "A reading from the Cult of Psyche tarot." },
       { href: "/bestiary", label: "Bestiary", blurb: "Creatures of the panelverse." },
       { href: "/trollopedia", label: "Trollopedia", blurb: "A field guide to the trolls." },
