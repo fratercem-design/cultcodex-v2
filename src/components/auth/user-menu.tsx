@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { JOIN_FREE_HREF } from "@/lib/nav";
 
 interface UserMenuProps {
   user: {
@@ -17,12 +18,21 @@ export function UserMenu({ user }: UserMenuProps) {
 
   if (!user) {
     return (
-      <Link
-        href="/auth/signin"
-        className="inline-flex min-h-11 items-center rounded-[10px] border-2 border-press-ink px-4 text-base font-semibold hover:bg-press-pale"
-      >
-        Sign in
-      </Link>
+      <div className="flex items-center gap-4">
+        {/* No room beside the brand on a phone; the footer links it there. */}
+        <Link
+          href="/auth/signin"
+          className="hidden min-h-11 items-center text-base font-semibold underline-offset-8 hover:underline sm:inline-flex"
+        >
+          Sign in
+        </Link>
+        <Link
+          href={JOIN_FREE_HREF}
+          className="press-btn press-btn-sm whitespace-nowrap bg-press-ink text-white hover:bg-press-blue"
+        >
+          Join free
+        </Link>
+      </div>
     );
   }
 

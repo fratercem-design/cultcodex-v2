@@ -3,7 +3,7 @@ import { MainNav } from "@/components/layout/main-nav";
 import { SigilLongPress } from "@/components/layout/sigil-long-press";
 
 /**
- * Site header: the brand, six links and the user menu.
+ * Site header: the brand, four links, search and the user menu.
  *
  * The session is loaded client-side (UserMenuLoader) rather than read from the
  * cookie during server render, so the shell and every public page under it

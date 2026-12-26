@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PsycheCard } from "@/components/graphics/press-cards";
-import { WaysIn } from "@/components/home/ways-in";
+import { CatCourt } from "@/components/graphics/cat-court";
+import { Doors } from "@/components/home/doors";
+import { MembershipLadder } from "@/components/home/membership-ladder";
 import { EpisodeRow } from "@/components/archive/episode-row";
 import { SearchInput } from "@/components/search/search-input";
 import { getEpisodeCards } from "@/lib/queries/episodes";
@@ -13,15 +14,13 @@ import { getOnThisDay, todayMonthDay } from "@/lib/queries/on-this-day";
 import { OnboardingGate } from "@/components/auth/onboarding-gate";
 import { ArchiveDisclaimer } from "@/components/ui/archive-disclaimer";
 import { GiftSignup } from "@/components/marketing/gift-signup";
-import { DOORWAYS } from "@/lib/doorways";
 import { PANEL } from "@/lib/cards/panel";
 import { STREAMER } from "@/lib/cards/streamer";
 import { formatDate } from "@/lib/format/date";
 import { organizationJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { getTier, INITIATE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
-
-const initiateTier = getTier("access");
+import { JOIN_FREE_HREF } from "@/lib/nav";
+import { FREE_ORACLE_MONTHLY_LIMIT } from "@/lib/subscription-tiers";
 
 // ISR, not force-dynamic. The homepage has no per-visitor content left: the
 // session is read client-side (<OnboardingGate>, the user menu) and live status refreshes through /api/live/status. Rendering on demand
@@ -100,41 +99,62 @@ export default async function HomePage() {
       {/* Renders nothing; sends half-onboarded members to /onboarding. */}
       <OnboardingGate />
 
-      {/* ── What this is, and a search ─────────────────────────────── */}
-      <section className="bg-press-yellow text-press-ink">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-16 gap-y-10 px-5 pt-14">
-          <div className="min-w-0 flex-1 basis-[520px] max-sm:basis-full sm:pb-14">
-            <h1 className="text-balance text-[clamp(58px,9vw,124px)] leading-[0.88]!">
-              Every episode, searchable to the second.
+      {/* ── What this is, and the way in ───────────────────────────── */}
+      <section className="on-dark overflow-hidden bg-press-ink text-white">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center">
+          <div className="min-w-0 flex-1 basis-[460px] px-5 py-14 max-sm:basis-full lg:pl-[max(20px,calc((100vw-80rem)/2+20px))]">
+            <h1 className="text-balance text-[clamp(58px,7vw,108px)] leading-[0.9]!">
+              Step inside the Cult of Psyche.
             </h1>
-            <p className="mt-7 max-w-[50ch] text-xl leading-normal">
-              Cult of Psyche is a live, unscripted show: tarot, consciousness, open panels and the strange edges of
-              human behavior. This is its archive.
+            <p className="mt-7 max-w-[44ch] text-xl leading-normal text-press-pale">
+              A live, unscripted show about tarot, consciousness and the strange edges of human behavior.{" "}
+              {stats && `${stats.episodes.toLocaleString("en-US")} episodes, and you can search every word.`}
             </p>
-            <div className="mt-7">
-              <SearchInput />
-            </div>
-            {popularTopics.length > 0 && (
-              <p className="mt-3 flex flex-wrap items-center gap-x-5 text-[17px]">
-                <span>Try</span>
-                {popularTopics.map((t) => (
-                  <Link
-                    key={t.slug}
-                    href={`/search?q=${encodeURIComponent(t.title)}`}
-                    className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-                  >
-                    {t.title}
-                  </Link>
-                ))}
-              </p>
-            )}
+            <p className="mt-8 flex flex-wrap gap-3.5">
+              <Link href={JOIN_FREE_HREF} className="press-btn bg-press-yellow text-press-ink hover:bg-white">
+                Join free, open a card pack
+              </Link>
+              <Link href="/episodes" className="press-btn border-3 border-white hover:bg-white hover:text-press-ink">
+                Watch the latest
+              </Link>
+            </p>
           </div>
-          <PsycheCard className="relative mx-auto -mb-18 block h-auto w-full max-w-[480px] max-sm:max-w-[300px]" />
+          <Image
+            src="/images/press/hero.svg"
+            alt="A giant moth with eyes on its wings rises over a night sea as hooded pilgrims carry candles toward it."
+            width={1100}
+            height={1100}
+            priority
+            className="h-[clamp(320px,56vw,760px)] min-w-0 flex-[1.25] basis-[520px] object-cover object-[50%_30%] max-sm:basis-full sm:[mask-image:linear-gradient(90deg,transparent,#000_16%)]"
+          />
         </div>
       </section>
 
+      {/* ── Search ─────────────────────────────────────────────────── */}
+      <section aria-label="Search the archive" className="bg-press-yellow text-press-ink">
+        <div className="mx-auto max-w-7xl px-5 py-10">
+          <SearchInput />
+          {popularTopics.length > 0 && (
+            <p className="mt-3 flex flex-wrap items-center gap-x-5 text-[17px]">
+              <span>Try</span>
+              {popularTopics.map((t) => (
+                <Link
+                  key={t.slug}
+                  href={`/search?q=${encodeURIComponent(t.title)}`}
+                  className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+                >
+                  {t.title}
+                </Link>
+              ))}
+            </p>
+          )}
+        </div>
+      </section>
+
+      <Doors />
+
       {/* ── Latest episodes, and the size of the archive ───────────── */}
-      <section aria-labelledby="latest-heading" className="mx-auto max-w-7xl px-5 pb-22 pt-28">
+      <section aria-labelledby="latest-heading" className="mx-auto max-w-7xl px-5 pb-22">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
           <h2 id="latest-heading" className="heading-2">
             Latest episodes
@@ -167,46 +187,31 @@ export default async function HomePage() {
         <ArchiveDisclaimer className="mt-2" />
       </section>
 
-      <Image
-        src="/images/art/moth.webp"
-        alt="Woodcut print: a giant moth with eyes on its wings rises over a night sea while hooded pilgrims carry candles toward it."
-        width={2048}
-        height={1152}
-        sizes="100vw"
-        className="h-[clamp(260px,50vw,760px)] w-full object-cover"
-      />
-
-      <WaysIn />
-
-      {/* ── Six questions for a first visit ────────────────────────── */}
-      <section aria-labelledby="doors-heading" className="on-dark bg-press-red text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-18 gap-y-9 px-5 py-22">
-          <div className="flex-1 basis-72">
-            <h2 id="doors-heading" className="heading-2">
-              New here? Pick a question.
+      {/* ── The Oracle ─────────────────────────────────────────────── */}
+      <section aria-labelledby="oracle-heading" className="on-dark bg-press-blue text-white">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center">
+          <Image
+            src="/images/press/oracle.svg"
+            alt="A veiled priestess sits between a dark pillar and a light one, holding a scroll with an open eye."
+            width={800}
+            height={940}
+            className="h-auto min-w-0 flex-1 basis-[420px] max-sm:basis-full"
+          />
+          <div className="flex min-w-0 flex-[1.1] basis-[460px] flex-col items-start gap-6 px-5 py-14 max-sm:basis-full sm:px-14">
+            <h2 id="oracle-heading" className="heading-2">
+              The Oracle has read everything.
             </h2>
-            <p className="mt-4 max-w-[36ch] text-[19px] leading-normal">
-              Six doorways into the archive. Each opens on the episodes that define it.{" "}
-              <Link href="/start-here" className="font-semibold underline underline-offset-4">
-                About each one
-              </Link>
+            <p className="max-w-[46ch] text-xl leading-normal">
+              Ask it a question. It answers from the show&rsquo;s own transcripts, lore and profiles, and cites the
+              episode and timestamp, so you can check it.
             </p>
+            <Link href="/oracle" className="press-btn bg-press-yellow text-press-ink hover:bg-white">
+              Ask {FREE_ORACLE_MONTHLY_LIMIT} questions free
+            </Link>
+            <Link href="/tarot" className="inline-flex min-h-11 items-center text-lg font-semibold underline underline-offset-4">
+              Rather draw a card? Pull a tarot reading
+            </Link>
           </div>
-          <ul className="min-w-0 flex-[2] basis-[520px] border-t-3 border-white max-sm:basis-full">
-            {DOORWAYS.map((d) => (
-              <li key={d.href}>
-                <Link
-                  href={d.href}
-                  className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 border-b border-white pb-4 pt-4"
-                >
-                  <span className="font-gothic text-[clamp(30px,3.2vw,42px)] font-medium leading-tight group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
-                    {d.question}
-                  </span>
-                  <span className="text-lg font-semibold">{d.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -246,20 +251,13 @@ export default async function HomePage() {
 
       <OnThisDayStrip day={today} episodes={onThisDay.episodes} />
 
-      {/* ── One offer, one form ────────────────────────────────────── */}
-      <section aria-label="Membership" className="mx-auto grid max-w-7xl gap-6 px-5 py-22 lg:grid-cols-2">
-        <div className="on-dark flex flex-col items-start gap-4 rounded-[20px] bg-press-blue px-7 py-10 text-white sm:px-9">
-          <h2 className="text-[52px] leading-[0.95]">Go deeper for ${initiateTier.priceMonthly} a month</h2>
-          <p className="text-lg leading-relaxed">
-            Initiate+ gives you {INITIATE_ORACLE_MONTHLY_LIMIT} Oracle questions a month, Decode Mode on every episode
-            and the full Psychenomicon. Cancel any time.
-          </p>
-          <Link href="/premium" className="press-btn mt-auto bg-press-yellow text-press-ink hover:bg-white">
-            Compare memberships
-          </Link>
-        </div>
+      <MembershipLadder />
+
+      {/* ── The free book ──────────────────────────────────────────── */}
+      <CatCourt />
+      <section aria-label="Free book" className="bg-press-ink px-5 pb-22 pt-14">
         {/* GiftSignup carries its own heading and copy. */}
-        <GiftSignup source="gift:gospel" />
+        <GiftSignup source="gift:gospel" className="mx-auto max-w-3xl" />
       </section>
 
       {/* WebSite + SearchAction JSON-LD is emitted once in the root layout —

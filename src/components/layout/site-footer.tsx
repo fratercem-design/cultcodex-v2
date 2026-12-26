@@ -18,6 +18,9 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
     heading: "Archive",
     links: [
       { label: "Start here", href: "/start-here" },
+      { label: "Search", href: "/search" },
+      { label: "People", href: "/people" },
+      { label: "Themes", href: "/explore" },
       { label: "Topics", href: "/topics" },
       { label: "Series", href: "/series" },
       { label: "This week", href: "/this-week" },
@@ -34,12 +37,14 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
       { label: "Lore", href: "/lore" },
       { label: "Bestiary", href: "/bestiary" },
       { label: "Prophecies", href: "/prophecies" },
+      { label: "Ask the Oracle", href: "/oracle" },
       { label: "Draw a card", href: "/draw" },
     ],
   },
   {
     heading: "Play",
     links: [
+      { label: "Trading cards", href: "/cards" },
       { label: "The Fun Wing", href: "/fun" },
       { label: "Game show", href: "/gameshow" },
       { label: "Drama Files", href: "/drama" },
@@ -52,6 +57,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
       { label: "Cult Master’s Guide", href: "/guide" },
       { label: "Contact", href: "/contact" },
       { label: "Submit a correction", href: "/corrections" },
+      { label: "Sign in", href: "/auth/signin" },
       { label: "Account settings", href: "/settings" },
       { label: "Privacy policy", href: "/privacy" },
       { label: "Terms of service", href: "/terms" },

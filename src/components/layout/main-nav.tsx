@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 import { NAV_LINKS, NAV_SHORTCUTS } from "@/lib/nav";
 
 export function MainNav() {
@@ -42,6 +43,14 @@ export function MainNav() {
           </Link>
         );
       })}
+      <Link
+        href="/search"
+        aria-label="Search the archive"
+        aria-current={pathname === "/search" ? "page" : undefined}
+        className="inline-flex size-11 items-center justify-center rounded-[10px] hover:bg-press-pale"
+      >
+        <Search aria-hidden="true" className="size-6" strokeWidth={2.5} />
+      </Link>
     </nav>
   );
 }
