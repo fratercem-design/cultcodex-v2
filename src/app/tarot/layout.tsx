@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     alternates: { canonical: "/tarot" },
-    title: "Codex Tarot — Waitlist — CultCodex",
+    title: "Free Tarot Readings — CultCodex",
     description:
-          "A tarot deck drawn from the archetypes of the Cult of Psyche. The Oracle, The Cipher, The Manipulator — every card built from real transmissions. Join the waitlist.",
+          "Draw a free card from the Cult of Psyche tarot. 80 painted cards, one, three or five at a time, with no account needed.",
     openGraph: {
-          title: "Codex Tarot — Waitlist",
+          title: "Free Tarot Readings",
           description:
-                  "A tarot deck built from the archetypes of the Cult of Psyche archive. Join the waitlist.",
+                  "Draw a free card from the Cult of Psyche tarot. 80 painted cards, no account needed.",
     },
     twitter: {
           card: "summary_large_image",
-          title: "Codex Tarot — Waitlist",
+          title: "Free Tarot Readings",
           description:
-                  "A tarot deck built from the archetypes of the Cult of Psyche archive.",
+                  "Draw a free card from the Cult of Psyche tarot. 80 painted cards, no account needed.",
     },
 };
 

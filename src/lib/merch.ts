@@ -7,12 +7,12 @@
  * Before launch, two things must be set for real:
  *   1. FOURTHWALL_BASE and every `slug` below, once the shop exists.
  *   2. Every `price`. These are proposals and have not been signed off, which is
- *      why the page renders a draft notice while PRICING_APPROVED is false.
+ *      why /shop hides prices and store links while PRICING_APPROVED is false.
  */
 
 export const FOURTHWALL_BASE = "https://cultofpsyche.fourthwall.com/products";
 
-/** Flip to true once prices are final; hides the draft notice on /shop. */
+/** Flip to true once the store is live and prices are final; /shop then shows prices and links. */
 export const PRICING_APPROVED = false;
 
 export type House = "signal" | "shadow" | "archive";
@@ -156,6 +156,7 @@ export const MERCH: MerchItem[] = [
 
 export interface Edition {
   name: string;
+  art: string;
   run: string;
   blurb: string;
 }
@@ -164,24 +165,28 @@ export interface Edition {
 export const EDITIONS: Edition[] = [
   {
     name: "The Receipt",
+    art: "/images/press/g-receipt.svg",
     run: "No two alike",
     blurb:
       "One genuine transcript segment from the archive — episode, timecode, the line verbatim — printed on cotton rag and hand-numbered. Every buyer gets a different segment, because every segment is different.",
   },
   {
     name: "The Sealed Page",
+    art: "/images/press/g-page.svg",
     run: "Edition of 77",
     blurb:
       "A single page of the Psychenomicon on parchment, rolled, and closed with the Codex Seal struck in oxblood wax. Numbered on the reverse in ink.",
   },
   {
     name: "Personal Sigil Commission",
+    art: "/images/press/g-sigil.svg",
     run: "Capped queue",
     blurb:
       "A sigil drawn for one person from a short intake, delivered as a signed print plus the digital file, and logged in the codex with a number against their name.",
   },
   {
     name: "Hand-distressed Pillar Patches",
+    art: "/images/press/g-patch.svg",
     run: "Batches of 25",
     blurb:
       "The seven-pillars mark screened onto canvas, then aged individually — sanded, tea-stained, singed at one corner. Sold as a set of seven or singly.",

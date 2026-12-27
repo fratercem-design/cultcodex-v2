@@ -2,9 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { BookCta } from "@/components/book/book-cta";
+import { PSYCHENOMICON_VOL1 } from "@/lib/book/products";
 
-const SKU = "psychenomicon-vol-1";
-const PRICE = 5;
+const SKU = PSYCHENOMICON_VOL1.sku;
+const PRICE = PSYCHENOMICON_VOL1.priceUsd;
 
 export const revalidate = 3600;
 
