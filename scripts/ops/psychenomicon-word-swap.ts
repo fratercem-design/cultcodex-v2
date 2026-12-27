@@ -35,10 +35,10 @@ const RULES: Rule[] = [
   { re: /\ba myriad of\b/gi, to: "many" },
   { re: /\ba delicate balance\b/gi, to: "a balance" },
   { re: /\bat its core\b/gi, to: "at heart" },
-  { re: /\bnavigates the\b/gi, to: "works through the" },
-  { re: /\bnavigated the\b/gi, to: "worked through the" },
-  { re: /\bnavigating the\b/gi, to: "working through the" },
-  { re: /\bnavigate the\b/gi, to: "work through the" },
+  { re: /\bnavigates the\b/gi, to: "moves through the" },
+  { re: /\bnavigated the\b/gi, to: "moved through the" },
+  { re: /\bnavigating the\b/gi, to: "moving through the" },
+  { re: /\bnavigate the\b/gi, to: "move through the" },
   { re: /\bembarks (on|upon)\b/gi, to: "begins" },
   { re: /\bembarked (on|upon)\b/gi, to: "began" },
   { re: /\bembarking (on|upon)\b/gi, to: "beginning" },
@@ -52,11 +52,11 @@ const RULES: Rule[] = [
   { re: w("leveraged"), to: "used" },
   { re: w("leveraging"), to: "using" },
   { re: new RegExp(VERB_BEFORE + String.raw`leverage\b`, "gi"), to: "use" },
-  { re: /\bunderscored by\b/gi, to: "shown by" },
-  { re: w("underscores"), to: "shows" },
-  { re: w("underscored"), to: "showed" },
-  { re: w("underscoring"), to: "showing" },
-  { re: new RegExp(VERB_BEFORE + String.raw`underscore\b`, "gi"), to: "show" },
+  { re: /\bunderscored by\b/gi, to: "highlighted by" },
+  { re: w("underscores"), to: "highlights" },
+  { re: w("underscored"), to: "highlighted" },
+  { re: w("underscoring"), to: "highlighting" },
+  { re: new RegExp(VERB_BEFORE + String.raw`underscore\b`, "gi"), to: "highlight" },
   { re: /\bshowcased by\b/gi, to: "shown by" },
   { re: w("showcases"), to: "shows" },
   { re: w("showcased"), to: "showed" },
@@ -227,6 +227,25 @@ export async function run(apply: boolean) {
       continue;
     }
     tally.saved++;
+  }
+  if (!apply) {
+    // What stays flagged as a stock word, with a few contexts each, to see why.
+    const left = new Map<string, string[]>();
+    for (const c of todo) {
+      const res = swapChapter(c);
+      const text = allText(res ? res.after : c);
+      for (const h of findSlop(text)) {
+        if (h.kind !== "word") continue;
+        const list = left.get(h.match) ?? [];
+        if (list.length < 4) {
+          const i = text.toLowerCase().indexOf(h.match);
+          list.push(text.slice(Math.max(0, i - 50), i + h.match.length + 50).replace(/\s+/g, " "));
+        }
+        left.set(h.match, list);
+      }
+    }
+    console.log(`\nStill flagged (sample contexts):`);
+    for (const [k, ctx] of left) console.log(`  ${k}:\n${ctx.map((x) => `    …${x}…`).join("\n")}`);
   }
   console.log(`\nSwaps by word:`);
   for (const [k, n] of [...byRule].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(5)}  ${k}`);

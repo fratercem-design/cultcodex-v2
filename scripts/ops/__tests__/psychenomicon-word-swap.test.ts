@@ -8,8 +8,8 @@ const s = (t: string) => swapText(t).text;
 describe("swapText", () => {
   it("swaps verbs by tense", () => {
     expect(s("Psyche leverages his earnestness.")).toBe("Psyche uses his earnestness.");
-    expect(s("The moment underscores his need.")).toBe("The moment shows his need.");
-    expect(s("A shift underscored by silence.")).toBe("A shift shown by silence.");
+    expect(s("The moment underscores his need.")).toBe("The moment highlights his need.");
+    expect(s("A shift underscored by silence.")).toBe("A shift highlighted by silence.");
     expect(s("He delved into the archive.")).toBe("He dug into the archive.");
   });
 
@@ -28,7 +28,7 @@ describe("swapText", () => {
 
   it("swaps phrases", () => {
     expect(s("It is a testament to his patience.")).toBe("It is proof of his patience.");
-    expect(s("He is navigating the tension.")).toBe("He is working through the tension.");
+    expect(s("He is navigating the tension.")).toBe("He is moving through the tension.");
     expect(s("He embarked on a new arc.")).toBe("He began a new arc.");
     expect(s("The theme resonates with Chapter 12.")).toBe("The theme connects with Chapter 12.");
   });
