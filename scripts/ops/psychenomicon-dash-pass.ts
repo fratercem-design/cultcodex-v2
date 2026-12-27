@@ -42,7 +42,8 @@ export function fixSentence(sentence: string): string | null {
   if (!b.trim() || /^[.!?'"’”)]/.test(b)) return null;
   const head = a.replace(/[,;:]$/, "");
   const lead = /^[,;:]/.test(b) ? b : ` ${b}`;
-  if (/[,;:'"‘’“”]/.test(aside)) return `${head} (${aside})${lead}`;
+  // An appositive ("a …") or a "which" clause after the aside still needs its comma.
+  if (/[,;:'"‘’“”]/.test(aside)) return `${head} (${aside})${/^(a|an|which)\b/.test(b) ? "," : ""}${lead}`;
   return /^[,;:]/.test(b) ? `${head}, ${aside}${b}` : `${head}, ${aside},${lead}`;
 }
 

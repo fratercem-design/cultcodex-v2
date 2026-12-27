@@ -19,6 +19,15 @@ describe("fixSentence", () => {
     );
   });
 
+  it("keeps the comma before an appositive or a which clause after parentheses", () => {
+    expect(fixSentence("He recommends a game — 'I Have No Mouth, But I Must Scream' — a horror title.")).toBe(
+      "He recommends a game ('I Have No Mouth, But I Must Scream'), a horror title.",
+    );
+    expect(fixSentence("The register — a casual, flat one — which raises a question.")).toBe(
+      "The register (a casual, flat one), which raises a question.",
+    );
+  });
+
   it("keeps punctuation that follows the second dash", () => {
     expect(fixSentence("He named them — all three — , then left.")).toBe("He named them, all three, then left.");
   });
