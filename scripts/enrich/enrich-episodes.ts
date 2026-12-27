@@ -147,7 +147,7 @@ async function main() {
       const meta = videoMeta.get(ep.youtubeVideoId!);
       const result = await enrichEpisode({
         title: ep.title,
-        episodeNumber: ep.episodeNumber ?? 0,
+        episodeNumber: ep.episodeNumber ?? null,
         airDate: ep.airDate?.toISOString().split("T")[0] ?? (meta?.publishedAt?.split("T")[0] ?? "unknown"),
         description: meta?.description ?? ep.summaryShort ?? "",
         transcript: truncated,

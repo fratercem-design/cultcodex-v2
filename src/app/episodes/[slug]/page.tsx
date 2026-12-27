@@ -195,11 +195,18 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
     }
   }
 
+  // Default tab. An episode with a real summary opens on Overview; one
+  // without opens on the Transcript, so the visitor lands on substance
+  // instead of a "Summary pending" placeholder (2026-12-27 audit: the
+  // blank Overview was the first thing a new visitor saw on fresh streams).
+  const summaryMissing = !summaryFacts && !summaryLong;
+  const transcriptTab = hasTranscript
+    ? [{ id: "transcript", label: "Transcript", count: episode.segments.length }]
+    : [];
   const tabs = [
+    ...(summaryMissing ? transcriptTab : []),
     { id: "overview", label: "Overview" },
-    ...(hasTranscript
-      ? [{ id: "transcript", label: "Transcript", count: episode.segments.length }]
-      : []),
+    ...(!summaryMissing ? transcriptTab : []),
     { id: "decode", label: "Decode", locked: true },
     { id: "quotes", label: "Quotes", count: episode.quotes.length },
     { id: "discussion", label: "Discussion", count: commentsData.totalCount },

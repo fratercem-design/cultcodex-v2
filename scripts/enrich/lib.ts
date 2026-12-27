@@ -82,17 +82,24 @@ LANGUAGE RULES — CRITICAL:
 - Never use clinical or psychiatric terminology (e.g. "paranoid," "delusional," "narcissistic," "erratic," "unstable," "psychotic," "manipulative").
 - Describe what people expressed or said — not diagnoses. E.g. "expressed suspicion about…" not "displayed paranoia about…"; "reacted with visible frustration" not "had an erratic episode."`;
 
-interface UserMessageInput {
+export interface UserMessageInput {
   title: string;
-  episodeNumber: number;
+  episodeNumber: number | null;
   airDate: string;
   description: string;
   transcript: string;
 }
 
 export function buildUserMessage(input: UserMessageInput): string {
+  // null episodeNumber must not become "Episode 0": the model parroted the
+  // invented number into summaries ("Episode 0 of Cult of Psyche features…")
+  // for every unnumbered episode (2026-12-27 audit).
+  const episodeLine =
+    input.episodeNumber != null
+      ? `Episode ${input.episodeNumber} — Aired ${input.airDate}`
+      : `Aired ${input.airDate}`;
   return `Episode: "${input.title}"
-Episode ${input.episodeNumber} — Aired ${input.airDate}
+${episodeLine}
 
 Description:
 ${input.description}
