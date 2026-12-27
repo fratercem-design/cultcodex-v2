@@ -8,8 +8,9 @@
  * three or more are left alone, as is a pair whose second dash ends the
  * sentence. Covers emergingSignals too, item by item.
  *
- * Scope: chapters with at least MIN_HITS findSlop() hits, including ones the
- * first pass already edited (this only touches dashes). Each chapter must keep
+ * Scope: every chapter with at least MIN_HITS findSlop() hits (1: all of them,
+ * since the 6+ run is done), including ones the first pass already edited
+ * (this only touches dashes). Each chapter must keep
  * the same words and pass checkRewrite() before it is saved.
  *
  * Read-only by default: prints totals and SAMPLE chapters' changed sentences.
@@ -18,7 +19,7 @@
 import { getPrisma, disconnect } from "../ingest/lib";
 import { checkRewrite, findSlop, type ChapterProse } from "../../src/lib/psychenomicon-slop";
 
-const MIN_HITS = 6;
+const MIN_HITS = 1;
 const SAMPLE = 10;
 
 // Sentence ends, allowing a closing quote or bracket before the space, so two
@@ -41,7 +42,8 @@ export function fixSentence(sentence: string): string | null {
   if (!b.trim() || /^[.!?'"’”)]/.test(b)) return null;
   const head = a.replace(/[,;:]$/, "");
   const lead = /^[,;:]/.test(b) ? b : ` ${b}`;
-  if (/[,;:'"‘’“”]/.test(aside)) return `${head} (${aside})${lead}`;
+  // An appositive ("a …") or a "which" clause after the aside still needs its comma.
+  if (/[,;:'"‘’“”]/.test(aside)) return `${head} (${aside})${/^(a|an|which)\b/.test(b) ? "," : ""}${lead}`;
   return /^[,;:]/.test(b) ? `${head}, ${aside}${b}` : `${head}, ${aside},${lead}`;
 }
 
