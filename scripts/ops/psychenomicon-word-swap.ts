@@ -20,6 +20,8 @@ const SAMPLE = 10;
 
 // Verb position for a base form: after "to", a modal, or "and"/"or".
 const VERB_BEFORE = String.raw`(?<=\b(?:to|can|could|will|would|may|might|must|should|and|or)\s)`;
+// After an auxiliary a past form is a participle ("was shown", "had begun").
+const AUX_BEFORE = String.raw`(?<=\b(?:is|was|are|were|be|been|being|has|have|had|having)\s)`;
 
 interface Rule {
   re: RegExp;
@@ -40,6 +42,7 @@ const RULES: Rule[] = [
   { re: /\bnavigating the\b/gi, to: "moving through the" },
   { re: /\bnavigate the\b/gi, to: "move through the" },
   { re: /\bembarks (on|upon)\b/gi, to: "begins" },
+  { re: new RegExp(AUX_BEFORE + String.raw`embarked (?:on|upon)\b`, "gi"), to: "begun" },
   { re: /\bembarked (on|upon)\b/gi, to: "began" },
   { re: /\bembarking (on|upon)\b/gi, to: "beginning" },
   { re: /\bembark (on|upon)\b/gi, to: "begin" },
@@ -59,6 +62,7 @@ const RULES: Rule[] = [
   { re: new RegExp(VERB_BEFORE + String.raw`underscore\b`, "gi"), to: "highlight" },
   { re: /\bshowcased by\b/gi, to: "shown by" },
   { re: w("showcases"), to: "shows" },
+  { re: new RegExp(AUX_BEFORE + String.raw`showcased\b`, "gi"), to: "shown" },
   { re: w("showcased"), to: "showed" },
   { re: w("showcasing"), to: "showing" },
   { re: new RegExp(VERB_BEFORE + String.raw`showcase\b`, "gi"), to: "show" },
@@ -111,7 +115,9 @@ export interface Swap {
 export function quotedRanges(text: string): Array<[number, number]> {
   const out: Array<[number, number]> = [];
   for (const m of text.matchAll(/["“][^"”]*["”]/g)) out.push([m.index, m.index + m[0].length]);
-  // A single quote opens after a space, bracket or line start and closes
+  // Curly single quotes: ’ inside a word (Psyche’s, don’t) is an apostrophe.
+  for (const m of text.matchAll(/‘(?:[^’\n]|’(?=\w))*’/g)) out.push([m.index, m.index + m[0].length]);
+  // A straight single quote opens after a space, bracket or line start and closes
   // before a space, punctuation or the end, so apostrophes (don't) are skipped.
   for (const m of text.matchAll(/(?<=^|[\s(—])'(?:[^'\n]|'(?=\w))*?'(?=[\s.,;:!?)—]|$)/g)) out.push([m.index, m.index + m[0].length]);
   return out;

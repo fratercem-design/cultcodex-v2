@@ -13,6 +13,12 @@ describe("swapText", () => {
     expect(s("He delved into the archive.")).toBe("He dug into the archive.");
   });
 
+  it("uses the participle after an auxiliary", () => {
+    expect(s("The song was showcased at the panel.")).toBe("The song was shown at the panel.");
+    expect(s("He has showcased it twice; he showcased it again.")).toBe("He has shown it twice; he showed it again.");
+    expect(s("He had embarked on a new arc.")).toBe("He had begun a new arc.");
+  });
+
   it("only swaps a bare leverage or foster in verb position", () => {
     expect(s("He tries to leverage the chat.")).toBe("He tries to use the chat.");
     expect(s("He has no leverage left.")).toBe("He has no leverage left.");
@@ -41,6 +47,9 @@ describe("swapText", () => {
       `The chat said "this is profound stuff" twice; it was deep.`,
     );
     expect(s("Psyche's profound fatigue.")).toBe("Psyche's deep fatigue.");
+    expect(s("He said ‘a profound loss, I don’t know’ and Psyche’s profound fatigue showed.")).toBe(
+      "He said ‘a profound loss, I don’t know’ and Psyche’s deep fatigue showed.",
+    );
   });
 
   it("leaves words with no safe swap", () => {
