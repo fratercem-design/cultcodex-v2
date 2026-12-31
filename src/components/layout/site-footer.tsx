@@ -23,7 +23,10 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
       { label: "Themes", href: "/explore" },
       { label: "Topics", href: "/topics" },
       { label: "Series", href: "/series" },
-      { label: "This week", href: "/this-week" },
+      // Hidden until the first WeeklyDigest row is published (2026-12-27
+      // audit): the footer promoted a page that says "not ready yet".
+      // The page stays live at /this-week for direct links.
+      // { label: "This week", href: "/this-week" },
       { label: "Articles", href: "/articles" },
       { label: "How it is built", href: "/about/methodology" },
       { label: "Content policy", href: "/content-policy" },

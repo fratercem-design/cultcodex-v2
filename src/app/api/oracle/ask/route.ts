@@ -16,6 +16,7 @@ import { groqChat, groqConfigured } from "@/lib/free-llm";
 import { hasPaidFallback, paidFallbackComplete } from "@/lib/enrichment-llm";
 import { NOT_REMOVED_LORE } from "@/lib/lore/removed-lore";
 import { webSearch, webSearchConfigured } from "@/lib/web-search";
+import * as Sentry from "@sentry/nextjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -1226,6 +1227,20 @@ export async function POST(req: NextRequest) {
   }
 
   if (answer == null) {
+    // Every provider path above already console.error'd its own cause; this
+    // is the aggregate "all providers failed" signal. A distinct event tag
+    // makes the outage alertable in Sentry (visitor only ever sees the
+    // generic 503, so server telemetry is the only trace of it).
+    Sentry.captureException(
+      new Error("oracle: no provider produced an answer", {
+        cause: {
+          groq: groqConfigured() ? "configured" : "off",
+          bedrock: bedrockConfigured ? "configured" : "off",
+          paidFallback: hasPaidFallback() ? "configured" : "off",
+        },
+      }),
+      { tags: { feature: "oracle" } }
+    );
     if (monthlyMeterBucket) await refundMonthlyMeter(monthlyMeterBucket);
     await refundTrial();
     return NextResponse.json(

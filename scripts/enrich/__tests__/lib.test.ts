@@ -42,6 +42,18 @@ describe("buildUserMessage", () => {
     expect(msg).toContain("A deep dive into consciousness");
     expect(msg).toContain("[0:00] Hello everyone");
   });
+
+  it("omits the episode line when the number is null (no invented 'Episode 0')", () => {
+    const msg = buildUserMessage({
+      title: "Open Panel",
+      episodeNumber: null,
+      airDate: "2026-12-23",
+      description: "",
+      transcript: "[0:00] Hi",
+    });
+    expect(msg).toContain("Aired 2026-12-23");
+    expect(msg).not.toContain("Episode 0");
+  });
 });
 
 describe("escapeControlCharsInStrings", () => {

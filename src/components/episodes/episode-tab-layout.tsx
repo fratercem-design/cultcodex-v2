@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 interface Tab {
   id: string;
@@ -28,6 +28,7 @@ export function EpisodeTabLayout({ tabs, children, prerender = [] }: EpisodeTabL
   // ?tab= / ?t= are read from the URL after mount. useSearchParams would make
   // this whole subtree client-only and drop the transcript from the HTML.
   const [activeTab, setActiveTab] = useState(defaultTab);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     const sync = () => {
@@ -59,16 +60,36 @@ export function EpisodeTabLayout({ tabs, children, prerender = [] }: EpisodeTabL
     [defaultTab]
   );
 
+  // Arrow-key navigation between tabs, per the WAI-ARIA tabs pattern.
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    const ids = tabs.map((t) => t.id);
+    const current = ids.indexOf(activeTab);
+    if (current === -1) return;
+    const next = event.key === "ArrowRight" ? (current + 1) % ids.length : (current - 1 + ids.length) % ids.length;
+    const nextId = ids[next];
+    setTab(nextId);
+    tabRefs.current[nextId]?.focus();
+  };
+
   return (
     <div>
-      <div className="mb-7 flex flex-wrap gap-x-7 border-b-3 border-ink">
+      <div role="tablist" aria-label="Episode sections" className="mb-7 flex flex-wrap gap-x-7 border-b-3 border-ink">
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            ref={(el) => { tabRefs.current[tab.id] = el; }}
             type="button"
+            role="tab"
+            id={`tab-${tab.id}`}
+            aria-selected={activeTab === tab.id}
+            aria-controls={`panel-${tab.id}`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
             onClick={() => setTab(tab.id)}
-            aria-pressed={activeTab === tab.id}
-            className="-mb-[3px] min-h-12 border-b-[6px] border-transparent text-lg font-semibold hover:text-evidence aria-pressed:border-press-red"
+            onKeyDown={onTabKeyDown}
+            className={`-mb-[3px] min-h-12 border-b-[6px] border-transparent text-lg font-semibold hover:text-evidence ${
+              activeTab === tab.id ? "border-press-red" : ""
+            }`}
           >
             {tab.label}
             {tab.locked && <span className="ml-1.5 text-base font-normal text-ink-2">members</span>}
@@ -78,7 +99,15 @@ export function EpisodeTabLayout({ tabs, children, prerender = [] }: EpisodeTabL
           </button>
         ))}
       </div>
-      <div>{children[activeTab] ?? children[tabs[0]?.id]}</div>
+      <div
+        role="tabpanel"
+        id={`panel-${activeTab}`}
+        aria-labelledby={`tab-${activeTab}`}
+        tabIndex={0}
+        className="outline-none"
+      >
+        {children[activeTab] ?? children[tabs[0]?.id]}
+      </div>
       {prerender
         .filter((id) => id !== activeTab && children[id] != null)
         .map((id) => (
